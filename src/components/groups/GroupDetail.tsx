@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGroups } from '@/hooks/useGroups';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Users, CalendarDays } from 'lucide-react';
 import GroupMemberManager from './GroupMemberManager';
 import GroupTaskManager from './GroupTaskManager';
 import Loader from '@/components/ui/Loader';
@@ -95,23 +95,26 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
   };
 
   const formatDate = (dateString: string) => {
-  if (!dateString || dateString.startsWith('1969') || dateString.startsWith('1970')) {
-    return 'Sin registrar';
-  }
-  
-  try {
-    return new Date(dateString).toLocaleDateString('es-ES', {
+    if (!dateString || dateString.startsWith('1969') || dateString.startsWith('1970')) {
+      return 'Sin registrar';
+    }
+
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return 'Sin registrar';
+    return date.toLocaleDateString('es-ES', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
-  } catch (e) {
-    return 'Sin registrar';
-  }
-};
+  };
 
   if (loading) {
-    return <Loader />;
+    return (
+      <div className={styles.detailLoading}>
+        <Loader />
+        <span>Cargando grupo...</span>
+      </div>
+    );
   }
 
   if (error || !group) {
@@ -129,33 +132,61 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
   return (
     <div className={styles.groupDetailContainer}>
       <div className={styles.detailHeader}>
-        <h1>{group.name}</h1>
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className={styles.backButton}
+          aria-label="Volver a grupos"
+        >
+          <ArrowLeft size={18} />
+          Grupos
+        </button>
+        <div className={styles.groupIdentity}>
+          <div className={styles.groupAvatar} aria-hidden="true">
+            <Users size={24} />
+          </div>
+          <div>
+            <p className={styles.detailEyebrow}>ESPACIO DE TRABAJO</p>
+            <h1>{group.name}</h1>
+            <p className={styles.detailSubtitle}>
+              Administra las personas y tareas que colaboran en este grupo.
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className={styles.detailContent}>
-        <div className={styles.groupInfo}>
-          <div className={styles.infoSection}>
-            <h2>Información del Grupo</h2>
-            <div className={styles.infoGrid}>
-              <div className={styles.infoItem}>
-                <label>Nombre</label>
-                <p>{group.name}</p>
+        <section className={styles.infoSection}>
+          <div className={styles.sectionHeading}>
+            <div>
+              <p className={styles.sectionEyebrow}>RESUMEN</p>
+              <h2>Información del grupo</h2>
+            </div>
+            <span className={styles.summaryIcon}><Users size={18} /></span>
+          </div>
+          <p className={styles.groupDescription}>
+            {group.description || 'Este grupo todavía no tiene una descripción.'}
+          </p>
+          <div className={styles.groupStats}>
+            <div className={styles.groupStat}>
+              <span className={styles.statIcon}><Users size={16} /></span>
+              <div>
+                <strong>{groupMembers.length}</strong>
+                <span>{groupMembers.length === 1 ? 'miembro' : 'miembros'}</span>
               </div>
-              <div className={styles.infoItem}>
-                <label>Descripción</label>
-                <p>{group.description}</p>
-              </div>
-              <div className={styles.infoItem}>
-                <label>Creado</label>
-                <p>{formatDate(group.created_at)}</p>
-              </div>
-              <div className={styles.infoItem}>
-                <label>Última actualización</label>
-                <p>{formatDate(group.updated_at)}</p>
+            </div>
+            <div className={styles.groupStat}>
+              <span className={styles.statIcon}><CalendarDays size={16} /></span>
+              <div>
+                <strong>{formatDate(group.created_at)}</strong>
+                <span>Fecha de creación</span>
               </div>
             </div>
           </div>
-        </div>
+          <div className={styles.updatedAt}>
+            Última actualización: <strong>{formatDate(group.updated_at)}</strong>
+          </div>
+        </section>
 
         <GroupMemberManager
           groupId={group.id}

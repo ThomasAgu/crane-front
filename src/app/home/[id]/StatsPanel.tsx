@@ -1,8 +1,9 @@
-import React, { FC, useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query"; 
+import React, { FC, useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ReportService } from "@/lib/api/reportService";
 import { AppService } from "@/lib/api/appService";
 import { StatsReportDto } from "@/lib/dto/StatsReportDto";
+import { AlertReportDto } from "@/lib/dto/AlertReportDto";
 import { ContainerStatsDto } from "@/lib/dto/ContainerStats";
 import { TimeRange } from "@/lib/types/TimeRange";
 import { KPICard } from "./KPICard";
@@ -11,11 +12,16 @@ import { RealtimeDashboard } from "./RealtimeDashboard";
 import { AlertDashboard } from "./AlertDashboard";
 import TimeRangeSelector from "./TimeRangeSelector";
 import { COLORS, fmt } from "./statsUtils";
+import { useSseStream } from "@/hooks/useSseStream";
+import type { SseMessage } from "@/lib/sseClient.mjs";
 
 export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, appStatus }) => {
+  const queryClient = useQueryClient();
   const [timeRange, setTimeRange] = useState<TimeRange>("1h");
   const [selectedService, setSelectedService] = useState<string | null>(null);
   const [selectedMetric, setSelectedMetric] = useState<"cpu" | "memory" | "net" | "disk">("cpu");
+  const [liveAlerts, setLiveAlerts] = useState<AlertReportDto["alerts"]>([]);
+  const [alertStreamError, setAlertStreamError] = useState<string | null>(null);
 
   // --- QUERY 1: HISTORIAL (Cacheado) ---
   const { data: statsData, isLoading: loadingHistory } = useQuery({
@@ -26,7 +32,8 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
     gcTime: 1000 * 60 * 30,     // Mantiene el cache en memoria 30 min aunque no se use
   });
 
-  // --- QUERY 2: REALTIME (Polling) ---
+  debugger
+  // --- QUERY 2: REALTIME initial state ---
   const { data: realtimeData, isLoading: loadingRealtime } = useQuery({
     queryKey: ["realtime", appId],
     queryFn: async () => {
@@ -34,12 +41,121 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
       return (Array.isArray(data) ? data : [data]) as ContainerStatsDto[];
     },
     enabled: timeRange === "0", // Solo se ejecuta si es tiempo real
-    refetchInterval: 5000,      // Polling cada 5 seg (reemplaza tu setInterval)
-    refetchIntervalInBackground: false, // No gasta red si el usuario cambia de pestaña
   });
+
+  const {
+    data: alertData,
+    isLoading: loadingAlerts,
+    error: alertError,
+  } = useQuery({
+    queryKey: ["alerts", appId, timeRange],
+    queryFn: async (): Promise<AlertReportDto> => {
+      if (timeRange === "0") {
+        const { active_alerts: activeAlerts, count } = await ReportService.getActiveAlerts(appId);
+        const alerts = activeAlerts;
+        return {
+          app_id: Number(appId),
+          time_range: "1h",
+          generated_at: new Date().toISOString(),
+          alerts,
+          summary: {
+            total: count,
+            firing: count,
+            resolved: alerts.filter((alert) => alert.status === "resolved").length,
+          },
+        };
+      }
+
+      return ReportService.getAlerts(appId, timeRange);
+    },
+  });
+
+  const handleStatsEvent = useCallback((message: SseMessage) => {
+    try {
+      const payload = JSON.parse(message.data) as {
+        app_id: number | string;
+        stats: ContainerStatsDto | ContainerStatsDto[];
+      };
+      if (String(payload.app_id) !== String(appId)) return;
+      const stats = Array.isArray(payload.stats) ? payload.stats : [payload.stats];
+      queryClient.setQueryData<ContainerStatsDto[]>(["realtime", appId], stats);
+    } catch (error) {
+      console.error("Error processing stats stream event:", error);
+    }
+  }, [appId, queryClient]);
+
+  const highestAlertId = useMemo(() => {
+    return alertData?.alerts.reduce<number | undefined>(
+      (highest, alert) => highest === undefined || alert.id > highest ? alert.id : highest,
+      undefined,
+    );
+  }, [alertData]);
+
+  const handleAlertEvent = useCallback((message: SseMessage) => {
+    try {
+      const alert = JSON.parse(message.data) as AlertReportDto["alerts"][number];
+      setAlertStreamError(null);
+      setLiveAlerts((previous) =>
+        previous.some((item) => String(item.id) === String(alert.id)) ? previous : [...previous, alert]
+      );
+    } catch (error) {
+      console.error("Error processing alert stream event:", error);
+    }
+  }, []);
+
+  useSseStream({
+    url: `/apps/${encodeURIComponent(appId)}/stats/stream?interval_seconds=5`,
+    event: "stats",
+    enabled: timeRange === "0" && appStatus === "Activo" && !loadingRealtime,
+    onEvent: handleStatsEvent,
+    onServerError: (error) => {
+      console.error("Stats stream error:", error);
+    },
+    onConnectionError: (error) => {
+      console.error("Stats stream connection failed:", error);
+    },
+  });
+
+  useSseStream({
+    url: `/reports/${encodeURIComponent(appId)}/alerts/stream`,
+    event: "alert",
+    enabled: alertData !== undefined,
+    afterId: highestAlertId,
+    onEvent: handleAlertEvent,
+    onServerError: (error) => setAlertStreamError(error.message),
+    onConnectionError: (error) => setAlertStreamError(error.message),
+  });
+
+  useEffect(() => {
+    setLiveAlerts([]);
+    setAlertStreamError(null);
+  }, [appId]);
+
+  const displayedAlertData = useMemo(() => {
+    if (!alertData || liveAlerts.length === 0) return alertData ?? null;
+    const alerts = [...alertData.alerts];
+    const knownIds = new Set(alerts.map((alert) => String(alert.id)));
+    liveAlerts.forEach((alert) => {
+      if (!knownIds.has(String(alert.id))) alerts.push(alert);
+    });
+    return {
+      ...alertData,
+      alerts,
+      summary: {
+        total: alerts.length,
+        firing: alerts.filter((alert) => alert.status === "firing").length,
+        resolved: alerts.filter((alert) => alert.status === "resolved").length,
+      },
+    };
+  }, [alertData, liveAlerts]);
 
   // Estado unificado de carga
   const loading = loadingHistory || loadingRealtime;
+  const alertErrorMessage = alertError
+    ? alertError instanceof Error
+      ? alertError.message
+      : "No se pudieron cargar las alertas."
+    : alertStreamError;
 
   // Lógica para setear el primer servicio disponible (solo una vez por dataset)
   useEffect(() => {
@@ -80,7 +196,7 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
           };
         }
   
-        const memoryPercentage = (container.memory_used / container.memory_limit) * 100;
+        const memoryPercentage = container.memory_percentage;
   
         return {
           cpu: { min: container.cpu_percentage, max: container.cpu_percentage, avg: container.cpu_percentage },
@@ -161,31 +277,48 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
 
   if (timeRange === "0") {
     return (
-      <div className="text-black p-6 flex flex-col gap-4 min-h-screen">
-        <h1 className="text-xl font-bold mb-4">Estadísticas (Tiempo Real)</h1>
+      <div className="flex min-h-screen flex-col gap-6 bg-slate-50 p-6 text-slate-900">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Observabilidad</p>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight">Estadísticas en tiempo real</h1>
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+              Actualización cada 5 s
+            </span>
+          </div>
+        </div>
         <TimeRangeSelector timeRange={timeRange} setTimeRange={setTimeRange} appStatus={appStatus} />
         <RealtimeDashboard data={realtimeData || null} loading={loading} />
+        <AlertDashboard
+          data={displayedAlertData}
+          loading={loadingAlerts}
+          error={alertErrorMessage}
+        />
       </div>
     );
   }
 
   return (
-    <div className="text-black ps-6 flex flex-col gap-4 min-h-screen">
+    <div className="flex min-h-screen flex-col gap-6 bg-slate-50 p-6 text-slate-900">
       {/* Header & Selector de servicio igual que antes */}
       <div>
-        <h2 className="text-xl font-bold mb-4">Estadísticas Históricas</h2>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Observabilidad</p>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight">Estadísticas históricas</h2>
+        <p className="mt-1 text-sm text-slate-500">Uso y actividad de los contenedores durante el período seleccionado.</p>
         <TimeRangeSelector timeRange={timeRange} setTimeRange={setTimeRange} appStatus={appStatus} />
       </div>
 
       {/* Selector de Servicio */}
       {uniqueServices.length > 0 && (
-        <div className="flex flex-col gap-2">
-           <label className="text-xl font-semibold text-darker">Servicio</label>
+        <div className="flex flex-col gap-2 sm:max-w-sm">
+           <label htmlFor="stats-service" className="text-sm font-semibold text-slate-700">Servicio</label>
            
            <select 
+             id="stats-service"
              value={selectedService || ""} 
              onChange={(e) => setSelectedService(e.target.value)}
-             className="px-4 py-3 rounded-lg text-darkest border border-gray-300 hover:border-blue-500 focus:border-blue-500 focus:outline-none transition cursor-pointer"
+             className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm transition hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
            >
              {uniqueServices.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
            </select>
@@ -203,7 +336,11 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
            </div>
         </div>
         <div className="w-full xl:w-2/3">
-          <AlertDashboard appId={appId} timeRange={timeRange} />
+          <AlertDashboard
+            data={alertData ?? null}
+            loading={loadingAlerts}
+            error={alertErrorMessage}
+          />
         </div>
       </div>
 
@@ -214,6 +351,7 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
           selectedMetric={selectedMetric}
           onMetricChange={setSelectedMetric}
           loading={loading}
+          alerts={displayedAlertData?.alerts ?? []}
         />
       )}
     </div>

@@ -29,3 +29,9 @@ export interface AlertReportDto {
   alerts: AlertDto[];
   summary: AlertSummaryDto;
 }
+
+export interface ActiveAlertsResponseDto {
+  app_id: number;
+  active_alerts: AlertDto[];
+  count: number;
+}

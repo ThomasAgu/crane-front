@@ -17,6 +17,14 @@ import Loader from "@/components/ui/Loader";
 import { GeneralPanel } from "./GeneralPanel";
 import DeleteModal from "@/components/ui/DeleteModal";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
+import { useSseStream } from "@/hooks/useSseStream";
+import type { SseMessage } from "@/lib/sseClient.mjs";
+
+const MAX_LOG_LINES = 1000;
+
+function limitLogHistory(value: string): string {
+  return value.split(/\r?\n/).slice(-MAX_LOG_LINES).join("\n");
+}
 
 const AppDetailView: FC = () => {
   const params = useParams<{ id: string }>();
@@ -29,6 +37,7 @@ const AppDetailView: FC = () => {
   const [appStatus, setAppStatus] = useState<string>(status === 'Running' ? "Activo": "Inactivo");
   const [app, setApp] = useState<AppDto>({} as AppDto);
   const [logs, setLogs] = useState<string>("");
+  const [logsLoadedAppId, setLogsLoadedAppId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<"general" | "stats" | "logs" | "alertas">("general");
   const [isTemplate, setIsTemplate] = useState<boolean>(false);
@@ -42,8 +51,30 @@ const AppDetailView: FC = () => {
   }, [appId]);
 
   const fetchLogs = useCallback(async () => {
-    const l = await AppService.getLogs(appId);
-    setLogs(l);
+    setLogsLoadedAppId(null);
+    setLogs("");
+    try {
+      const currentLogs = await AppService.getLogs(appId);
+      setLogs(limitLogHistory(currentLogs));
+    } catch (error) {
+      console.error("Error fetching app logs:", error);
+    } finally {
+      setLogsLoadedAppId(appId);
+    }
+  }, [appId]);
+
+  const appendLogs = useCallback((message: SseMessage) => {
+    try {
+      const payload = JSON.parse(message.data) as { app_id: number | string; lines: string[] };
+      if (String(payload.app_id) !== String(appId) || !Array.isArray(payload.lines)) return;
+      const newLines = payload.lines.filter((line): line is string => typeof line === "string");
+      if (newLines.length === 0) return;
+      setLogs((current) => limitLogHistory(
+        `${current}${current && !current.endsWith("\n") ? "\n" : ""}${newLines.join("\n")}`
+      ));
+    } catch (error) {
+      console.error("Error processing logs stream event:", error);
+    }
   }, [appId]);
 
   useEffect(() => {
@@ -57,9 +88,18 @@ const AppDetailView: FC = () => {
 
   useEffect(() => {
     if (activeTab === "logs") {
-      fetchLogs();
+      void fetchLogs();
     }
   }, [activeTab, fetchLogs]);
+
+  useSseStream({
+    url: `/apps/${encodeURIComponent(appId)}/logs/stream?interval_seconds=2`,
+    event: "logs",
+    enabled: activeTab === "logs" && appStatus === "Activo" && logsLoadedAppId === appId,
+    onEvent: appendLogs,
+    onServerError: (error) => console.error("Logs stream error:", error),
+    onConnectionError: (error) => console.error("Logs stream connection failed:", error),
+  });
 
   const onAppAction = async (action: "start" | "stop" | "restart" | "scaleUp" | "scaleDown") => {
     try {
@@ -130,8 +170,7 @@ const AppDetailView: FC = () => {
         {activeTab === "stats" && <StatsPanel appId={appId} appStatus={appStatus} />}
         {activeTab === "logs" && (
           <LogsPanel
-            logs={logs}
-            onRefresh={fetchLogs}
+            logs={logsLoadedAppId === appId ? logs : ""}
             appStatus={appStatus}
           />
         )}

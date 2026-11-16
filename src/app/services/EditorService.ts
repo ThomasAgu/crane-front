@@ -41,6 +41,7 @@ class EditorStateService {
       description: alert.description,
       firing_action: alert.firing_action,
       resolved_action: alert.resolved_action,
+      overrides_global_alert: alert.overrides_global_alert || "",
     }));
   }
 

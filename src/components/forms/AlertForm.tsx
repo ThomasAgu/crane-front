@@ -19,6 +19,7 @@ export interface AlertFormData {
   description: string;
   firing_action: string;
   resolved_action: string;
+  overrides_global_alert: string;
 }
 
 export class AlertFormController {
@@ -35,6 +36,7 @@ export class AlertFormController {
       description: initial?.description || '',
       firing_action: initial?.firing_action || '',
       resolved_action: initial?.resolved_action || '',
+      overrides_global_alert: initial?.overrides_global_alert || '',
     };
   }
 
@@ -61,6 +63,9 @@ export class AlertFormController {
     if (!this.data.summary?.trim()) {
       this.errors.summary = 'El resumen es requerido';
     }
+    if (!this.data.firing_action?.trim()) {
+      this.errors.firing_action = 'Selecciona la acción que se ejecutará al activarse la alerta';
+    }
 
     return Object.keys(this.errors).length === 0;
   }
@@ -75,6 +80,7 @@ export class AlertFormController {
       description: dto.description,
       firing_action: dto.firing_action,
       resolved_action: dto.resolved_action,
+      overrides_global_alert: dto.overrides_global_alert || '',
     };
   }
 }
@@ -94,15 +100,6 @@ const SEVERITY_OPTIONS = [
   { value: 'info', label: 'Información' },
 ];
 
-const ALERT_ACTION_OPTIONS = [
-  { value: '', label: 'Ninguna' },
-  { value: 'notify', label: 'Notificar' },
-  { value: 'restart', label: 'Reiniciar servicio' },
-  { value: 'stop', label: 'Detener servicio' },
-  { value: 'scale', label: 'Escalar aplicación' },
-  { value: 'rollback', label: 'Revertir cambios' },
-];
-
 const FOR_TIME_OPTIONS = [
   { value: '5s', label: '5 segundos' },
   { value: '20s', label: '20 segundos' },
@@ -113,6 +110,17 @@ const FOR_TIME_OPTIONS = [
   { value: '15m', label: '15 minutos' },
   { value: '30m', label: '30 minutos' },
   { value: '1h', label: '1 hora' },
+];
+
+const GLOBAL_ALERT_OVERRIDES = [
+  'service_down',
+  'high_load',
+  'site_down',
+  'site_slow',
+  'high_request_count',
+  'high_error_rate',
+  'high_request_duration',
+  'high_open_connections',
 ];
 
 export default function AlertForm({
@@ -131,6 +139,7 @@ export default function AlertForm({
   const [state, setState] = useState<AlertFormData>(formController.data);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const availableActions = actions.filter((action) => action.name?.trim());
   const [customForTime, setCustomForTime] = useState(
     !FOR_TIME_OPTIONS.some((opt) => opt.value === formController.data.for_time)
       ? formController.data.for_time
@@ -301,6 +310,30 @@ export default function AlertForm({
           </span>
         </div>
 
+        {/* Global Alert Override */}
+        <div className={styles.fieldGroup}>
+          <label className={styles.label} htmlFor="overrides-global-alert">
+            Reemplazar alerta global
+          </label>
+          <select
+            id="overrides-global-alert"
+            value={state.overrides_global_alert}
+            onChange={(e) => update('overrides_global_alert', e.target.value)}
+            className={styles.select}
+          >
+            <option value="">Ninguna</option>
+            {GLOBAL_ALERT_OVERRIDES.map((alertName) => (
+              <option key={alertName} value={alertName}>
+                {alertName}
+              </option>
+            ))}
+          </select>
+          <small className={styles.fieldHelper}>
+            <Info />
+            Selecciona la alerta global que esta regla debe reemplazar, si corresponde.
+          </small>
+        </div>
+
         {/* Firing Action */}
         <div className={styles.fieldGroup}>
           <label className={styles.label}>Acción al Activarse</label>
@@ -309,13 +342,14 @@ export default function AlertForm({
             onChange={(e) => update('firing_action', e.target.value)}
             className={styles.select}
           >
-            {actions.map((opt) => (
+            <option value="">Selecciona una acción</option>
+            {availableActions.map((opt) => (
               <option key={opt.name} value={opt.name}>
                 {opt.description}
               </option>
             ))}
           </select>
-          
+          {errors.firing_action && <span className={styles.errorText}>{errors.firing_action}</span>}
           <small className={styles.fieldHelper}><Info />Acción ejecutada cuando la alerta se activa</small>
         </div>
 
@@ -327,7 +361,8 @@ export default function AlertForm({
             onChange={(e) => update('resolved_action', e.target.value)}
             className={styles.select}
           >
-            {actions.map((opt) => (
+            <option value="">Ninguna</option>
+            {availableActions.map((opt) => (
               <option key={opt.name} value={opt.name}>
                 {opt.description}
               </option>

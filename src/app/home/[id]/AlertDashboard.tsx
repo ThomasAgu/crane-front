@@ -1,6 +1,6 @@
 'use client';
 
-import React, { FC, useEffect, useMemo, useState } from "react";
+import React, { FC, useMemo } from "react";
 import {
   Activity,
   AlertCircle,
@@ -10,9 +10,7 @@ import {
   Inbox,
   Server,
 } from "lucide-react";
-import { ReportService } from "@/lib/api/reportService";
 import { AlertDto, AlertReportDto } from "@/lib/dto/AlertReportDto";
-import { TimeRange } from "@/lib/types/TimeRange";
 import Loader from "@/components/ui/Loader";
 
 interface AlertIncident {
@@ -97,35 +95,17 @@ const buildAlertGroups = (alerts: AlertDto[]): AlertGroup[] => {
   });
 };
 
-export const AlertDashboard: FC<{ appId: string; timeRange: TimeRange }> = ({
-  appId,
-  timeRange,
+interface AlertDashboardProps {
+  data: AlertReportDto | null;
+  loading: boolean;
+  error: string | null;
+}
+
+export const AlertDashboard: FC<AlertDashboardProps> = ({
+  data: alertData,
+  loading,
+  error,
 }) => {
-  const [alertData, setAlertData] = useState<AlertReportDto | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchAlerts = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await ReportService.getAlerts(appId, timeRange);
-        setAlertData(data);
-      } catch (fetchError) {
-        setError(fetchError instanceof Error ? fetchError.message : "No se pudieron cargar las alertas.");
-        console.error("Failed to fetch alerts:", fetchError);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    void fetchAlerts();
-    const intervalId = timeRange === "0" ? setInterval(fetchAlerts, 10000) : undefined;
-    return () => {
-      if (intervalId) clearInterval(intervalId);
-    };
-  }, [appId, timeRange]);
 
   const groupedAlerts = useMemo(
     () => buildAlertGroups(alertData?.alerts ?? []),

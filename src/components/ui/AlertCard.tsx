@@ -42,6 +42,7 @@ export default function AlertCard({ alert, onEdit, onDelete, disabled = false }:
           <div><span className={styles.label}>Duración</span><strong>{typeof alert.for_time === "number" ? `${alert.for_time}s` : alert.for_time}</strong></div>
           {alert.firing_action && <div><span className={styles.label}>Activación</span><strong>{alert.firing_action}</strong></div>}
           {alert.resolved_action && <div><span className={styles.label}>Resolución</span><strong>{alert.resolved_action}</strong></div>}
+          {alert.overrides_global_alert && <div><span className={styles.label}>Reemplaza alerta global</span><strong>{alert.overrides_global_alert}</strong></div>}
         </div>
       </div>
     </article>

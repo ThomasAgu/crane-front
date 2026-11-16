@@ -5,6 +5,29 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000
 
 type HttpMethod = "GET" | "POST" | "DELETE" | "PUT" | "PATCH";
 
+function formatApiError(value: unknown): string | undefined {
+  if (typeof value === "string" && value.trim()) return value;
+
+  if (Array.isArray(value)) {
+    const messages = value
+      .map(formatApiError)
+      .filter((message): message is string => Boolean(message));
+    return messages.length ? messages.join("; ") : undefined;
+  }
+
+  if (value && typeof value === "object") {
+    const error = value as Record<string, unknown>;
+    for (const key of ["message", "msg", "detail", "error"]) {
+      const message = formatApiError(error[key]);
+      if (message) return message;
+    }
+
+    return JSON.stringify(value);
+  }
+
+  return undefined;
+}
+
 export function handleLogout(): void {
   removeToken();
   if (typeof window !== "undefined" && window.location.pathname !== "/auth/login") {
@@ -46,8 +69,8 @@ async function apiRequest<T>(
   }
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => null);
-    const errorMessage = errorData?.detail || errorData?.message || `Error ${response.status}: ${endpoint}`;
+    const errorData: unknown = await response.json().catch(() => null);
+    const errorMessage = formatApiError(errorData) ?? `Error ${response.status}: ${endpoint}`;
     throw new Error(errorMessage);
   }
 

@@ -121,7 +121,10 @@ export default function GroupForm({ onSubmit, onCancel, isLoading = false }: Gro
     <div className={styles.formOverlay} onClick={handleBackdropClick}>
       <div className={styles.formModal}>
         <div className={styles.formHeader}>
-          <h2>Nuevo Grupo</h2>
+          <div>
+            <h2>Crear un grupo</h2>
+            <p className={styles.formSubtitle}>Invita personas y organiza el trabajo en un solo lugar.</p>
+          </div>
           <button
             type="button"
             onClick={onCancel}

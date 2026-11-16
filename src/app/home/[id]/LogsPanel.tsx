@@ -3,22 +3,11 @@ import Ansi from "ansi-to-react";
 
 type Props = {
   logs: string;
-  onRefresh: () => Promise<void>;
   appStatus: string;
 };
 
-const LogsPanel: FC<Props> = ({ logs, onRefresh, appStatus }) => {
+const LogsPanel: FC<Props> = ({ logs, appStatus }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (appStatus === "Inactivo") return;
-
-    const interval = setInterval(() => {
-      onRefresh();
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [onRefresh, appStatus]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -53,7 +42,7 @@ const LogsPanel: FC<Props> = ({ logs, onRefresh, appStatus }) => {
       </div>
       
       <div className="text-right text-[10px] text-slate-400">
-        {appStatus === "Activo" ? "Actualización cada 5 segundos" : "Auto-refresh desactivado"}
+        {appStatus === "Activo" ? "Actualización en vivo cada 2 segundos" : "Actualización en vivo desactivada"}
       </div>
     </div>
   );

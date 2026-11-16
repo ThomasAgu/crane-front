@@ -23,6 +23,7 @@ import { NotificationProvider } from "@/context/NotificationContext";
 import NotificationBell from "./NotificationBell";
 import ProfileDropdown from './ProfileComponent';
 import styles from "./NavBar.module.css"
+import { removeToken } from "@/app/services/JWTService";
 
 
 interface PrivateLayoutProps {
@@ -35,7 +36,7 @@ const PrivateLayoutContent = ({ children }: PrivateLayoutProps) => {
   const { refreshPermissions } = usePermissions();
 
   const handleLogout = async () => {
-    localStorage.removeItem("access_token");
+    removeToken();
     await refreshPermissions();     
     router.push("/auth/login");
   };

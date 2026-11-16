@@ -30,6 +30,7 @@ export default function GroupMemberManager({
   const [error, setError] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedMemberToDelete, setSelectedMemberToDelete] = useState<UserDataDto | null>(null);
+  const isBusy = loading || isLoading;
 
   // Get users available to add (not already in group)
   const availableUsers = allUsers.filter(
@@ -76,15 +77,22 @@ export default function GroupMemberManager({
 
   return (
     <div className={styles.memberManagerSection}>
-      <h3>Miembros del Grupo</h3>
+      <div className={styles.memberHeader}>
+        <div>
+          <h3>Miembros</h3>
+          <p>Personas que forman parte de este grupo</p>
+        </div>
+        <span className={styles.memberCountBadge}>{groupMembers.length}</span>
+      </div>
       {error && <div className={styles.errorMessage}>{error}</div>}
 
       <RequirePermission object="GROUPS" action="POST">
         <div className={styles.addMemberForm}>
           <select
+            aria-label="Selecciona un usuario para agregar al grupo"
             value={selectedUserId}
             onChange={(e) => setSelectedUserId(e.target.value)}
-            disabled={loading || availableUsers.length === 0}
+            disabled={isBusy || availableUsers.length === 0}
             className={styles.memberSelect}
           >
             <option value="">
@@ -98,14 +106,15 @@ export default function GroupMemberManager({
               </option>
             ))}
           </select>
-              <button
+          <button
+              type="button"
               onClick={handleAddMember}
-              disabled={!selectedUserId || loading}
+              disabled={!selectedUserId || isBusy}
               className={styles.addMemberButton}
-              >
-                <Plus size={18} />
-                Agregar
-              </button>
+          >
+            <Plus size={18} />
+            Agregar
+          </button>
         </div>
       </RequirePermission>
       <div className={styles.membersList}>
@@ -114,22 +123,26 @@ export default function GroupMemberManager({
         ) : (
           <ul>
             {groupMembers.map((member) => {
-              const initial = member.email ? member.email.charAt(0) : 'U';
+              const initial = member.full_name?.trim().charAt(0) || member.email?.charAt(0) || 'U';
               
               return (
                 <li key={member.id} className={styles.memberItem}>
                   <div className={styles.memberInfoWrapper}>
-                    <div className={styles.avatarFallback}>{initial}</div>
-                    <Link href={`/profile/${member.id}`} className={styles.memberEmail}>
-                      {member.email}
-                    </Link>
+                    <div className={styles.avatarFallback} aria-hidden="true">{initial}</div>
+                    <div className={styles.memberIdentity}>
+                      {member.full_name && <span className={styles.memberName}>{member.full_name}</span>}
+                      <Link href={`/profile/${member.id}`} className={styles.memberEmail}>
+                        {member.email}
+                      </Link>
+                    </div>
                   </div>
                   <RequirePermission object="GROUPS" action="DELETE">
                     <button
                     onClick={() => openDeleteModal(member)}
-                    disabled={loading}
+                    disabled={isBusy}
                     className={styles.removeMemberButton}
                     title="Eliminar miembro"
+                    aria-label={`Eliminar a ${member.full_name || member.email} del grupo`}
                     >
                       <Trash2 size={16} />
                     </button>

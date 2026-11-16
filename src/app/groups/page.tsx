@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import NavBar from "../../components/layout/NavBar";
 import Loader from "@/components/ui/Loader";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
@@ -42,7 +41,6 @@ export default function GroupsPage() {
   } = useGroups();
 
   const { alertState, showAlert, handleCloseAlert } = useAlert();
-  const router = useRouter();
 
   useEffect(() => {
     void fetchGroups();
@@ -59,7 +57,7 @@ export default function GroupsPage() {
         "success",
         "Grupo Creado"
       );
-    } catch (err) {
+    } catch {
       showAlert(
         "Error al crear el grupo",
         "error",
@@ -80,7 +78,7 @@ export default function GroupsPage() {
         "success",
         "Tarea Creada"
       )
-    } catch (err) {
+    } catch {
       showAlert(
         "Error al crear la tarea",
         "error",
@@ -186,7 +184,7 @@ export default function GroupsPage() {
           aria-pressed={activeTab === "groups"}
           onClick={() => setActiveTab("groups")}
         >
-          Grupos
+          Grupos <span className={styles.tabCount}>{groups.length}</span>
         </button>
         <button
           type="button"
@@ -194,7 +192,7 @@ export default function GroupsPage() {
           aria-pressed={activeTab === "tasks"}
           onClick={() => setActiveTab("tasks")}
         >
-          Tareas
+          Tareas <span className={styles.tabCount}>{tasks.length}</span>
         </button>
       </div>
 
