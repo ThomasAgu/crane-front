@@ -15,7 +15,7 @@ export const useUserId = (): string => {
         return;
       }
       const payload = JSON.parse(atob(token.split('.')[1]));
-      setUserId(payload.user_id || '');
+      setUserId(String(payload.user_id ?? ''));
     } catch (err) {
       console.error('Error extracting user_id from token:', err);
       setUserId('');

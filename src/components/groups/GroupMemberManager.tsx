@@ -10,6 +10,7 @@ import { RequirePermission } from '../layout/RequirePermission';
 
 interface GroupMemberManagerProps {
   groupId: number;
+  canManage: boolean;
   groupMembers: UserDataDto[];
   allUsers: UserDataDto[];
   onAddMember: (userId: number, groupId: number) => Promise<void>;
@@ -19,6 +20,7 @@ interface GroupMemberManagerProps {
 
 export default function GroupMemberManager({
   groupId,
+  canManage,
   groupMembers,
   allUsers,
   onAddMember,
@@ -86,37 +88,39 @@ export default function GroupMemberManager({
       </div>
       {error && <div className={styles.errorMessage}>{error}</div>}
 
-      <RequirePermission object="GROUPS" action="POST">
-        <div className={styles.addMemberForm}>
-          <select
-            aria-label="Selecciona un usuario para agregar al grupo"
-            value={selectedUserId}
-            onChange={(e) => setSelectedUserId(e.target.value)}
-            disabled={isBusy || availableUsers.length === 0}
-            className={styles.memberSelect}
-          >
-            <option value="">
-              {availableUsers.length === 0
-                ? 'No hay usuarios disponibles'
-                : 'Selecciona un usuario para agregar'}
-            </option>
-            {availableUsers.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.email}
+      {canManage && (
+        <RequirePermission object="GROUPS" action="POST">
+          <div className={styles.addMemberForm}>
+            <select
+              aria-label="Selecciona un usuario para agregar al grupo"
+              value={selectedUserId}
+              onChange={(e) => setSelectedUserId(e.target.value)}
+              disabled={isBusy || availableUsers.length === 0}
+              className={styles.memberSelect}
+            >
+              <option value="">
+                {availableUsers.length === 0
+                  ? 'No hay usuarios disponibles'
+                  : 'Selecciona un usuario para agregar'}
               </option>
-            ))}
-          </select>
-          <button
-              type="button"
-              onClick={handleAddMember}
-              disabled={!selectedUserId || isBusy}
-              className={styles.addMemberButton}
-          >
-            <Plus size={18} />
-            Agregar
-          </button>
-        </div>
-      </RequirePermission>
+              {availableUsers.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.email}
+                </option>
+              ))}
+            </select>
+            <button
+                type="button"
+                onClick={handleAddMember}
+                disabled={!selectedUserId || isBusy}
+                className={styles.addMemberButton}
+            >
+              <Plus size={18} />
+              Agregar
+            </button>
+          </div>
+        </RequirePermission>
+      )}
       <div className={styles.membersList}>
         {groupMembers.length === 0 ? (
           <p className={styles.emptyMembers}>Este grupo no tiene miembros aún</p>
@@ -136,17 +140,19 @@ export default function GroupMemberManager({
                       </Link>
                     </div>
                   </div>
-                  <RequirePermission object="GROUPS" action="DELETE">
-                    <button
-                    onClick={() => openDeleteModal(member)}
-                    disabled={isBusy}
-                    className={styles.removeMemberButton}
-                    title="Eliminar miembro"
-                    aria-label={`Eliminar a ${member.full_name || member.email} del grupo`}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </RequirePermission>
+                  {canManage && (
+                    <RequirePermission object="GROUPS" action="DELETE">
+                      <button
+                      onClick={() => openDeleteModal(member)}
+                      disabled={isBusy}
+                      className={styles.removeMemberButton}
+                      title="Eliminar miembro"
+                      aria-label={`Eliminar a ${member.full_name || member.email} del grupo`}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </RequirePermission>
+                  )}
                 </li>
               );
             })}

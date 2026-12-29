@@ -279,7 +279,7 @@ describe("useStore", () => {
 });
 
 describe("useUserId", () => {
-  it.each([["válido", "a." + btoa('{"user_id":7}') + ".c", 7], ["ausente", null, ""], ["dañado", "x", ""]])(
+  it.each([["válido", "a." + btoa('{"user_id":7}') + ".c", "7"], ["ausente", null, ""], ["dañado", "x", ""]])(
     "token %s", (_name, token, expected) => {
       if (token) localStorage.setItem("access_token", token);
       else localStorage.removeItem("access_token");

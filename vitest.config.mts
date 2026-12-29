@@ -31,8 +31,8 @@ export default defineConfig({
       exclude: ["src/**/*.test.*", "src/**/*.d.mts", "src/test/**", "src/lib/dto/**"],
       reporter: ["text-summary", "text", "cobertura"],
       thresholds: {
-        statements: 20.6,
-        lines: 20.6,
+        statements: 24.1,
+        lines: 24.1,
         "src/lib/validators/**": { statements: 85, branches: 85, functions: 85, lines: 85 },
         "src/lib/api/**": logic,
         "src/hooks/**": logic,

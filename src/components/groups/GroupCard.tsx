@@ -7,10 +7,11 @@ import styles from './groups.module.css';
 
 interface GroupCardProps {
   group: GroupDto;
+  canDelete: boolean;
   onDelete: (id: number) => void;
 }
 
-export default function GroupCard({ group, onDelete }: GroupCardProps) {
+export default function GroupCard({ group, canDelete, onDelete }: GroupCardProps) {
   const handleDeleteClick = () => {
     onDelete(group.id);
   };
@@ -46,15 +47,17 @@ export default function GroupCard({ group, onDelete }: GroupCardProps) {
           <span className={styles.dateCreated}>{formatDate(group.created_at)}</span>
         </div>
       </Link>
-      <button
-        type="button"
-        className={styles.deleteButton}
-        onClick={handleDeleteClick}
-        title="Eliminar grupo"
-        aria-label={`Eliminar grupo ${group.name}`}
-      >
-        <Trash2 size={16} />
-      </button>
+      {canDelete && (
+        <button
+          type="button"
+          className={styles.deleteButton}
+          onClick={handleDeleteClick}
+          title="Eliminar grupo"
+          aria-label={`Eliminar grupo ${group.name}`}
+        >
+          <Trash2 size={16} />
+        </button>
+      )}
     </article>
   );
 }

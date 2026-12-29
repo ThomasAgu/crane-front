@@ -7,10 +7,10 @@ import { Plus, Trash2, Calendar } from 'lucide-react';
 import DeleteModal from '@/components/ui/DeleteModal';
 import styles from './GroupDetail.module.css';
 import { RequirePermission } from '../layout/RequirePermission';
-import { useUserId } from "@/hooks/useUserId";
 
 interface GroupTaskManagerProps {
   groupId: number;
+  canManage: boolean;
   options: TaskDto[];
   groupTasks: TaskDetailsDto[];
   onTaskAssigned?: () => void;
@@ -19,6 +19,7 @@ interface GroupTaskManagerProps {
 
 export default function GroupTaskManager({
   groupId,
+  canManage,
   options = [],
   groupTasks = [],
   onTaskAssigned,
@@ -32,7 +33,6 @@ export default function GroupTaskManager({
   const [error, setError] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedTaskToDelete, setSelectedTaskToDelete] = useState<TaskDetailsDto | null>(null);
-  const userId = useUserId();
 
   // Obtener la fecha de hoy en formato local YYYY-MM-DD libre de desfases UTC
   const getTodayString = () => {
@@ -132,7 +132,7 @@ export default function GroupTaskManager({
   const shouldShowTask = (task: TaskDetailsDto) => {
     const publishTime = new Date(task.publish_date).getTime();
     const currentTime = Date.now();
-    return String(task.creator_id) === userId || publishTime <= currentTime;
+    return canManage || publishTime <= currentTime;
   }
   const visibleTasks = groupTasks.filter(shouldShowTask);
 
@@ -143,18 +143,20 @@ export default function GroupTaskManager({
           <h2>Tareas del grupo</h2>
           <p>{visibleTasks.length} {visibleTasks.length === 1 ? 'tarea asignada' : 'tareas asignadas'}</p>
         </div>
-        <RequirePermission object="TASKS" action="POST">      
-          <button
-            type="button"
-            onClick={() => setShowAssignForm(!showAssignForm)}
-            className={styles.assignTaskButton}
-            disabled={isLoading}
-            aria-expanded={showAssignForm}
-          >
-            <Plus size={18} />
-            {showAssignForm ? 'Cerrar formulario' : 'Asignar tarea'}
-          </button>
-        </RequirePermission>
+        {canManage && (
+          <RequirePermission object="TASKS" action="POST">
+            <button
+              type="button"
+              onClick={() => setShowAssignForm(!showAssignForm)}
+              className={styles.assignTaskButton}
+              disabled={isLoading}
+              aria-expanded={showAssignForm}
+            >
+              <Plus size={18} />
+              {showAssignForm ? 'Cerrar formulario' : 'Asignar tarea'}
+            </button>
+          </RequirePermission>
+        )}
       </div>
 
       {error && <div className={styles.errorMessage}>{error}</div>}
@@ -258,16 +260,18 @@ export default function GroupTaskManager({
                   </span>
                 </div>
               </div>
-              <RequirePermission object="TASKS" action="POST">    
-                <button
-                  onClick={() => handleUnassignTask(task.id)}
-                  className={styles.unassignButton}
-                  disabled={isLoading}
-                  title="Desasignar tarea"
-                >
-                  <Trash2 size={18} />
-                </button>
-              </RequirePermission>
+              {canManage && (
+                <RequirePermission object="TASKS" action="POST">
+                  <button
+                    onClick={() => handleUnassignTask(task.id)}
+                    className={styles.unassignButton}
+                    disabled={isLoading}
+                    title="Desasignar tarea"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </RequirePermission>
+              )}
             </div>
         ))
       )}
