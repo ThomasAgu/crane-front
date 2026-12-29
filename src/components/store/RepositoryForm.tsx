@@ -144,6 +144,11 @@ export default function RepositoryForm({
             )}
           </div>
 
+          <p className={styles.notice}>
+            Los valores de las variables de entorno no se comparten. Los comandos y scripts de arranque se
+            publican tal como están: revisa que no tengan contraseñas.
+          </p>
+
           <div className={styles.formActions}>
             <button
               type="button"

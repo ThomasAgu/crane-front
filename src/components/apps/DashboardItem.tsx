@@ -61,44 +61,42 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
   
   const stopClick = (e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()
 
-  const handleStart = async (e: React.MouseEvent<HTMLButtonElement>) => {
+  const runAction = async (
+    e: React.MouseEvent<HTMLButtonElement>,
+    action: (id: string) => Promise<unknown>,
+    isActive: boolean,
+    message: string,
+    title: string
+  ) => {
     stopClick(e)
     setLoading(true)
-    await AppService.start(String(app.id))
-    setActive(true)
-    onUpdate()
-    showAlert("La aplicación ha sido iniciada.", "success", "Aplicación Iniciada");
-    setLoading(false)
+    try {
+      await action(String(app.id))
+      setActive(isActive)
+      onUpdate()
+      showAlert(message, "success", title);
+    } catch (error) {
+      showAlert(
+        error instanceof Error ? error.message : "Ocurrió un error al procesar la acción.",
+        "error",
+        "No se pudo completar la acción"
+      );
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleStop = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    stopClick(e)
-    setLoading(true);
-    await AppService.stop(String(app.id))
-    setActive(false)
-    onUpdate()
-    showAlert("La aplicación ha sido detenida.", "success", "Aplicación Detenida");
-    setLoading(false);
-  }
+  const handleStart = (e: React.MouseEvent<HTMLButtonElement>) =>
+    runAction(e, AppService.start, true, "La aplicación ha sido iniciada.", "Aplicación Iniciada");
 
-  const handleRestart = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    stopClick(e)
-    setLoading(true);
-    await AppService.restart(String(app.id))
-    setActive(true)
-    onUpdate();
-    showAlert("La aplicación ha sido reiniciada.", "success", "Aplicación Reiniciada");
-    setLoading(false);
-  }
+  const handleStop = (e: React.MouseEvent<HTMLButtonElement>) =>
+    runAction(e, AppService.stop, false, "La aplicación ha sido detenida.", "Aplicación Detenida");
 
-  const handleScale = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    stopClick(e)
-    setLoading(true)
-    await AppService.scale(String(app.id))
-    onUpdate()
-    showAlert("La aplicación ha sido escalada.", "success", "Aplicación Escalada");
-    setLoading(false)
-  }
+  const handleRestart = (e: React.MouseEvent<HTMLButtonElement>) =>
+    runAction(e, AppService.restart, true, "La aplicación ha sido reiniciada.", "Aplicación Reiniciada");
+
+  const handleScale = (e: React.MouseEvent<HTMLButtonElement>) =>
+    runAction(e, AppService.scale, active, "La aplicación ha sido escalada.", "Aplicación Escalada");
 
   const handleDelete = (e: React.MouseEvent<HTMLButtonElement>) => {
     stopClick(e)
@@ -252,6 +250,8 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
             <>
               <button
                 onClick={handleStop}
+                title="Detener"
+                aria-label="Detener"
                 className="p-2 rounded-lg bg-orange-100 text-orange-700 hover:bg-orange-200 cursor-pointer transition"
               >
                 <Pause size={20} />
@@ -259,6 +259,8 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
 
               <button
                 onClick={handleRestart}
+                title="Reiniciar"
+                aria-label="Reiniciar"
                 className="p-2 rounded-lg bg-green-100  text-green-700 hover:bg-green-200 cursor-pointer transition"
               >
                 <RefreshCcw size={20} />
@@ -266,6 +268,8 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
 
               <button
                 onClick={handleScale}
+                title="Escalar"
+                aria-label="Escalar"
                 className="p-2 rounded-lg bg-yellow-100 text-yellow-700 hover:bg-yellow-200 cursor-pointer transition"
               >
                 <Layers2 size={20} />
@@ -274,6 +278,8 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
           ) : (
             <button
               onClick={handleStart}
+              title="Iniciar"
+              aria-label="Iniciar"
               className="p-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 cursor-pointer transition"
             >
               <Play size={20} />
@@ -309,6 +315,8 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
 
         <button
           onClick={handleDelete}
+          title="Borrar"
+          aria-label="Borrar"
           className="p-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 cursor-pointer transition ml-auto"
         >
           <Trash size={20} />

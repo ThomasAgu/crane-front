@@ -165,6 +165,33 @@ describe("páginas", () => {
     expect(screen.getByRole("heading", { name: "Aplicaciones" })).toBeInTheDocument();
   });
 
+  it("inicio: ejecuta las acciones de una aplicación y explica los errores", async () => {
+    const failed = Response.json({ detail: "Container 'web' is exited." }, { status: 422 });
+    const calls = open(<HomePage />, {
+      "GET /apps": [app],
+      "POST /apps/1/scale": {}, "POST /apps/1/restart": {}, "POST /apps/1/stop": {}, "POST /apps/1/start": failed,
+    });
+    for (const [name, message] of [
+      ["Escalar", "ha sido escalada"], ["Reiniciar", "ha sido reiniciada"], ["Detener", "ha sido detenida"],
+      ["Iniciar", "is exited"],
+    ]) {
+      await userEvent.click(await screen.findByRole("button", { name }));
+      expect(await screen.findByText(new RegExp(message))).toBeInTheDocument();
+    }
+    expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Iniciar" })).toBeInTheDocument();
+    expect(calls.filter(({ request }) => request.startsWith("POST /apps/1/"))).toHaveLength(4);
+    expect(navigation.push).not.toHaveBeenCalled();
+  });
+
+  it("inicio: publicar avisa qué se comparte", async () => {
+    const calls = open(<HomePage />, { "GET /apps": [app], "POST /repository": repository });
+    await userEvent.click(await screen.findByTitle("Subir al repositorio"));
+    expect(screen.getByText(/revisa que no tengan contraseñas/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Subir Aplicación" }));
+    await waitFor(() => expect(calls.some(({ request }) => request === "POST /repository")).toBe(true));
+  });
+
   it("inicio sin aplicaciones", async () => {
     open(<HomePage />, { "GET /apps": [] });
     await waitFor(() => expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument());
