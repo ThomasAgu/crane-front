@@ -32,7 +32,6 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
     gcTime: 1000 * 60 * 30,     // Mantiene el cache en memoria 30 min aunque no se use
   });
 
-  debugger
   // --- QUERY 2: REALTIME initial state ---
   const { data: realtimeData, isLoading: loadingRealtime } = useQuery({
     queryKey: ["realtime", appId],

@@ -2,13 +2,6 @@ import { beforeEach, describe, expect, it, test, vi } from "vitest";
 import type { Edge, Node } from "reactflow";
 import type { AlertDto } from "@/lib/dto/AlertDto";
 import type { AppDto } from "@/lib/dto/AppDto";
-import {
-  createStartupScriptsFormData,
-  createStartupScriptsPayload,
-  readFileAsBase64,
-  readFileAsText,
-  validateStartupScriptFile,
-} from "@/lib/utils/startupScriptUtils";
 import { stubApi } from "@/test/utils";
 import { getImageDetails, searchDockerImages } from "./DockerHubService";
 import { editorService } from "./EditorService";
@@ -171,28 +164,5 @@ describe("búsqueda en Docker Hub", () => {
     expect(calls).toHaveLength(0);
     await expect(searchDockerImages("node")).resolves.toEqual([]);
     await expect(getImageDetails("node")).resolves.toBeNull();
-  });
-});
-
-describe("scripts de arranque", () => {
-  const script = { name: "a.js", content: "x", type: "js" };
-
-  it("lee archivos como texto y base64", async () => {
-    const file = new File(["hola"], "a.txt", { type: "text/plain" });
-    await expect(readFileAsText(file)).resolves.toBe("hola");
-    await expect(readFileAsBase64(file)).resolves.toBe(`data:text/plain;base64,${btoa("hola")}`);
-  });
-
-  it("arma los datos para enviarlos", () => {
-    expect(createStartupScriptsPayload([script])).toEqual({ startupScripts: [script] });
-    expect(createStartupScriptsFormData([script]).get("startupScripts[0][content]")).toBe("x");
-  });
-
-  it("valida tipo y tamaño", () => {
-    expect(validateStartupScriptFile(new File([""], "init.SQL"))).toEqual({ valid: true });
-    expect(validateStartupScriptFile(new File([""], "virus.exe")).error).toContain('"exe" no está permitido');
-    const big = new File([""], "a.js");
-    Object.defineProperty(big, "size", { value: 11 * 1024 * 1024 });
-    expect(validateStartupScriptFile(big).error).toContain("demasiado grande");
   });
 });

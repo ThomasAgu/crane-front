@@ -19,8 +19,6 @@ const AppBase: FC<Props> = ({ app, appStatus, onAppAction, onOpenLaboratory, onD
   const { alertState, showAlert, handleCloseAlert } = useAlert();
   const operationFeedback = app.operation_feedback ?? [];
 
-  debugger
-
   const handleAppAction = async (action: AppAction) => {
     if (loadingAction) return;
     setLoadingAction(action);
