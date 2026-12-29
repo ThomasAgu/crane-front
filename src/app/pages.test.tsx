@@ -324,6 +324,21 @@ describe("detalle de una aplicación", () => {
   });
 });
 
+describe("menú", () => {
+  it("se abre desde el botón y se cierra con Escape", async () => {
+    open(<HomePage />);
+    const button = await screen.findByRole("button", { name: "Abrir el menú" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Contraer el menú" })).toBeInTheDocument();
+    await userEvent.keyboard("a{Escape}");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(screen.getByRole("button", { name: "Expandir el menú" }));
+    expect(button).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
 describe("laboratorio", () => {
   const openNode = (id: string) => {
     const node = document.querySelector(`.react-flow__node[data-id="${id}"]`);

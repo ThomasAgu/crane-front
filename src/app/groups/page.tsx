@@ -149,8 +149,8 @@ export default function GroupsPage() {
   }
 
   return (
-    <main className={styles.mainContent}>
-      <NavBar>
+    <NavBar>
+      <div className={styles.mainContent}>
         <div className={styles.headerActions}>
           <header className={styles.pageHeader}>
             <p className={styles.pageEyebrow}>CRANE · COLABORACIÓN</p>
@@ -172,8 +172,7 @@ export default function GroupsPage() {
             {activeTab === "groups" ? "Crear Grupo" : "Crear Tarea"}
           </button>
         </div>
-      </NavBar>
-      
+
       <div className={styles.tabsContainer}>
         <button
           type="button"
@@ -234,6 +233,7 @@ export default function GroupsPage() {
       )}
 
       <AlertSnackbar alertState={alertState} handleCloseAlert={handleCloseAlert} />
-    </main>
+      </div>
+    </NavBar>
   );
 }

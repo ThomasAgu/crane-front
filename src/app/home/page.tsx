@@ -40,11 +40,5 @@ export default function HomePage() {
     );
   };
 
-  return (
-    <main className={styles.mainContent}>
-      <NavBar>
-        {render()}
-      </NavBar>
-    </main>
-  );
+  return <NavBar>{render()}</NavBar>;
 }

@@ -232,6 +232,7 @@
 
 .roleInput {
   flex: 1;
+  min-width: 0;
   border: 1px solid rgba(148, 163, 184, 0.5);
   border-radius: 12px;
   background: #f8fafc;
@@ -330,6 +331,7 @@
 
 .permissionsHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
@@ -483,7 +485,7 @@
   }
 
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .permissionsGrid {

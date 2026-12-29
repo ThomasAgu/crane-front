@@ -1,8 +1,9 @@
 'use client';
 
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation'; 
 import Image from 'next/image';
+import { Menu } from 'lucide-react';
 import logotinywhite from "@/assets/logoTinyWhite.svg";
 import labs from "@/assets/labs.svg";
 import home from "@/assets/home.svg";
@@ -35,6 +36,15 @@ const PrivateLayoutContent = ({ children }: PrivateLayoutProps) => {
   const router = useRouter();
   const { refreshPermissions } = usePermissions();
 
+  useEffect(() => {
+    if (!expanded) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [expanded]);
+
   const handleLogout = async () => {
     removeToken();
     await refreshPermissions();     
@@ -42,21 +52,45 @@ const PrivateLayoutContent = ({ children }: PrivateLayoutProps) => {
   };
 
   return (
-    <div className="flex">
+    <div className="md:flex">
+      <header className="navBar sticky top-0 flex h-14 items-center gap-3 px-3 text-white md:hidden">
+        <button
+          type="button"
+          aria-label="Abrir el menú"
+          aria-expanded={expanded}
+          aria-controls="main-menu"
+          onClick={() => setExpanded(true)}
+          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg hover:bg-white/10"
+        >
+          <Menu size={24} aria-hidden="true" />
+        </button>
+        <span className="text-lg tracking-widest">CRANE</span>
+      </header>
+      {expanded && (
+        <div className="fixed inset-0 z-[998] bg-black/50 md:hidden" aria-hidden="true" onClick={() => setExpanded(false)} />
+      )}
       <nav
+        id="main-menu"
+        aria-label="Principal"
         className={`
-           fixed top-0 left-0 h-screen 
+           fixed top-0 left-0 h-dvh
            navBar p-4 transition-all duration-300
           flex flex-col gap-4
-      ${expanded ? "w-60" : "w-20"}
+      ${expanded ? "w-60" : "w-60 max-md:invisible max-md:-translate-x-full md:w-20"}
         `}
       >
-        <div onClick={() => setExpanded(!expanded)} className='flex row justify-between items-center w-full cursor-pointer shrink-0'>
-          <Image src={logotinywhite} alt="Logo tiny" width={50} />
+        <button
+          type="button"
+          aria-label={expanded ? "Contraer el menú" : "Expandir el menú"}
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className='flex row justify-between items-center w-full cursor-pointer shrink-0'
+        >
+          <Image src={logotinywhite} alt="" width={50} />
           {expanded && (
-              <p className={styles.craneText}>CRANE</p>
+              <span className={styles.craneText}>CRANE</span>
           )}
-        </div>
+        </button>
 
         <div className="w-full border white bg-white rounded shrink-0"></div>
 
@@ -90,10 +124,7 @@ const PrivateLayoutContent = ({ children }: PrivateLayoutProps) => {
         </div>  
       </nav>
 
-      <main className={`
-        flex-1 ml-${expanded ? "48" : "20"} 
-        overflow-y-auto
-        `}>        
+      <main className={`min-w-0 flex-1 transition-all duration-300 ${expanded ? "md:ml-60" : "md:ml-20"}`}>
         {children}
       </main>
     </div>

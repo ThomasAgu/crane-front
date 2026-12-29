@@ -2,7 +2,6 @@
     position: absolute;
     right: 0;
     top: 0; 
-    min-height: 100vh;
     height: 100%;
     transition: all ease 0.3s;
     background-color: var(--white);

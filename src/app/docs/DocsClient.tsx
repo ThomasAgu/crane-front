@@ -46,7 +46,7 @@ export default function DocsClient({ sections }: { sections: DocSection[] }) {
     <main className="flex min-h-screen bg-slate-50/50 text-slate-900 selection:bg-blue-100">
       
       {/* SIDEBAR NAVEGACIÓN */}
-      <aside className="w-64 bg-white border-r border-slate-200/80 fixed top-0 bottom-0 left-16 overflow-y-auto p-6 hidden md:flex flex-col gap-6 z-10">
+      <aside className="w-64 bg-white border-r border-slate-200/80 sticky top-0 h-screen shrink-0 overflow-y-auto p-6 hidden md:flex flex-col gap-6 z-10">
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">
             Documentación
@@ -76,7 +76,7 @@ export default function DocsClient({ sections }: { sections: DocSection[] }) {
       </aside>
 
       {/* CONTENIDO PRINCIPAL */}
-      <section className="flex-1 md:ml-64 p-8 lg:p-12 xl:p-16 overflow-y-auto flex justify-center">
+      <section className="min-w-0 flex-1 p-8 lg:p-12 xl:p-16 overflow-y-auto flex justify-center">
         <div className="w-full max-w-3xl space-y-16">
           {sections.map((section) => (
             <article 
