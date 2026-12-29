@@ -5,83 +5,58 @@ interface ScenarioParameterFieldProps {
   definition: ParameterDefinition;
   value: string;
   error?: string;
-  dependencies: string[];
-  disabled: boolean;
+  hint?: string;
+  dependencies?: string[];
   onChange: (value: string) => void;
   onBlur: () => void;
 }
 
+function getHint({ kind, min, max, optional, defaultValue }: ParameterDefinition): string {
+  const hint = kind === "dependency"
+    ? "Se demora este servicio, no el elegido arriba."
+    : kind === "text"
+      ? "Una ruta de la app."
+      : `De ${formatNumber(min ?? 0)} a ${formatNumber(max ?? 0)}.`;
+  return optional ? `${hint} Vacío usa ${defaultValue?.replace(".", ",")}.` : hint;
+}
+
 export default function ScenarioParameterField({
-  definition,
-  value,
-  error,
-  dependencies,
-  disabled,
-  onChange,
-  onBlur,
+  definition, value, error, hint = getHint(definition), dependencies = [], onChange, onBlur,
 }: ScenarioParameterFieldProps) {
-  const errorId = `scenario-parameter-${definition.key}-error`;
-  const helperId = `scenario-parameter-${definition.key}-help`;
-  if (definition.kind === "dependency") {
-    return (
-      <label className={styles.field}>
-        <span>{definition.label}</span>
-        <select
-          required
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : helperId}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          onBlur={onBlur}
-          disabled={disabled || dependencies.length === 0}
-        >
-          <option value="">Selecciona un servicio</option>
-          {dependencies.map((name) => <option key={name} value={name}>{name}</option>)}
-        </select>
-        {error ? (
-          <small id={errorId} className={styles.fieldError} role="alert">{error}</small>
-        ) : dependencies.length === 0 ? (
-          <small id={helperId}>Añade otro servicio a esta aplicación para configurar una dependencia.</small>
-        ) : (
-          <small id={helperId}>Selecciona un servicio distinto al servicio objetivo.</small>
-        )}
-      </label>
-    );
-  }
+  const id = `scenario-${definition.key}`;
+  const control = {
+    id,
+    value,
+    onBlur,
+    "aria-invalid": Boolean(error),
+    "aria-describedby": `${id}-hint`,
+  };
 
   return (
-    <label className={styles.field}>
-      <span>{definition.label}{definition.optional ? " (opcional)" : ""}</span>
-      <input
-        type={definition.kind === "text" ? "text" : "number"}
-        id={`scenario-parameter-${definition.key}`}
-        value={value}
-        placeholder={definition.placeholder}
-        min={definition.min}
-        max={definition.max}
-        step={definition.kind === "text" ? undefined : definition.step ?? 1}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : helperId}
-        onChange={(event) => onChange(event.target.value)}
-        onBlur={onBlur}
-        disabled={disabled}
-        inputMode={definition.kind === "text" ? undefined : "decimal"}
-      />
-      {error ? (
-        <small id={errorId} className={styles.fieldError} role="alert">{error}</small>
+    <div className={styles.field}>
+      <label htmlFor={id}>{definition.label}</label>
+      {definition.kind === "dependency" ? (
+        <select {...control} required disabled={dependencies.length === 0} onChange={(event) => onChange(event.target.value)}>
+          <option value="">Elegí un servicio</option>
+          {dependencies.map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
       ) : (
-        <small id={helperId}>
-          {definition.kind === "text" && definition.key === "vm_bytes"
-            ? "Obligatorio: entre 1M y 512M, usando el formato nM (por ejemplo, 256M)."
-            : definition.kind === "text" && definition.key === "endpoint"
-              ? "Opcional. Usa una ruta relativa de la aplicación, por ejemplo /health."
-              : definition.optional
-                ? `Opcional. ${definition.min !== undefined && definition.max !== undefined
-                  ? `Acepta valores de ${formatNumber(definition.min)} a ${formatNumber(definition.max)}${typeof definition.step === "number" ? ` en incrementos de ${formatNumber(definition.step)}` : ""}.`
-                  : ""}`
-                : `Obligatorio. Acepta valores de ${definition.min !== undefined ? formatNumber(definition.min) : ""} a ${definition.max !== undefined ? formatNumber(definition.max) : ""}${typeof definition.step === "number" ? ` en incrementos de ${formatNumber(definition.step)}` : ""}.`}
-        </small>
+        <div className={styles.inputWithUnit}>
+          <input
+            {...control}
+            type={definition.kind === "text" ? "text" : "number"}
+            min={definition.min}
+            max={definition.max}
+            step={definition.kind === "text" ? undefined : definition.step ?? 1}
+            required={!definition.optional}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          {definition.unit && <span>{definition.unit}</span>}
+        </div>
       )}
-    </label>
+      <small id={`${id}-hint`} className={error ? styles.fieldError : undefined} role={error ? "alert" : undefined}>
+        {error ?? hint}
+      </small>
+    </div>
   );
 }

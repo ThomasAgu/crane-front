@@ -7,9 +7,12 @@ export function useScenarioCatalog() {
   const [scenarios, setScenarios] = useState<ScenarioDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setError(null);
     void ScenarioService.getAll().then((items) => {
       if (active) setScenarios(items);
     }).catch((requestError: unknown) => {
@@ -19,9 +22,9 @@ export function useScenarioCatalog() {
     });
 
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
-  return { scenarios, loading, error };
+  return { scenarios, loading, error, reload: () => setAttempt((current) => current + 1) };
 }
 
 /** Ejecuta un escenario por vez y cuenta los segundos transcurridos. */
