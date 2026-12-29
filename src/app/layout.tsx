@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import "@/globals.css";
 import { Providers } from "@/context/providers";
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const montserrat = localFont({
+  src: [
+    { path: "../assets/fonts/montserrat.woff2", weight: "400" },
+    { path: "../assets/fonts/montserrat.woff2", weight: "700" },
+  ],
   variable: "--font-montserrat",
 });
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "../assets/fonts/geist.woff2",
+  weight: "100 900",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../assets/fonts/geist-mono.woff2",
+  weight: "100 900",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
