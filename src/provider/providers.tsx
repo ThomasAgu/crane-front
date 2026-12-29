@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { PermissionsProvider } from "./PermissionsProvider";
+import BackendStatus from "@/components/layout/BackendStatus";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   // Usamos useState para asegurar que el QueryClient se cree una sola vez por ciclo de vida de la página
@@ -23,6 +24,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <PermissionsProvider>
         {children}
       </PermissionsProvider>
+      <BackendStatus />
       {/* Las Devtools son clave en desarrollo para ver si el cache está funcionando */}
     </QueryClientProvider>
   );

@@ -5,6 +5,7 @@ import Image from "next/image";
 import styles from "./GoogleButton.module.css";
 import { useGoogleLogin } from "@react-oauth/google";
 import { AuthService } from "@/lib/api/authService";
+import { BackendUnavailableError } from "@/lib/api/apiClient";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -38,7 +39,11 @@ export default function GoogleButton({ text }: GoogleButtonProps) {
       router.push("/home");
     } 
     catch (err) {
-      alert("Hubo un problema al sincronizar tu cuenta de Google con el servidor.");
+      alert(
+        err instanceof BackendUnavailableError
+          ? err.message
+          : "Hubo un problema al sincronizar tu cuenta de Google con el servidor."
+      );
     } finally {
       setIsLoading(false);
     }

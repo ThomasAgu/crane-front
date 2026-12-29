@@ -3,6 +3,13 @@ import { getToken, isTokenExpired, removeToken } from "@/app/services/JWTService
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
+export class BackendUnavailableError extends Error {
+  constructor() {
+    super("No se pudo conectar con el backend de CRANE.");
+    this.name = "BackendUnavailableError";
+  }
+}
+
 type HttpMethod = "GET" | "POST" | "DELETE" | "PUT" | "PATCH";
 
 function formatApiError(value: unknown): string | undefined {
@@ -91,6 +98,7 @@ async function apiRequest<T>(
     if (timedOut) {
       throw new Error("La solicitud tardó demasiado y superó el tiempo límite.");
     }
+    if (error instanceof TypeError) throw new BackendUnavailableError();
     throw error;
   } finally {
     if (timeout) clearTimeout(timeout);

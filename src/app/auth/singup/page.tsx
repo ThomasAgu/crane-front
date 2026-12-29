@@ -8,8 +8,12 @@ export default function LoginPage() {
   return (
     <GoogleOAuthProvider clientId={googleClientId || ""}>
       <AuthLayout title="Crear cuenta">
-        <GoogleButton text="Crear cuenta con Google" />
-        <div className="my-4">O</div>
+        {googleClientId && (
+          <>
+            <GoogleButton text="Crear cuenta con Google" />
+            <div className="my-4">O</div>
+          </>
+        )}
         <SingUpForm />
       </AuthLayout>
     </GoogleOAuthProvider>

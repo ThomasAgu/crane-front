@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { AuthService } from '@/lib/api/authService';
+import { BackendUnavailableError } from '@/lib/api/apiClient';
 import { emailValidator } from '@/lib/validators/EmailValidator';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 import { setToken } from '@/app/services/JWTService';
@@ -37,7 +38,11 @@ export default function LoginForm() {
       await refreshPermissions();
       router.push("/home");
     } catch (err) {
-      setApiError("Nombre de usuario o contraseña incorrectos");
+      setApiError(
+        err instanceof BackendUnavailableError
+          ? err.message
+          : "Nombre de usuario o contraseña incorrectos"
+      );
     } finally {
       setLoading(false);
     }

@@ -1,10 +1,11 @@
 'use client';
+import { Suspense } from 'react';
 import NavBar from '../../components/layout/NavBar';
 import FlowChart from '../../components/laboratory/FlowChart';
 import TemplateSelector from '@/components/ui/TemplateSelector';
 import { useLaboratory } from '@/hooks/useLaboratory';
 
-export default function LaboratoryPage() {
+function Laboratory() {
     const { 
         apps, 
         loading,
@@ -41,5 +42,13 @@ export default function LaboratoryPage() {
                 />
             </main>
         </NavBar>
+    );
+}
+
+export default function LaboratoryPage() {
+    return (
+        <Suspense>
+            <Laboratory />
+        </Suspense>
     );
 }

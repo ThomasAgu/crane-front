@@ -1,3 +1,4 @@
+import type { NetworkDto } from "@/lib/dto/ServiceDto";
 import { Node, Edge } from "reactflow";
 import { AppDto } from "@/lib/dto/AppDto";
 
@@ -155,12 +156,13 @@ export class ReactFlowService {
     });
 
     //Add network nodes
-    const uniqueNetworksMap = new Map();
+    const uniqueNetworksMap = new Map<string, NetworkDto>();
 
     appDto.services?.forEach((service) => {
       service.networks?.forEach((net) => {
-        if (!uniqueNetworksMap.has(net.name)) {
-          uniqueNetworksMap.set(net.name, net);
+        const network = typeof net === "string" ? { name: net } : net;
+        if (!uniqueNetworksMap.has(network.name)) {
+          uniqueNetworksMap.set(network.name, network);
         }
       });
     });
@@ -188,7 +190,7 @@ export class ReactFlowService {
       const serviceId = `service-${serviceIndex}`; // Asegurate de que coincida con cómo generás los nodos de servicio
 
       service.networks?.forEach((net) => {
-        const networkId = `network-${net.name}`;
+        const networkId = `network-${typeof net === "string" ? net : net.name}`;
         
         edges.push({
           id: `edge-${serviceId}-${networkId}`,
@@ -209,7 +211,7 @@ export class ReactFlowService {
           position: { x: 900, y: serviceIndex * 150 + volumeIndex * 50 },
           data: {
             name: `Volumen ${volumeIndex + 1}`,
-            containerPath: volume?.path || '',
+            containerPath: (typeof volume === "string" ? volume : volume?.path) || '',
             localPath: `/data/${volumeIndex}`,
           },
         });
