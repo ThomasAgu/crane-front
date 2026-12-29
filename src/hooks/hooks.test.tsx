@@ -11,7 +11,9 @@ import { useLaboratory } from "./useLaboratory";
 import { useProfile } from "./useProfile";
 import { useSseStream } from "./useSseStream";
 import { useStore } from "./useStore";
+import { useTasks } from "./useTasks";
 import { useUserId } from "./useUserId";
+import { useUsers } from "./useUsers";
 
 const navigation = vi.hoisted(() => ({ push: vi.fn(), search: "" }));
 vi.mock("next/navigation", () => ({
@@ -112,7 +114,9 @@ describe("aplicaciones", () => {
   });
 });
 
-describe("useGroups", () => {
+const useGroupPage = () => ({ ...useGroups(), ...useTasks(), ...useUsers() });
+
+describe("useGroups, useTasks y useUsers", () => {
   const user = { id: 7, full_name: "Ana" };
   const group = { id: 1, name: "g", user_groups: [{ user }], tasks: [{ id: 5 }] };
 
@@ -120,7 +124,7 @@ describe("useGroups", () => {
     const calls = stubApi({
       "GET /groups": [group], "GET /groups/1": group, "GET /users": [user], "GET /tasks": [{ id: 3 }],
     });
-    const { result } = renderHook(() => useGroups());
+    const { result } = renderHook(useGroupPage);
     await act(() => result.current.fetchGroups());
     await act(() => result.current.fetchAllUsers());
     await act(() => result.current.fetchTasks());
@@ -139,7 +143,7 @@ describe("useGroups", () => {
       "POST /groups": group, "GET /groups/1": group, "DELETE /groups/1": true,
       "POST /tasks": { id: 3 }, "DELETE /tasks/3": true,
     });
-    const { result } = renderHook(() => useGroups());
+    const { result } = renderHook(useGroupPage);
     await act(async () => { await result.current.createGroup(data); });
     await act(async () => { await result.current.createTask(data); });
     await act(async () => { await result.current.fetchGroup("1"); });
@@ -153,7 +157,7 @@ describe("useGroups", () => {
     const calls = stubApi({
       "POST /groups/add_user/": {}, "POST /groups/remove_user/": {}, "GET /groups/1": group,
     });
-    const { result } = renderHook(() => useGroups());
+    const { result } = renderHook(useGroupPage);
     await act(() => result.current.addUserToGroup(7, 1));
     await act(() => result.current.removeUserFromGroup(7, 1));
     expect(calls.map(({ request }) => request)).toEqual([
@@ -164,7 +168,7 @@ describe("useGroups", () => {
 
   it("informa los errores", async () => {
     stubApi({});
-    const { result } = renderHook(() => useGroups());
+    const { result } = renderHook(useGroupPage);
     await act(async () => expect(await result.current.fetchGroups()).toEqual([]));
     expect(result.current.error).toBe("Error al cargar los grupos");
     await act(async () => expect(await result.current.fetchGroupMembers(1)).toEqual([]));

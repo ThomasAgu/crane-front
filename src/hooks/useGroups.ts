@@ -1,18 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { GroupService } from '@/lib/api/groupService';
-import { TaskService } from '@/lib/api/taskService';
-import { UserService } from '@/lib/api/userService';
 import type { GroupCreateDto, GroupDto, GroupDtoDetails, UserGroupDto } from '@/lib/dto/GroupDto';
-import type { TaskCreateDto, TaskDetailsDto, TaskDto } from '@/lib/dto/TaskDto';
-import type { UserDataDto } from '@/lib/dto/UserDto';
+import type { TaskDetailsDto } from '@/lib/dto/TaskDto';
 
 export function useGroups() {
   const [groups, setGroups] = useState<GroupDto[]>([]);
   const [selectedGroup, setSelectedGroup] = useState<GroupDtoDetails | null>(null);
-  const [allUsers, setAllUsers] = useState<UserDataDto[]>([]);
-  const [tasks, setTasks] = useState<TaskDto[]>([]);
   const [loading, setLoading] = useState(false);
-  const [tasksLoading, setTasksLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const groupMembers = useMemo(
@@ -54,37 +48,12 @@ export function useGroups() {
     }
   }, []);
 
-  const fetchAllUsers = useCallback(async () => {
-    try {
-      const users = await UserService.getAll();
-      setAllUsers(users);
-      return users;
-    } catch (requestError) {
-      console.error('Error loading users:', requestError);
-      return [];
-    }
-  }, []);
-
   const fetchGroupMembers = useCallback(async (groupId: number) => {
     const group = selectedGroup?.id === groupId
       ? selectedGroup
       : await fetchGroup(String(groupId));
     return group?.user_groups.map((relation) => relation.user) ?? [];
   }, [fetchGroup, selectedGroup]);
-
-  const fetchTasks = useCallback(async () => {
-    setTasksLoading(true);
-    try {
-      const data = await TaskService.getTasks();
-      setTasks(data);
-      return data;
-    } catch (requestError) {
-      console.error('Error loading tasks:', requestError);
-      return [];
-    } finally {
-      setTasksLoading(false);
-    }
-  }, []);
 
   const createGroup = useCallback(async (data: GroupCreateDto) => {
     setError(null);
@@ -139,39 +108,20 @@ export function useGroups() {
     }
   }, []);
 
-  const createTask = useCallback(async (data: TaskCreateDto) => {
-    const newTask = await TaskService.createTask(data);
-    setTasks((currentTasks) => [...currentTasks, newTask]);
-    return newTask;
-  }, []);
-
-  const deleteTask = useCallback(async (id: string) => {
-    await TaskService.deleteTask(id);
-    const taskId = Number(id);
-    setTasks((currentTasks) => currentTasks.filter((task) => task.id !== taskId));
-  }, []);
-
   return {
-    allUsers,
     addUserToGroup,
     createGroup,
-    createTask,
     deleteGroup,
-    deleteTask,
     error,
-    fetchAllUsers,
     fetchGroup,
     fetchGroupMembers,
     fetchGroups,
-    fetchTasks,
     groupMembers,
     groupTasks,
     groups,
     loading,
     selectedGroup,
     setSelectedGroup,
-    tasks,
-    tasksLoading,
     removeUserFromGroup,
   };
 }

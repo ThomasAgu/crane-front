@@ -12,7 +12,7 @@ import AppBase from "@/components/apps/AppBase";
 import { StatsPanel } from "@/components/apps/StatsPanel";
 import LogsPanel from "@/components/apps/LogsPanel";
 import AlertsPanel from "@/components/apps/AlertsPanel";
-import ScenarioPanel from "@/components/apps/ScenarioPanel";
+import ScenarioPanel from "@/components/apps/scenarios/ScenarioPanel";
 import styles from '@/app/home/home.module.css'
 import Loader from "@/components/ui/Loader";
 import { GeneralPanel } from "@/components/apps/GeneralPanel";

@@ -2,6 +2,8 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGroups } from '@/hooks/useGroups';
+import { useTasks } from '@/hooks/useTasks';
+import { useUsers } from '@/hooks/useUsers';
 import { useCanManageGroup } from '@/hooks/useCanManageGroup';
 import { ArrowLeft, Users, CalendarDays } from 'lucide-react';
 import GroupMemberManager from './GroupMemberManager';
@@ -22,18 +24,16 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
 
   const {
     addUserToGroup,
-    allUsers,
-    fetchAllUsers,
     fetchGroup,
-    fetchTasks,
     groupMembers,
     groupTasks,
     loading,
     selectedGroup: group,
-    tasks: taskOptions,
     error,
     removeUserFromGroup,
   } = useGroups();
+  const { fetchTasks, tasks: taskOptions } = useTasks();
+  const { allUsers, fetchAllUsers } = useUsers();
 
   useEffect(() => {
     void fetchGroup(groupId);

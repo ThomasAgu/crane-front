@@ -1,0 +1,36 @@
+import { useCallback, useState } from 'react';
+import { TaskService } from '@/lib/api/taskService';
+import type { TaskCreateDto, TaskDto } from '@/lib/dto/TaskDto';
+
+export function useTasks() {
+  const [tasks, setTasks] = useState<TaskDto[]>([]);
+  const [tasksLoading, setTasksLoading] = useState(false);
+
+  const fetchTasks = useCallback(async () => {
+    setTasksLoading(true);
+    try {
+      const data = await TaskService.getTasks();
+      setTasks(data);
+      return data;
+    } catch (requestError) {
+      console.error('Error loading tasks:', requestError);
+      return [];
+    } finally {
+      setTasksLoading(false);
+    }
+  }, []);
+
+  const createTask = useCallback(async (data: TaskCreateDto) => {
+    const newTask = await TaskService.createTask(data);
+    setTasks((currentTasks) => [...currentTasks, newTask]);
+    return newTask;
+  }, []);
+
+  const deleteTask = useCallback(async (id: string) => {
+    await TaskService.deleteTask(id);
+    const taskId = Number(id);
+    setTasks((currentTasks) => currentTasks.filter((task) => task.id !== taskId));
+  }, []);
+
+  return { createTask, deleteTask, fetchTasks, tasks, tasksLoading };
+}
