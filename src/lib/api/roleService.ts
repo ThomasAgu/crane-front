@@ -36,8 +36,8 @@ const removePermissionToRole = (roleID: number, permissionID: number) =>
   apiRequest<void>(`/roles/${roleID}/permissions/${permissionID}`, "DELETE", { roleID, permissionID });
 
 //PATCH
-const updateRole = (roleID: number) =>
-  apiRequest<void>(`/roles/${roleID}`, "PUT");
+const updateRole = (roleID: number, role: Omit<RolesDto, "id">) =>
+  apiRequest<void>(`/roles/${roleID}`, "PATCH", role);
 
 export const RoleService = {
   getAll: getRoles,
