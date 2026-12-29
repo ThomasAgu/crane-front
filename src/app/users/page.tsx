@@ -1,9 +1,9 @@
 "use client";
 import styles from "./users.module.css";
 
-import NavBar from "../../components/layout/NavBar";
+import NavBar from "@/components/layout/NavBar";
 import { RolesMiniTable } from "./RolesMiniTable";
-import { RolePermissionsTable } from "@/app/users/RolePermissionTable";
+import { RolePermissionsTable } from "./RolePermissionTable";
 import { UserTable } from "./UsersTable";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import { useAdminPanel } from "@/hooks/useAdminPanel";

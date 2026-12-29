@@ -3,27 +3,27 @@
 import { ReactNode, useState } from 'react';
 import { useRouter } from 'next/navigation'; 
 import Image from 'next/image';
-import logotinywhite from "../../public/logoTinyWhite.svg";
-import labs from "../../public/labs.svg";
-import home from "../../public/home.svg";
-import store from "../../public/store.svg";
-import labs_active from "../../public/labs_active.svg";
-import home_active from "../../public/home_active.svg";
-import store_active from "../../public/store_active.svg";
-import documentation from "../../public/documentation.svg";
-import documentation_active from "../../public/documentation_active.svg";
-import user from "../../public/user.svg";
-import user_active from "../../public/user_active.svg";
-import groups from "../../public/groups.svg";
-import groups_active from "../../public/groups_active.svg";
+import logotinywhite from "@/public/logoTinyWhite.svg";
+import labs from "@/public/labs.svg";
+import home from "@/public/home.svg";
+import store from "@/public/store.svg";
+import labs_active from "@/public/labs_active.svg";
+import home_active from "@/public/home_active.svg";
+import store_active from "@/public/store_active.svg";
+import documentation from "@/public/documentation.svg";
+import documentation_active from "@/public/documentation_active.svg";
+import user from "@/public/user.svg";
+import user_active from "@/public/user_active.svg";
+import groups from "@/public/groups.svg";
+import groups_active from "@/public/groups_active.svg";
 import { usePermissions } from '@/hooks/usePermissions';
 import NavItem from './NavItem';
-import { RequirePermission } from "../../components/layout/RequirePermission";
+import { RequirePermission } from "./RequirePermission";
 import { NotificationProvider } from "@/context/NotificationContext";
 import NotificationBell from "./NotificationBell";
 import ProfileDropdown from './ProfileComponent';
 import styles from "./NavBar.module.css"
-import { removeToken } from "@/app/services/JWTService";
+import { removeToken } from "@/lib/session/JWTService";
 
 
 interface PrivateLayoutProps {

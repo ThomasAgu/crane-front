@@ -1,5 +1,5 @@
 import apiRequest from "./apiClient";
-import { RepositoryDto, CreateRepositoryDto } from "../dto/RepositoryDto";
+import { RepositoryDto, CreateRepositoryDto } from "@/lib/dto/RepositoryDto";
 
 //GET
 const getRepositories = () => apiRequest<RepositoryDto[]>("/repository");

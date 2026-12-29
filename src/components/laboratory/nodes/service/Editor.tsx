@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import InputText from "../../../forms/InputText";
-import { editorService } from "@/app/services/EditorService";
-import { dockerDefaults } from "@/lib/helper/DockerDefaults";
+import InputText from "@/components/forms/InputText";
+import { editorService } from "@/lib/editor/EditorService";
+import { dockerDefaults } from "@/lib/editor/DockerDefaults";
 import DockerImageSelector from "./DockerHubSelector";
 import EnvironmentVariablesEditor from "./EnvironmentVariablesEditor";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";

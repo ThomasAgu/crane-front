@@ -1,6 +1,6 @@
 "use client";
 
-import google from '../../public/google.svg';
+import google from '@/public/google.svg';
 import Image from "next/image";
 import styles from "./GoogleButton.module.css";
 import { useGoogleLogin } from "@react-oauth/google";
@@ -9,7 +9,7 @@ import { BackendUnavailableError } from "@/lib/api/apiClient";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { setToken } from '@/app/services/JWTService';
+import { setToken } from '@/lib/session/JWTService';
 
 type GoogleButtonProps = {
   text: string;

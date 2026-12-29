@@ -1,6 +1,6 @@
 import { Handle, Position, NodeProps } from "reactflow";
 import { motion } from "framer-motion";
-import { rules } from "@/lib/helper/EditorRules";
+import { rules } from "@/lib/editor/EditorRules";
 
 interface StartupScript {
   name: string;

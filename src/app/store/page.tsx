@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
-import NavBar from "../../components/layout/NavBar";
+import NavBar from "@/components/layout/NavBar";
 import AppItem from "./StoreItem";
-import type { FilterType } from "@/lib/helper/FilterType";
+import type { FilterType } from "@/lib/types/FilterType";
 import DockerImageFilter from "@/components/ui/DockerImageFilter";
 import styles from "./store.module.css";
 import Loader from "@/components/ui/Loader";

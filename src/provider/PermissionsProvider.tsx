@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { PermissionsContext } from '../context/PermissionContext';
-import type { PermissionDto } from '../lib/dto/PermissionDto';
-import type { RolesDto } from '../lib/dto/RolesDto';
-import { RoleService } from '../lib/api/roleService';
+import { PermissionsContext } from '@/context/PermissionContext';
+import type { PermissionDto } from '@/lib/dto/PermissionDto';
+import type { RolesDto } from '@/lib/dto/RolesDto';
+import { RoleService } from '@/lib/api/roleService';
 
 export const PermissionsProvider = ({ children }: { children: React.ReactNode }) => {
   const [permissions, setPermissions] = useState<PermissionDto[]>([]);

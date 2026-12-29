@@ -1,8 +1,8 @@
 import React from "react";
-import AppEditor from "../nodes/app/Editor";
-import ServiceEditor from "../nodes/service/Editor";
-import NetworkEditor from "../nodes/network/Editor";
-import VolumeEditor from "../nodes/volume/Editor";
+import AppEditor from "@/components/laboratory/nodes/app/Editor";
+import ServiceEditor from "@/components/laboratory/nodes/service/Editor";
+import NetworkEditor from "@/components/laboratory/nodes/network/Editor";
+import VolumeEditor from "@/components/laboratory/nodes/volume/Editor";
 import EditorBase from "./EditorBase";
 import type { SelectedAppMode } from "@/hooks/useLaboratory";
 

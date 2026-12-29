@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, X } from "lucide-react";
 import Loader from "@/components/ui/Loader";
-import NavBar from "../../../components/layout/NavBar";
-import { RequirePermission } from "../../../components/layout/RequirePermission";
+import NavBar from "@/components/layout/NavBar";
+import { RequirePermission } from "@/components/layout/RequirePermission";
 import { AppService } from "@/lib/api/appService";
 import { RepositoryService } from "@/lib/api/repositoryService";
 import type { AppDto } from "@/lib/dto/AppDto";
@@ -16,7 +16,7 @@ import NetworkList from "@/components/ui/NetworkList";
 import AlertCard from "@/components/ui/AlertCard";
 import EnvironmentVariables from "@/components/ui/EnvironmentVariables";
 import RepositoryRejectionForm from "@/components/forms/RepositoryRejectionForm";
-import styles from "../store.module.css";
+import styles from "@/app/store/store.module.css";
 
 const formatDate = (value?: string | Date | null) =>
   value

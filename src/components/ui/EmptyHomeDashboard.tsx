@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowUpRight, FileText, FlaskConical, Home, LibraryBig, User, UsersRoundIcon } from 'lucide-react';
 import styles from './EmptyHomeDashboard.module.css';
 import { useUserId } from '@/hooks/useUserId';
-import logotinywhite from "../../public/logoTinyWhite.svg";
+import logotinywhite from "@/public/logoTinyWhite.svg";
 import Image from 'next/image';
 
 interface DashboardCardProps {

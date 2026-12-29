@@ -3,7 +3,7 @@ import type {
   ScenarioDto,
   ScenarioExecutionRequestDto,
   ScenarioReportDto,
-} from "../dto/ScenarioDto";
+} from "@/lib/dto/ScenarioDto";
 
 const getScenarios = () => apiRequest<ScenarioDto[]>("/scenario/");
 

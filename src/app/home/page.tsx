@@ -1,7 +1,7 @@
 "use client";
 import { useApps } from "@/hooks/useApps";
-import NavBar from "../../components/layout/NavBar";
-import Dashboard from "../../components/ui/Dashboard";
+import NavBar from "@/components/layout/NavBar";
+import Dashboard from "@/components/ui/Dashboard";
 import EmptyHomeDashboard from "@/components/ui/EmptyHomeDashboard";
 import Loader from "@/components/ui/Loader";
 import styles from "./home.module.css";

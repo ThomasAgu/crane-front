@@ -1,6 +1,6 @@
-import GoogleButton from "../../../components/ui/GoogleButton";
-import SingUpForm from "../../../components/forms/SingUpForm";
-import AuthLayout from "../../../components/layout/AuthLayout";
+import GoogleButton from "@/components/ui/GoogleButton";
+import SingUpForm from "@/components/forms/SingUpForm";
+import AuthLayout from "@/components/layout/AuthLayout";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
 export default function LoginPage() {

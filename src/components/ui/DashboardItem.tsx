@@ -18,7 +18,7 @@ import {
 import { AppService } from '@/lib/api/appService'
 import { RepositoryService } from '@/lib/api/repositoryService'
 import DeleteModal from './DeleteModal'
-import RepositoryForm, {RepositoryFormData} from '../forms/RepositoryForm'
+import RepositoryForm, {RepositoryFormData} from '@/components/forms/RepositoryForm'
 import Loader from './Loader'
 import style from './DashboardItem.module.css'
 

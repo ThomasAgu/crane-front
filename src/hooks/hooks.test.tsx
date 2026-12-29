@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { removeToken } from "@/app/services/JWTService";
+import { removeToken } from "@/lib/session/JWTService";
 import type { RepositoryDto } from "@/lib/dto/RepositoryDto";
 import { connectSse, type ConnectSseOptions } from "@/lib/sseClient.mjs";
 import { createQueryWrapper, logIn, stubApi } from "@/test/utils";

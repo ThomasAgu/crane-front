@@ -1,10 +1,10 @@
 import { Node, Edge } from "reactflow";
-import { rules } from "../../lib/helper/EditorRules";
-import { dockerDefaults } from "../../lib/helper/DockerDefaults";
-import type { CreateAppDto } from "../../lib/dto/AppDto";
-import type { AlertCreateDto, AlertDto } from "../../lib/dto/AlertDto";
-import type { ServiceDto } from "../../lib/dto/ServiceDto";
-import { isValidPortList, portsValidator } from "../../lib/validators/PortsValidator";
+import { rules } from "./EditorRules";
+import { dockerDefaults } from "./DockerDefaults";
+import type { CreateAppDto } from "@/lib/dto/AppDto";
+import type { AlertCreateDto, AlertDto } from "@/lib/dto/AlertDto";
+import type { ServiceDto } from "@/lib/dto/ServiceDto";
+import { isValidPortList, portsValidator } from "@/lib/validators/PortsValidator";
 
 class EditorStateService {
   private nodes: Node[] = [];

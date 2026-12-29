@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { TaskCreateDto } from '@/lib/dto/TaskDto';
 import { X } from 'lucide-react';
-import styles from '../groups/groups.module.css';
-import InputText from '../forms/InputText';
+import styles from '@/components/groups/groups.module.css';
+import InputText from '@/components/forms/InputText';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 
 export interface TaskFormData {

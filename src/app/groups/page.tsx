@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import NavBar from "../../components/layout/NavBar";
+import NavBar from "@/components/layout/NavBar";
 import Loader from "@/components/ui/Loader";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import { Plus } from "lucide-react";

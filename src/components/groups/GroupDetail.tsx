@@ -8,8 +8,8 @@ import GroupMemberManager from './GroupMemberManager';
 import GroupTaskManager from './GroupTaskManager';
 import Loader from '@/components/ui/Loader';
 import styles from './GroupDetail.module.css';
-import { AlertSnackbar } from '../ui/AlertSnackbar';
-import { useAlert } from '../ui/AlertSnackbar';
+import { AlertSnackbar } from '@/components/ui/AlertSnackbar';
+import { useAlert } from '@/components/ui/AlertSnackbar';
 
 interface GroupDetailProps {
   groupId: string;

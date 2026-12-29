@@ -6,7 +6,7 @@ import { UserDataDto } from '@/lib/dto/UserDto';
 import { Plus, Trash2 } from 'lucide-react';
 import DeleteModal from '@/components/ui/DeleteModal';
 import styles from './GroupMemberManager.module.css';
-import { RequirePermission } from '../layout/RequirePermission';
+import { RequirePermission } from '@/components/layout/RequirePermission';
 
 interface GroupMemberManagerProps {
   groupId: number;

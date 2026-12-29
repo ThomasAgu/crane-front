@@ -4,11 +4,11 @@ import { AuthService } from '@/lib/api/authService';
 import { BackendUnavailableError } from '@/lib/api/apiClient';
 import { emailValidator } from '@/lib/validators/EmailValidator';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
-import { setToken } from '@/app/services/JWTService';
+import { setToken } from '@/lib/session/JWTService';
 import InputText from './InputText';
-import Loader from '../ui/Loader';
-import mail from '../../public/mail.svg';
-import lock from '../../public/lock.svg';
+import Loader from '@/components/ui/Loader';
+import mail from '@/public/mail.svg';
+import lock from '@/public/lock.svg';
 import styles from './LoginForm.module.css';
 
 import { useForm } from '@/hooks/useForm';

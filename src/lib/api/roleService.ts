@@ -1,6 +1,6 @@
 import apiRequest from "./apiClient";
-import { RolesDto } from "../dto/RolesDto";
-import { PermissionDto } from "../dto/PermissionDto";
+import { RolesDto } from "@/lib/dto/RolesDto";
+import { PermissionDto } from "@/lib/dto/PermissionDto";
 
 //GET
 const getRoles = () =>

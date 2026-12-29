@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import LoginPage from "@/app/auth/login/page";
-import { getToken } from "@/app/services/JWTService";
+import { getToken } from "@/lib/session/JWTService";
 import { PermissionsContext } from "@/context/PermissionContext";
 import { stubApi } from "@/test/utils";
 import LoginForm from "./LoginForm";

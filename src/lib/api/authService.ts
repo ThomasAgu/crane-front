@@ -1,8 +1,8 @@
 import apiRequest from "./apiClient";
-import { UserLoginDto } from "../dto/UserLoginDto";
-import { UserCreateDto } from "../dto/UserCreateDto";
-import { GoogleLoginDto } from "../dto/GoogleLoginDto";
-import { AuthResponseDto } from "../dto/AuthDto";
+import { UserLoginDto } from "@/lib/dto/UserLoginDto";
+import { UserCreateDto } from "@/lib/dto/UserCreateDto";
+import { GoogleLoginDto } from "@/lib/dto/GoogleLoginDto";
+import { AuthResponseDto } from "@/lib/dto/AuthDto";
 
 //POST
 const loginUser = (credentials: UserLoginDto) =>

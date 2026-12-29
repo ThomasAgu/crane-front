@@ -1,6 +1,6 @@
 "use client";
 
-import NavBar from "../../components/layout/NavBar";
+import NavBar from "@/components/layout/NavBar";
 import ProfileView from "@/components/profile/ProfileView";
 import { useUserId } from "@/hooks/useUserId";
 

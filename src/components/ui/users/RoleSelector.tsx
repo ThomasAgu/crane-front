@@ -1,6 +1,6 @@
 import { RolesDto } from "@/lib/dto/RolesDto";
-import { CustomSelect } from "@/components/ui/users/CustomSelect";
-import styles from "@/components/ui/users/CustomSelect.module.css";
+import { CustomSelect } from "./CustomSelect";
+import styles from "./CustomSelect.module.css";
 
 interface RoleSelectorProps {
   availableRoles: RolesDto[];

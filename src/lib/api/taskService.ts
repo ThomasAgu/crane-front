@@ -1,5 +1,5 @@
 import apiRequest from './apiClient';
-import { TaskDto, TaskCreateDto, TaskGroupCreateDto } from '../dto/TaskDto';
+import { TaskDto, TaskCreateDto, TaskGroupCreateDto } from '@/lib/dto/TaskDto';
 
 //GET
 const getTasks = () =>

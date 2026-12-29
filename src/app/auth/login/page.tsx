@@ -1,8 +1,8 @@
 "use client";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import GoogleButton from "../../../components/ui/GoogleButton";
-import LoginForm from "../../../components/forms/LoginForm";
-import AuthLayout from "../../../components/layout/AuthLayout";
+import GoogleButton from "@/components/ui/GoogleButton";
+import LoginForm from "@/components/forms/LoginForm";
+import AuthLayout from "@/components/layout/AuthLayout";
 
 export default function LoginPage() {
   const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;

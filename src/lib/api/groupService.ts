@@ -1,5 +1,5 @@
 import apiRequest from './apiClient';
-import { GroupCreateDto, GroupDto, GroupDtoDetails, UserGroupDto } from '../dto/GroupDto';
+import { GroupCreateDto, GroupDto, GroupDtoDetails, UserGroupDto } from '@/lib/dto/GroupDto';
 
 //GET
 const getGroupsForUser = () => 
