@@ -112,6 +112,7 @@ const api = {
   "GET /scenario/": [{ id: 1, name: "Latencia", description: "Agrega demora", category: "chaos", function_name: "induce_latency" }],
   "GET /repository": [repository, { ...repository, id: 6, name: "en-revision", state: "pending" }],
   "GET /repository/5": repository,
+  "GET /repository/5/app": { ...app, environment: { MODO: "••••••" } },
   "GET /groups": [group],
   "GET /groups/4": group,
   "GET /tasks": [task],
@@ -189,6 +190,15 @@ describe("páginas", () => {
     expect(screen.getAllByText(/catalogo/).length).toBeGreaterThan(0);
   });
 
+  it("detalle de una publicación ajena, sin los valores del entorno", async () => {
+    navigation.params = { id: "5" };
+    const calls = open(<StoreItemPage />, { "GET /apps/1": Response.json({ detail: "App not found" }, { status: 404 }) });
+    expect(await screen.findByRole("heading", { name: "tienda" })).toBeInTheDocument();
+    expect(screen.getByText("MODO")).toBeInTheDocument();
+    expect(screen.getByText(/valores.*ocultos/i)).toBeInTheDocument();
+    expect(calls.some(({ request }) => request === "GET /apps/1")).toBe(false);
+  });
+
   it("detalle de una publicación mientras carga", () => {
     navigation.params = { id: "5" };
     open(<StoreItemPage />);
@@ -253,6 +263,17 @@ describe("detalle de una aplicación", () => {
     expect((await screen.findAllByText(/container_down/)).length).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole("button", { name: /tiempo real|realtime|vivo/i }));
     expect(await screen.findByText("Estadísticas en tiempo real")).toBeInTheDocument();
+  });
+
+  it("avisa si no se pudo cargar y permite reintentar", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    open(<AppPage />, { "GET /apps/1": Response.json({ detail: "App not found" }, { status: 404 }) });
+    expect(await screen.findByRole("alert")).toHaveTextContent("App not found");
+    expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument();
+    stubApi(api);
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByRole("heading", { name: "tienda" })).toBeInTheDocument();
+    expect(screen.queryByText("App not found")).not.toBeInTheDocument();
   });
 
   it("muestra los logs", async () => {

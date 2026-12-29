@@ -44,6 +44,12 @@ export interface AppDto {
   alerts?: AlertDto[]
 }
 
+/** Aplicación publicada: la API oculta los valores de las variables de entorno. */
+export type PublishedAppDto = Omit<
+  AppDto,
+  'status' | 'hosts' | 'traefik' | 'deleted_at' | 'repository_state' | 'repository_updated_at' | 'operation_feedback'
+>
+
 export interface CreateAppDto {
   name: string
   services?: ServiceDto[]

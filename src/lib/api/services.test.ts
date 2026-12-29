@@ -68,6 +68,7 @@ test.each<[string, () => Promise<unknown>, unknown?]>([
   ["GET /reports/1/combined?time_range=1h", () => ReportService.getCombined("1")],
   ["GET /repository", () => RepositoryService.getRepositories()],
   ["GET /repository/1", () => RepositoryService.getRepository("1")],
+  ["GET /repository/1/app", () => RepositoryService.getRepositoryApp("1")],
   ["POST /repository", () => RepositoryService.createRepository(repository), data],
   ["PATCH /repository", () => RepositoryService.updateRepository(repository), data],
   ["POST /repository/1/vote_up", () => RepositoryService.voteUpRepository("1")],
