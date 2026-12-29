@@ -1,5 +1,5 @@
 import apiRequiest from "./apiClient";
-import { NotificationDto } from "../dto/NotificationDto";
+import { NotificationDto } from "@/lib/dto/NotificationDto";
 
 //GET
 const getNotifications = () =>

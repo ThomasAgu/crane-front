@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { searchDockerImages } from "@/app/services/DockerHubService";
+import { searchDockerImages } from "@/lib/editor/DockerHubService";
 
 export default function DockerImageSelector({ 
   value, 

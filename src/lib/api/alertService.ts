@@ -1,5 +1,5 @@
 import apiRequest from "./apiClient";
-import { AlertDto } from "../dto/AlertDto";
+import { AlertDto } from "@/lib/dto/AlertDto";
 
 //GET
 const getAlertsForApp = (appId: string) =>

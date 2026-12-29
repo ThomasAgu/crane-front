@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
-import { reactFlowService, TemplateType } from "../../app/services/ReactFlowService";
+import { reactFlowService, TemplateType } from "@/lib/editor/ReactFlowService";
 import ReactFlow, {
   addEdge,
   applyNodeChanges,
@@ -15,7 +15,7 @@ import ReactFlow, {
   Connection,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import { dockerDefaults } from "@/lib/helper/DockerDefaults";
+import { dockerDefaults } from "@/lib/editor/DockerDefaults";
 
 import { App } from "./nodes/app/App";
 import { Service } from "./nodes/service/Service";
@@ -23,7 +23,7 @@ import { Network } from "./nodes/network/Network";
 import { Volume } from "./nodes/volume/Volume";
 import Sidebar from "./editor/SideBar";
 import ContextMenu from "./ContextMenu";
-import { editorService } from "../../app/services/EditorService";
+import { editorService } from "@/lib/editor/EditorService";
 import { AppDto } from "@/lib/dto/AppDto";
 import type { SelectedAppMode } from "@/hooks/useLaboratory";
 import { useAlert, AlertSnackbar } from '@/components/ui/AlertSnackbar'

@@ -1,0 +1,310 @@
+/** Abre cada página con la API simulada: detecta imports rotos y pantallas que no llegan a mostrarse. */
+import type { ReactNode } from "react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { logIn, stubApi } from "@/test/utils";
+import { Providers } from "@/context/providers";
+import SignUpPage from "./auth/singup/page";
+import DocsPage from "./docs/page";
+import GroupPage from "./groups/[id]/page";
+import GroupsPage from "./groups/page";
+import AppPage from "./home/[id]/page";
+import HomePage from "./home/page";
+import LaboratoryPage from "./laboratory/page";
+import UserProfilePage from "./profile/[id]/page";
+import ProfilePage from "./profile/page";
+import StoreItemPage from "./store/[id]/page";
+import StorePage from "./store/page";
+import UsersPage from "./users/page";
+
+const navigation = vi.hoisted(() => ({
+  push: vi.fn(),
+  back: vi.fn(),
+  params: {} as Record<string, string>,
+  search: "",
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: navigation.push, back: navigation.back }),
+  useParams: () => navigation.params,
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(navigation.search),
+}));
+vi.mock("@/lib/sseClient.mjs", () => ({ connectSse: vi.fn(async () => {}) }));
+
+const date = "2026-01-01T10:00:00Z";
+const user = {
+  id: 7, full_name: "Ana Prueba", email: "ana@example.com", username: "ana", is_active: true,
+  roles: [{ id: 1, name: "ADMIN", built_in: true }],
+};
+const alert = {
+  id: 1, app_id: 1, alert: "CaidaPropia", expr: "up == 0", for_time: "1m", severity: "critical",
+  summary: "Sin respuesta", description: "d", firing_action: "do_nothing", resolved_action: "do_nothing",
+};
+const app = {
+  id: 1, name: "tienda", status: "Running", user_id: 7, is_template: false, is_uploaded: false,
+  created_at: date, updated_at: date, min_scale: 1, current_scale: 1, max_scale: 2,
+  environment: { MODO: "prueba" }, repository_state: "rejected", alerts: [alert],
+  hosts: [{ name: "web", type: "service", container_port: "80/tcp", url: "http://localhost:8080/" }],
+  operation_feedback: [
+    { status: "success", message: "Todo en marcha" }, { status: "rejected", message: "Falta describirla" },
+  ],
+  services: [
+    {
+      name: "web", image: "nginx", ports: ["8080:80"], environment: { CLAVE: "1" }, labels: ["a=b"],
+      networks: [{ name: "interna", driver: "bridge" }], volumes: [{ path: "/:/data" }],
+      startup_scripts: [{ name: "init.sh", content: "echo hola", type: "sh" }],
+    },
+    { name: "base", image: "mysql", networks: [{ name: "interna" }] },
+  ],
+};
+const template = { ...app, id: 2, name: "plantilla-propia", is_template: true, status: "Stopped" };
+const repository = {
+  id: 5, name: "catalogo", description: "Catálogo de ejemplo", services: "nginx, mysql", downloads: 3,
+  favourites: 1, is_favourite: false, state: "approved", is_voted_positive: false, is_voted_negative: false,
+  votes: 2, user_id: 7, app_id: 1, is_template: false, created_at: date, updated_at: date,
+};
+const task = { id: 3, name: "tp-inicial", description: "Primera entrega" };
+const group = {
+  id: 4, name: "redes", description: "Curso de redes", created_by: 7, created_at: date, updated_at: date,
+  user_groups: [{ user_id: 7, group_id: 4, role_id: 4, user }],
+  tasks: [{ id: 9, group_id: 4, publish_date: date, deliver_date: date, task }],
+};
+const point = {
+  timestamp: date, container: "web", container_id: "c1", container_name: "tienda-1-web-1",
+  cpu_percentage: 12, memory_percentage: 30, memory_used_mb: 10, memory_limit_mb: 100,
+  net_upload_mb: 1, net_download_mb: 2, block_read_mb: 3, block_write_mb: 4,
+};
+const firing = {
+  id: 1, alert_name: "container_down", status: "firing", severity: "critical", summary: "Caído",
+  description: null, labels: {}, timestamp: date,
+};
+const permissions = [
+  "APPS", "REPOSITORY", "REPOSITORYMODERATOR", "PERMISSIONS", "GROUPS", "TASKS", "USERS", "ROLES",
+].flatMap((object, index) => ["GET", "POST", "DELETE"].map((action, offset) => ({
+  id: index * 3 + offset, object, action, description: `${action} ${object}`,
+})));
+
+const api = {
+  "GET /health": { status: "ok" },
+  "GET /notifications": [{ id: "1", name: "Aviso nuevo", description: "d", read_by_user: false, created_at: date }],
+  "GET /roles/user/7": user.roles,
+  "GET /roles/1/permissions": permissions,
+  "GET /roles/2/permissions": [permissions[0]],
+  "GET /roles": [...user.roles, { id: 2, name: "LECTOR", built_in: false }],
+  "GET /permissions": permissions,
+  "GET /users": [user],
+  "GET /users/7": { ...user, groups: [group], repositories: [repository] },
+  "GET /apps": [app, template],
+  "GET /apps/1": app,
+  "POST /apps/1/logs": "linea uno\nlinea dos",
+  "POST /apps/1/stats": [{ ...point, net_upload: 1, net_download: 1, block_read: 1, block_write: 1, memory_used: 1, memory_limit: 2 }],
+  "GET /action": [{ id: 1, name: "do_nothing", description: "No hacer nada" }],
+  "GET /alert/1": [alert],
+  "GET /reports/1/stats?time_range=1h": {
+    app_id: 1, time_range: "1h", generated_at: date, data_points: [point],
+    summary: { [point.container_name]: { avg_cpu: 12, max_cpu: 20, min_cpu: 1, avg_memory: 30, max_memory: 40, min_memory: 5 } },
+  },
+  "GET /reports/1/alerts?time_range=1h": {
+    app_id: 1, time_range: "1h", generated_at: date, alerts: [firing], summary: { total: 1, firing: 1, resolved: 0 },
+  },
+  "GET /reports/1/alerts/active": { app_id: 1, active_alerts: [firing], count: 1 },
+  "GET /scenario/": [{ id: 1, name: "Latencia", description: "Agrega demora", category: "chaos", function_name: "induce_latency" }],
+  "GET /repository": [repository, { ...repository, id: 6, name: "en-revision", state: "pending" }],
+  "GET /repository/5": repository,
+  "GET /groups": [group],
+  "GET /groups/4": group,
+  "GET /tasks": [task],
+};
+
+const open = (page: ReactNode, routes: Record<string, unknown> = {}) => {
+  const calls = stubApi({ ...api, ...routes });
+  render(<Providers>{page}</Providers>);
+  return calls;
+};
+
+class ObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+beforeEach(() => {
+  navigation.push.mockClear();
+  navigation.params = {};
+  navigation.search = "";
+  vi.stubGlobal("ResizeObserver", ObserverStub);
+  vi.stubGlobal("IntersectionObserver", ObserverStub);
+  vi.stubGlobal("DOMMatrixReadOnly", class { m22 = 1; });
+  logIn({ user_id: 7 });
+});
+
+describe("páginas", () => {
+  it("registro", () => {
+    open(<SignUpPage />);
+    expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeInTheDocument();
+  });
+
+  it("documentación con los textos del repositorio", () => {
+    open(<DocsPage />);
+    expect(screen.getByText(/Bienvenido a tu Panel de Control/)).toBeInTheDocument();
+    expect(screen.queryByText(/No se encontró el archivo/)).not.toBeInTheDocument();
+  });
+
+  it("menú con las secciones permitidas y las notificaciones", async () => {
+    open(<HomePage />);
+    for (const name of ["Laboratorio", "Repositorio", "Administración", "Grupos"]) {
+      expect(await screen.findByAltText(name)).toBeInTheDocument();
+    }
+  });
+
+  it("inicio con aplicaciones y plantillas", async () => {
+    open(<HomePage />);
+    expect(await screen.findByRole("heading", { name: "tienda" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Aplicaciones" })).toBeInTheDocument();
+  });
+
+  it("inicio sin aplicaciones", async () => {
+    open(<HomePage />, { "GET /apps": [] });
+    await waitFor(() => expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument());
+    expect(screen.queryByRole("heading", { name: "Aplicaciones" })).not.toBeInTheDocument();
+  });
+
+  it("repositorio, con las propuestas pendientes para moderar", async () => {
+    open(<StorePage />);
+    expect(await screen.findByText("catalogo")).toBeInTheDocument();
+    expect(screen.queryByText("en-revision")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Imágenes/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /pendientes/i }));
+    expect(screen.getByText("en-revision")).toBeInTheDocument();
+  });
+
+  it("detalle de una publicación pendiente", async () => {
+    navigation.params = { id: "5" };
+    open(<StoreItemPage />, { "GET /repository/5": { ...repository, state: "pending" } });
+    expect(await screen.findByRole("heading", { name: "tienda" })).toBeInTheDocument();
+    expect(screen.getByText("Catálogo de ejemplo")).toBeInTheDocument();
+    expect(screen.getAllByText("CaidaPropia").length).toBeGreaterThan(0);
+    await userEvent.click(await screen.findByRole("button", { name: "Rechazar" }));
+    expect(screen.getAllByText(/catalogo/).length).toBeGreaterThan(0);
+  });
+
+  it("detalle de una publicación mientras carga", () => {
+    navigation.params = { id: "5" };
+    open(<StoreItemPage />);
+    expect(screen.getByLabelText("oval-loading")).toBeInTheDocument();
+  });
+
+  it("grupos y tareas", async () => {
+    open(<GroupsPage />);
+    expect(await screen.findByText("Curso de redes")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Crear Grupo" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Tareas/ }));
+    expect(screen.getByText("tp-inicial")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Crear Tarea" }));
+  });
+
+  it("detalle de un grupo", async () => {
+    navigation.params = { id: "4" };
+    open(<GroupPage />);
+    expect(await screen.findByRole("heading", { name: "redes" })).toBeInTheDocument();
+    expect(screen.getByText("tp-inicial")).toBeInTheDocument();
+  });
+
+  it("perfil propio y ajeno", async () => {
+    open(<ProfilePage />);
+    expect((await screen.findAllByText("Ana Prueba")).length).toBeGreaterThan(0);
+    navigation.params = { id: "7" };
+    open(<UserProfilePage />);
+    await waitFor(() => expect(screen.getAllByText("ana@example.com").length).toBeGreaterThan(1));
+  });
+
+  it("administración de usuarios, roles y permisos", async () => {
+    open(<UsersPage />);
+    expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
+    expect(screen.getAllByText("LECTOR").length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByText("Selecciona un rol para editar"));
+    await userEvent.click(screen.getAllByText("LECTOR").at(-1)!);
+    expect(await screen.findByText("Asignados")).toBeInTheDocument();
+    expect(await screen.findAllByRole("button", { name: "Quitar permiso" })).toHaveLength(1);
+  });
+});
+
+describe("detalle de una aplicación", () => {
+  beforeEach(() => {
+    navigation.params = { id: "1" };
+    navigation.search = "status=Running";
+  });
+
+  it("muestra la configuración y el resultado de la última operación", async () => {
+    open(<AppPage />);
+    expect(await screen.findByRole("heading", { name: "tienda" })).toBeInTheDocument();
+    expect(screen.getByText("Compilación: exitosa")).toBeInTheDocument();
+    expect(screen.getByText("Falta describirla")).toBeInTheDocument();
+    expect(screen.getByText("Servicios (2)")).toBeInTheDocument();
+    expect(screen.getAllByText(/MODO/).length).toBeGreaterThan(0);
+  });
+
+  it("muestra estadísticas históricas y en tiempo real", async () => {
+    open(<AppPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Stats" }));
+    expect(await screen.findByText("Estadísticas históricas")).toBeInTheDocument();
+    expect((await screen.findAllByText("12.00%")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/container_down/)).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole("button", { name: /tiempo real|realtime|vivo/i }));
+    expect(await screen.findByText("Estadísticas en tiempo real")).toBeInTheDocument();
+  });
+
+  it("muestra los logs", async () => {
+    open(<AppPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Logs" }));
+    expect(await screen.findByText(/linea dos/)).toBeInTheDocument();
+  });
+
+  it("muestra las alertas y su formulario", async () => {
+    open(<AppPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Alertas" }));
+    expect((await screen.findAllByText("CaidaPropia")).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole("button", { name: /(nueva|crear|agregar).*alerta/i }));
+    expect(document.querySelector("form")).toBeInTheDocument();
+  });
+
+  it("muestra los escenarios", async () => {
+    open(<AppPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Escenarios" }));
+    expect(await screen.findByRole("option", { name: /Latencia/ })).toBeInTheDocument();
+  });
+});
+
+describe("laboratorio", () => {
+  const openNode = (id: string) => {
+    const node = document.querySelector(`.react-flow__node[data-id="${id}"]`);
+    expect(node, id).not.toBeNull();
+    fireEvent.click(node!);
+  };
+
+  it("ofrece plantillas y proyectos propios", async () => {
+    open(<LaboratoryPage />);
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText("plantilla-propia")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("tab", { name: "Mis aplicaciones" }));
+    await userEvent.click(within(dialog).getByText("tienda"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.querySelectorAll(".react-flow__node").length).toBe(5);
+  });
+
+  it("abre el editor de cada tipo de elemento", async () => {
+    navigation.search = "appId=1";
+    open(<LaboratoryPage />);
+    await waitFor(() => expect(document.querySelectorAll(".react-flow__node").length).toBe(5));
+    for (const [id, value] of [
+      ["app-1", "tienda"], ["service-0", "web"], ["network-interna", "interna"], ["volume-0-0", "/:/data"],
+    ]) {
+      openNode(id);
+      expect((await screen.findAllByDisplayValue(value)).length).toBeGreaterThan(0);
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Alertas" }));
+    await userEvent.click(screen.getByRole("button", { name: "Configuracion" }));
+    fireEvent.contextMenu(document.querySelector('.react-flow__node[data-id="service-0"]')!);
+  });
+});

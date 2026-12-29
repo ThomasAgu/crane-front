@@ -1,6 +1,6 @@
 import { createContext } from 'react';
-import { PermissionDto } from '../lib/dto/PermissionDto';
-import type { RolesDto } from '../lib/dto/RolesDto';
+import { PermissionDto } from '@/lib/dto/PermissionDto';
+import type { RolesDto } from '@/lib/dto/RolesDto';
 
 export interface PermissionsContextType {
   permissions: PermissionDto[];

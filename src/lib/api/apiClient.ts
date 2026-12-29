@@ -1,5 +1,5 @@
 // Clase para manejar las peticiones a la API, incluyendo el manejo de JWT y expiración de sesión.
-import { getToken, isTokenExpired, removeToken } from "@/app/services/JWTService";
+import { getToken, isTokenExpired, removeToken } from "@/lib/session/JWTService";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 

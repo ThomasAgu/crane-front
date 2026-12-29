@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import InputText from "../../../forms/InputText";
-import { ipv4Validator, maskValidator } from "../../../../lib/validators/Ipv4Validator";
+import InputText from "@/components/ui/InputText";
+import { ipv4Validator, maskValidator } from "@/lib/validators/Ipv4Validator";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
-import { editorService } from "@/app/services/EditorService";
+import { editorService } from "@/lib/editor/EditorService";
 
 export type NetworkData = {
   name: string;

@@ -6,7 +6,7 @@ import { TaskService } from '@/lib/api/taskService';
 import { Plus, Trash2, Calendar } from 'lucide-react';
 import DeleteModal from '@/components/ui/DeleteModal';
 import styles from './GroupDetail.module.css';
-import { RequirePermission } from '../layout/RequirePermission';
+import { RequirePermission } from '@/components/layout/RequirePermission';
 
 interface GroupTaskManagerProps {
   groupId: number;

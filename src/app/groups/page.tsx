@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import NavBar from "../../components/layout/NavBar";
+import NavBar from "@/components/layout/NavBar";
 import Loader from "@/components/ui/Loader";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import { Plus } from "lucide-react";
 import { useGroups } from "@/hooks/useGroups";
+import { useTasks } from "@/hooks/useTasks";
 import GroupGrid from "@/components/groups/GroupGrid";
 import GroupForm from "@/components/groups/GroupForm";
-import TaskForm from "@/components/tasks/TaskForm";
+import TaskForm from "@/components/groups/TaskForm";
 import TaskGrid from "@/components/groups/TaskGrid";
 import type { TaskCreateDto } from "@/lib/dto/TaskDto";
 import type { GroupCreateDto } from "@/lib/dto/GroupDto";
@@ -31,14 +32,10 @@ export default function GroupsPage() {
     groups,
     loading,
     fetchGroups,
-    fetchTasks,
     createGroup,
-    createTask,
     deleteGroup,
-    deleteTask,
-    tasks,
-    tasksLoading,
   } = useGroups();
+  const { createTask, deleteTask, fetchTasks, tasks, tasksLoading } = useTasks();
 
   const { alertState, showAlert, handleCloseAlert } = useAlert();
 

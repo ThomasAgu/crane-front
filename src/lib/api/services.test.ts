@@ -11,13 +11,11 @@ import { AppService } from "./appService";
 import { AuthService } from "./authService";
 import { DockerHubService } from "./dockerHubService";
 import { GroupService } from "./groupService";
-import { MonitoringService } from "./monitoringService";
 import { NotificationService } from "./notificationService";
 import { PermissionService } from "./permissionService";
 import { ReportService } from "./reportService";
 import { RepositoryService } from "./repositoryService";
 import { RoleService } from "./roleService";
-import { RuleService } from "./ruleService";
 import { ScenarioService } from "./scenarioService";
 import { TaskService } from "./taskService";
 import { UserService } from "./userService";
@@ -57,10 +55,6 @@ test.each<[string, () => Promise<unknown>, unknown?]>([
   ["POST /groups/add_user/", () => GroupService.addUserFromGroup(membership), membership],
   ["POST /groups/remove_user/", () => GroupService.removeUserFromGroup(membership), membership],
   ["DELETE /groups/1", () => GroupService.deleteGroup("1")],
-  ["POST /monitoring", () => MonitoringService.startMonitoring()],
-  ["POST /monitoring/stop", () => MonitoringService.stopMonitoring()],
-  ["POST /monitoring/restart", () => MonitoringService.restartMonitoring()],
-  ["POST /monitoring/alert", () => MonitoringService.getMonitoring()],
   ["GET /notifications", () => NotificationService.getNotifications()],
   ["POST /notifications/1/read", () => NotificationService.readNotification("1")],
   ["POST /notifications/read-all", () => NotificationService.readAllNotifications()],
@@ -94,9 +88,6 @@ test.each<[string, () => Promise<unknown>, unknown?]>([
   ["DELETE /roles/1/permissions/3", () => RoleService.removePermissionToRole(1, 3), { roleID: 1, permissionID: 3 }],
   ["PATCH /roles/1", () => RoleService.update(1, role), role],
   ["DELETE /roles/1", () => RoleService.delete(1)],
-  ["POST /rules", () => RuleService.start()],
-  ["POST /rules/stop", () => RuleService.stop()],
-  ["POST /rules/restart", () => RuleService.restart()],
   ["GET /scenario/", () => ScenarioService.getAll()],
   ["POST /scenario/app/1/execute", () => ScenarioService.execute(1, scenario), data],
   ["GET /tasks", () => TaskService.getTasks()],

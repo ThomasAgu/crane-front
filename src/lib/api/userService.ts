@@ -1,5 +1,5 @@
 import apiRequest from "./apiClient";
-import { UserDataDto, UserDataDtoDetails} from "../dto/UserDto";
+import { UserDataDto, UserDataDtoDetails} from "@/lib/dto/UserDto";
 
 //GET
 const getUsers = () => 

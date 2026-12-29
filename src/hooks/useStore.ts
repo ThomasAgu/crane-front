@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RepositoryService } from "@/lib/api/repositoryService";
 import type { onHoldRepositoryDto, RepositoryDto } from "@/lib/dto/RepositoryDto";
-import type { FilterType } from "@/lib/helper/FilterType";
+import type { FilterType } from "@/lib/types/FilterType";
 
 export function useStore() {
   const router = useRouter();

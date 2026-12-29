@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { editorService } from "@/app/services/EditorService";
+import { editorService } from "@/lib/editor/EditorService";
 
 interface ContextMenuProps {
   position: { x: number; y: number; nodeId?: string } | null;

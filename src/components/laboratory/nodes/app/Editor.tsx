@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { editorService } from "@/app/services/EditorService";
+import { editorService } from "@/lib/editor/EditorService";
 import InstanceControls from "./InstanceControls";
-import InputText from "../../../forms/InputText";
+import InputText from "@/components/ui/InputText";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
-import EnvironmentVariablesEditor from "../service/EnvironmentVariablesEditor";
+import EnvironmentVariablesEditor from "@/components/laboratory/nodes/service/EnvironmentVariablesEditor";
 
 export type AppData = {
   name?: string;

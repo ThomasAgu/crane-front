@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Montserrat } from "next/font/google";
-import "../globals.css";
-import { Providers } from "../provider/providers";
+import "@/globals.css";
+import { Providers } from "@/context/providers";
 
 const montserrat = Montserrat({
   subsets: ["latin"],

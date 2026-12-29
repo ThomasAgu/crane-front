@@ -7,15 +7,15 @@ import type { AppDto } from "@/lib/dto/AppDto";
 import { AppService } from "@/lib/api/appService";
 import { APPS_QUERY_KEY } from "@/hooks/useApps";
 import { useSearchParams } from "next/navigation";
-import NavBar from '../../../components/layout/NavBar'
-import AppBase from "./AppBase";
-import { StatsPanel } from "./StatsPanel";
-import LogsPanel from "./LogsPanel";
-import AlertsPanel from "./AlertsPanel";
-import ScenarioPanel from "./ScenarioPanel";
-import styles from '../home.module.css'
+import NavBar from '@/components/layout/NavBar'
+import AppBase from "@/components/apps/AppBase";
+import { StatsPanel } from "@/components/apps/StatsPanel";
+import LogsPanel from "@/components/apps/LogsPanel";
+import AlertsPanel from "@/components/apps/AlertsPanel";
+import ScenarioPanel from "@/components/apps/scenarios/ScenarioPanel";
+import styles from '@/app/home/home.module.css'
 import Loader from "@/components/ui/Loader";
-import { GeneralPanel } from "./GeneralPanel";
+import { GeneralPanel } from "@/components/apps/GeneralPanel";
 import DeleteModal from "@/components/ui/DeleteModal";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 import { useSseStream } from "@/hooks/useSseStream";

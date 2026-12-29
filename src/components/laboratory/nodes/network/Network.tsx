@@ -1,7 +1,7 @@
 import { Handle, Position, NodeProps } from "reactflow";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { editorService } from "@/app/services/EditorService";
+import { editorService } from "@/lib/editor/EditorService";
 
 // Tipado estricto para los datos de la red
 interface NetworkNodeData {

@@ -3,7 +3,7 @@ import { useSearchParams } from 'next/navigation';
 import { useQuery } from "@tanstack/react-query";
 import { AppService } from '@/lib/api/appService';
 import { AppDto } from '@/lib/dto/AppDto';
-import { APPS_QUERY_KEY } from "@/hooks/useApps";
+import { APPS_QUERY_KEY } from "./useApps";
 
 export type SelectedAppMode = 'edit' | 'template' | null;
 

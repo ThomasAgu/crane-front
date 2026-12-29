@@ -1,10 +1,10 @@
 "use client";
 import React from "react";
-import NavBar from "../../components/layout/NavBar";
-import AppItem from "./StoreItem";
-import type { FilterType } from "@/lib/helper/FilterType";
-import DockerImageFilter from "@/components/ui/DockerImageFilter";
-import styles from "./store.module.css";
+import NavBar from "@/components/layout/NavBar";
+import AppItem from "@/components/store/StoreItem";
+import type { FilterType } from "@/lib/types/FilterType";
+import DockerImageFilter from "@/components/store/DockerImageFilter";
+import styles from "@/components/store/store.module.css";
 import Loader from "@/components/ui/Loader";
 import {
   ArrowLeft,
@@ -18,7 +18,7 @@ import {
 import type { onHoldRepositoryDto, RepositoryDto } from "@/lib/dto/RepositoryDto";
 import { useStore } from "@/hooks/useStore";
 import { RequirePermission } from "@/components/layout/RequirePermission";
-import { PendingItem } from "./PendingItem";
+import { PendingItem } from "@/components/store/PendingItem";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 
 const FilterBar: React.FC<{

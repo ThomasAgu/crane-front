@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { vi } from "vitest";
-import { setToken } from "@/app/services/JWTService";
+import { setToken } from "@/lib/session/JWTService";
 import { API_URL } from "@/lib/api/apiClient";
 
 export interface ApiCall {

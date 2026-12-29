@@ -1,6 +1,6 @@
 import apiRequest from "./apiClient";
-import { AppDto, CreateAppDto } from "../dto/AppDto";
-import { ContainerStatsDto } from "../dto/ContainerStats";
+import { AppDto, CreateAppDto } from "@/lib/dto/AppDto";
+import { ContainerStatsDto } from "@/lib/dto/ContainerStats";
 
 //GET
 const getApps = () => apiRequest<AppDto[]>("/apps");

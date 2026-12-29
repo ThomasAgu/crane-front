@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { API_URL, handleLogout } from "@/lib/api/apiClient";
-import { getToken, isTokenExpired } from "@/app/services/JWTService";
+import { getToken, isTokenExpired } from "@/lib/session/JWTService";
 import { connectSse, type SseMessage } from "@/lib/sseClient.mjs";
 
 interface UseSseStreamOptions {

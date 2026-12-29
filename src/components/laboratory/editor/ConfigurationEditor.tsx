@@ -1,17 +1,17 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { editorService } from "@/app/services/EditorService";
-import { getImageDetails } from "@/app/services/DockerHubService";
+import { editorService } from "@/lib/editor/EditorService";
+import { getImageDetails } from "@/lib/editor/DockerHubService";
 import { AppService } from "@/lib/api/appService";
 import { APPS_QUERY_KEY } from "@/hooks/useApps";
 import type { AppDto, CreateAppDto } from "@/lib/dto/AppDto";
 import type { SelectedAppMode } from "@/hooks/useLaboratory";
 import { validateAppConfiguration } from "@/lib/validators/AppConfigurationValidator";
-import { useAlert, AlertSnackbar } from "../../ui/AlertSnackbar";
+import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import styles from "./ConfigurationEditor.module.css";
 import { FileText, Copy, Save, X } from "lucide-react";
-import CreationModal from "../CreationModal";
+import CreationModal from "@/components/laboratory/CreationModal";
 
 const ConfigurationEditor: React.FC<{
   appId?: number | null;

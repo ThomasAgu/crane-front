@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { usePermissions } from "@/hooks/usePermissions";
 import { connectSse, type ConnectSseOptions } from "@/lib/sseClient.mjs";
-import { PermissionsProvider } from "@/provider/PermissionsProvider";
+import { PermissionsProvider } from "./PermissionsProvider";
 import { logIn, stubApi } from "@/test/utils";
 import { NotificationProvider, useNotifications } from "./NotificationContext";
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, test, vi } from "vitest";
-import { getToken, isTokenExpired, setToken } from "@/app/services/JWTService";
+import { getToken, isTokenExpired, setToken } from "@/lib/session/JWTService";
 import { logIn, stubApi } from "@/test/utils";
 import apiRequest, { BackendUnavailableError } from "./apiClient";
 
