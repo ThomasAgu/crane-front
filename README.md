@@ -31,6 +31,22 @@ GitHub Actions ejecuta lo mismo en cada push y PR, y exige 80% de cobertura en l
 modificadas. Los mínimos por carpeta están en `vitest.config.mts` y el máximo de avisos de lint en
 `package.json`: ajústalos cuando mejoren, no los aflojes.
 
+## Estructura del código
+
+| Carpeta | Contenido |
+|---|---|
+| `src/app` | Páginas y, en cada `README.md`, los textos que muestra `/docs`. |
+| `src/components/<área>` | Componentes de cada área: `apps`, `auth`, `groups`, `laboratory`, `store` y `users`. |
+| `src/components/layout` | Menú, notificaciones, permisos y aviso de conexión. |
+| `src/components/ui` | Piezas genéricas que usan varias áreas. |
+| `src/hooks` | Estado y llamadas a la API de cada pantalla. |
+| `src/context` | Proveedores de datos compartidos: permisos, notificaciones y consultas. |
+| `src/lib` | Código sin React: API, DTO, validadores, sesión y editor del laboratorio. |
+| `src/assets` | Imágenes que importan los componentes. |
+
+Los imports entre carpetas usan `@/`; dentro de la misma carpeta, `./`. `src/app/pages.test.tsx` abre
+todas las páginas con la API simulada: agrega ahí cada página nueva.
+
 ## Vercel
 
 La versión publicada llama a `http://localhost:8000`, es decir, al backend de quien la visita.
