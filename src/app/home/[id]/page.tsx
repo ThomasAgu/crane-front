@@ -12,6 +12,7 @@ import AppBase from "./AppBase";
 import { StatsPanel } from "./StatsPanel";
 import LogsPanel from "./LogsPanel";
 import AlertsPanel from "./AlertsPanel";
+import ScenarioPanel from "./ScenarioPanel";
 import styles from '../home.module.css'
 import Loader from "@/components/ui/Loader";
 import { GeneralPanel } from "./GeneralPanel";
@@ -39,7 +40,7 @@ const AppDetailView: FC = () => {
   const [logs, setLogs] = useState<string>("");
   const [logsLoadedAppId, setLogsLoadedAppId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<"general" | "stats" | "logs" | "alertas">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "stats" | "logs" | "alertas" | "scenarios">("general");
   const [isTemplate, setIsTemplate] = useState<boolean>(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const { alertState, showAlert, handleCloseAlert } = useAlert();
@@ -157,6 +158,9 @@ const AppDetailView: FC = () => {
           {!isTemplate && (
             <button className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${activeTab === "alertas" ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"}`} onClick={() => setActiveTab("alertas")}>Alertas</button>
           )}
+          {!isTemplate && (
+            <button className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${activeTab === "scenarios" ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"}`} onClick={() => setActiveTab("scenarios")}>Escenarios</button>
+          )}
         </div>
 
         <AppBase
@@ -175,6 +179,7 @@ const AppDetailView: FC = () => {
           />
         )}
         {activeTab === "alertas" && <AlertsPanel appId={appId} />}
+        {activeTab === "scenarios" && <ScenarioPanel app={app} />}
         {deleteModalOpen && (
           <DeleteModal
             itemName={app.name}

@@ -39,7 +39,8 @@ async function apiRequest<T>(
   endpoint: string,
   method: HttpMethod = "GET",
   body?: unknown,
-  auth: boolean = true
+  auth: boolean = true,
+  timeoutMs?: number
 ): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -57,24 +58,43 @@ async function apiRequest<T>(
     }
   }
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const controller = timeoutMs ? new AbortController() : undefined;
+  let timedOut = false;
+  const timeout = timeoutMs
+    ? setTimeout(() => {
+        timedOut = true;
+        controller?.abort();
+      }, timeoutMs)
+    : undefined;
 
-  if (response.status === 401 && auth) {
-    handleLogout();
-    throw new Error("Sesión no autorizada o expirada.");
+  try {
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller?.signal,
+    });
+
+    if (response.status === 401 && auth) {
+      handleLogout();
+      throw new Error("Sesión no autorizada o expirada.");
+    }
+
+    if (!response.ok) {
+      const errorData: unknown = await response.json().catch(() => null);
+      const errorMessage = formatApiError(errorData) ?? `Error ${response.status}: ${endpoint}`;
+      throw new Error(errorMessage);
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (timedOut) {
+      throw new Error("La solicitud tardó demasiado y superó el tiempo límite.");
+    }
+    throw error;
+  } finally {
+    if (timeout) clearTimeout(timeout);
   }
-
-  if (!response.ok) {
-    const errorData: unknown = await response.json().catch(() => null);
-    const errorMessage = formatApiError(errorData) ?? `Error ${response.status}: ${endpoint}`;
-    throw new Error(errorMessage);
-  }
-
-  return response.json();
 }
 
 export default apiRequest;
