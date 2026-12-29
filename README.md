@@ -23,8 +23,13 @@ Abre http://localhost:3000. Las variables opcionales están en `.env.example`; c
 | Acción | Comando |
 |---|---|
 | Tests | `npm test` |
+| Tests con cobertura | `npm run test:coverage` |
 | Lint | `npm run lint` |
 | Compilar | `npm run build` |
+
+GitHub Actions ejecuta lo mismo en cada push y PR, y exige 80% de cobertura en las líneas
+modificadas. Los mínimos por carpeta están en `vitest.config.mts` y el máximo de avisos de lint en
+`package.json`: ajústalos cuando mejoren, no los aflojes.
 
 ## Vercel
 
