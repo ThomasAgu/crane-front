@@ -37,8 +37,8 @@ export function useSseStream({
   }, [onEvent, onServerError, onConnectionError]);
 
   useEffect(() => {
-    if (!enabled) afterIdRef.current = afterId;
-  }, [afterId, enabled]);
+    afterIdRef.current = afterId;
+  }, [afterId]);
 
   useEffect(() => {
     const handleAuthChange = () => setAuthVersion((version) => version + 1);

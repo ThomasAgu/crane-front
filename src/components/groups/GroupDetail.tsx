@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGroups } from '@/hooks/useGroups';
+import { useCanManageGroup } from '@/hooks/useCanManageGroup';
 import { ArrowLeft, Users, CalendarDays } from 'lucide-react';
 import GroupMemberManager from './GroupMemberManager';
 import GroupTaskManager from './GroupTaskManager';
@@ -16,6 +17,7 @@ interface GroupDetailProps {
 
 export default function GroupDetail({ groupId }: GroupDetailProps) {
   const router = useRouter();
+  const canManageGroup = useCanManageGroup();
   const { alertState, showAlert, handleCloseAlert } = useAlert();
 
   const {
@@ -129,6 +131,8 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
     );
   }
 
+  const canManage = canManageGroup(group);
+
   return (
     <div className={styles.groupDetailContainer}>
       <div className={styles.detailHeader}>
@@ -149,7 +153,9 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
             <p className={styles.detailEyebrow}>ESPACIO DE TRABAJO</p>
             <h1>{group.name}</h1>
             <p className={styles.detailSubtitle}>
-              Administra las personas y tareas que colaboran en este grupo.
+              {canManage
+                ? 'Administra las personas y tareas que colaboran en este grupo.'
+                : 'Consulta las personas y tareas de este grupo.'}
             </p>
           </div>
         </div>
@@ -189,6 +195,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
         </section>
 
         <GroupMemberManager
+          canManage={canManage}
           groupId={group.id}
           groupMembers={groupMembers}
           allUsers={allUsers}
@@ -197,6 +204,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
         />
 
         <GroupTaskManager
+          canManage={canManage}
           groupId={group.id}
           options={taskOptions}
           groupTasks={groupTasks}
