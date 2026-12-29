@@ -1,7 +1,7 @@
 'use client'
 
 import { GroupDto } from '@/lib/dto/GroupDto';
-import { useUserId } from '@/hooks/useUserId';
+import { useCanManageGroup } from '@/hooks/useCanManageGroup';
 import { Users } from 'lucide-react';
 import GroupCard from './GroupCard';
 import styles from './groups.module.css';
@@ -12,7 +12,7 @@ interface GroupGridProps {
 }
 
 export default function GroupGrid({ groups, onDelete }: GroupGridProps) {
-  const userId = useUserId();
+  const canManageGroup = useCanManageGroup();
 
   if (groups.length === 0) {
     return (
@@ -30,7 +30,7 @@ export default function GroupGrid({ groups, onDelete }: GroupGridProps) {
         <GroupCard
           key={group.id}
           group={group}
-          canDelete={String(group.created_by) === userId}
+          canDelete={canManageGroup(group)}
           onDelete={onDelete}
         />
       ))}

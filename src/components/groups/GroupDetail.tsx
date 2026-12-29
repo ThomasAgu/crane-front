@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGroups } from '@/hooks/useGroups';
-import { useUserId } from '@/hooks/useUserId';
+import { useCanManageGroup } from '@/hooks/useCanManageGroup';
 import { ArrowLeft, Users, CalendarDays } from 'lucide-react';
 import GroupMemberManager from './GroupMemberManager';
 import GroupTaskManager from './GroupTaskManager';
@@ -17,7 +17,7 @@ interface GroupDetailProps {
 
 export default function GroupDetail({ groupId }: GroupDetailProps) {
   const router = useRouter();
-  const userId = useUserId();
+  const canManageGroup = useCanManageGroup();
   const { alertState, showAlert, handleCloseAlert } = useAlert();
 
   const {
@@ -131,7 +131,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
     );
   }
 
-  const canManage = String(group.created_by) === userId;
+  const canManage = canManageGroup(group);
 
   return (
     <div className={styles.groupDetailContainer}>

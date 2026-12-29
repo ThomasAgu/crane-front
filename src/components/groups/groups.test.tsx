@@ -19,25 +19,27 @@ const group = {
   ],
 };
 
+const withRole = (name: string, children: React.ReactNode) => (
+  <PermissionsContext.Provider
+    value={{
+      permissions: [], roles: [{ id: 1, name, built_in: true }], hasPermission: () => true,
+      loading: false, refreshPermissions: async () => {},
+    }}
+  >
+    {children}
+  </PermissionsContext.Provider>
+);
+
 describe("detalle del grupo", () => {
-  const open = async (userId: number) => {
+  const open = async (userId: number, role = "PROFESSOR") => {
     logIn({ user_id: userId });
     stubApi({ "GET /groups/1": group, "GET /tasks": [], "GET /users": [] });
-    render(
-      <PermissionsContext.Provider
-        value={{
-          permissions: [], roles: [], hasPermission: () => true, loading: false,
-          refreshPermissions: async () => {},
-        }}
-      >
-        <GroupDetail groupId="1" />
-      </PermissionsContext.Provider>,
-    );
+    render(withRole(role, <GroupDetail groupId="1" />));
     await screen.findByRole("heading", { name: "Redes" });
   };
 
-  it("permite administrarlo a quien lo creó", async () => {
-    await open(7);
+  it.each([["quien lo creó", 7, "PROFESSOR"], ["un ADMIN", 9, "ADMIN"]])("permite administrarlo a %s", async (_name, userId, role) => {
+    await open(userId, role);
     expect(screen.getByRole("button", { name: "Agregar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Eliminar a Beto del grupo" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Asignar tarea" })).toBeInTheDocument();
@@ -67,6 +69,12 @@ describe("lista de grupos", () => {
     expect(screen.queryByRole("button", { name: "Eliminar grupo Ajeno" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Eliminar grupo Redes" }));
     expect(onDelete).toHaveBeenCalledWith(1);
+  });
+
+  it("ofrece borrar todos a un ADMIN", () => {
+    const groups = [{ ...group, created_by: 9 }] as unknown as GroupDto[];
+    render(withRole("ADMIN", <GroupGrid groups={groups} onDelete={vi.fn()} />));
+    expect(screen.getByRole("button", { name: "Eliminar grupo Redes" })).toBeInTheDocument();
   });
 
   it("explica cuando no hay ninguno", () => {
