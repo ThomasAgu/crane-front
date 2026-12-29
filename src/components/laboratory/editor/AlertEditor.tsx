@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 import { Plus, Edit2, Trash2, AlertCircle, Loader } from 'lucide-react'
 import { ActionService } from '@/lib/api/actionService'
 import { AlertService } from '@/lib/api/alertService'
-import { editorService } from '@/app/services/EditorService'
-import AlertForm, { AlertFormData } from '@/components/forms/AlertForm'
+import { editorService } from '@/lib/editor/EditorService'
+import AlertForm, { AlertFormData } from '@/components/apps/AlertForm'
 import { AlertDto, AlertCreateDto } from '@/lib/dto/AlertDto'
 import { ActionDto } from '@/lib/dto/ActionDto'
 import DeleteModal from '@/components/ui/DeleteModal'
@@ -94,6 +94,7 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
       description: '',
       firing_action: '',
       resolved_action: '',
+      overrides_global_alert: '',
     })
     setFormMode('create')
   }
@@ -110,6 +111,7 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
       description: alert.description,
       firing_action: alert.firing_action,
       resolved_action: alert.resolved_action,
+      overrides_global_alert: alert.overrides_global_alert || '',
     })
     setFormMode('edit')
   }
@@ -248,6 +250,12 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
                       <label className={styles.fieldLabel}>Duración</label>
                       <span className={styles.metaValue}>{String(alert.for_time)}</span>
                     </div>
+                    {alert.overrides_global_alert && (
+                      <div className={styles.metaItem}>
+                        <label className={styles.fieldLabel}>Reemplaza alerta global</label>
+                        <span className={styles.metaValue}>{alert.overrides_global_alert}</span>
+                      </div>
+                    )}
                     <div className={styles.metaItem}>
                       <label className={styles.fieldLabel}>Acción al activarse</label>
                       <span className={styles.metaValue}>{alert.firing_action || 'Ninguna'}</span>

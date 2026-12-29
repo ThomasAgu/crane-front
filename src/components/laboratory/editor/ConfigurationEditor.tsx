@@ -1,141 +1,222 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { editorService } from "@/app/services/EditorService";
+import { useQueryClient } from "@tanstack/react-query";
+import { editorService } from "@/lib/editor/EditorService";
+import { getImageDetails } from "@/lib/editor/DockerHubService";
 import { AppService } from "@/lib/api/appService";
-import { AppDto } from "@/lib/dto/AppDto";
-import { useAlert, AlertSnackbar } from "../../ui/AlertSnackbar";
+import { APPS_QUERY_KEY } from "@/hooks/useApps";
+import type { AppDto, CreateAppDto } from "@/lib/dto/AppDto";
+import type { SelectedAppMode } from "@/hooks/useLaboratory";
+import { validateAppConfiguration } from "@/lib/validators/AppConfigurationValidator";
+import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import styles from "./ConfigurationEditor.module.css";
-import { FileText, Copy, PlusCircle, Save } from "lucide-react";
-import CreationModal from "../CreationModal";
+import { FileText, Copy, Save, X } from "lucide-react";
+import CreationModal from "@/components/laboratory/CreationModal";
 
-const ConfigurationEditor: React.FC<{ appId?: number | null; isSaved: boolean; selectedApp?: AppDto | null }> = ({ appId,  isSaved, selectedApp }) => {
+const ConfigurationEditor: React.FC<{
+  appId?: number | null;
+  isSaved: boolean;
+  selectedApp?: AppDto | null;
+  selectedAppMode: SelectedAppMode;
+  isTemplateMode: boolean;
+  onTemplateModeChange: (value: boolean) => void;
+  onFocusEditorIssue: (nodeId: string, field: string) => void;
+}> = ({
+  appId,
+  isSaved,
+  selectedApp,
+  selectedAppMode,
+  isTemplateMode,
+  onTemplateModeChange,
+  onFocusEditorIssue,
+}) => {
   const [showMakefile, setShowMakefile] = useState(false);
   const [makefileContent, setMakefileContent] = useState("");
-  const [isTemplate, setIsTemplate] = useState<boolean>(selectedApp?.is_template ?? false);
+  const [saveAsNewTemplate, setSaveAsNewTemplate] = useState(false);
+  const [templateConversionLocked, setTemplateConversionLocked] = useState(false);
+  const isTemplate =
+    isSaved && !selectedApp?.is_template ? false : isTemplateMode;
+  const isTemplateSource = Boolean(selectedApp?.is_template);
+  const updateSourceTemplate =
+    isTemplateSource && isTemplate && !saveAsNewTemplate;
+  const shouldCreateNew =
+    (!isSaved && !updateSourceTemplate) ||
+    (isTemplateSource && isTemplate && saveAsNewTemplate);
 
   const { alertState, showAlert, handleCloseAlert } = useAlert();
+  const queryClient = useQueryClient();
 
   const [isCreating, setIsCreating] = useState(false);
 
-  const prepareAndValidateApp = (): any | null => {
-  const payload = editorService.exportAppDto();
+  const focusEditorField = (field: string, nodeId?: string) => {
+    if (nodeId) onFocusEditorIssue(nodeId, field);
+    window.setTimeout(() => {
+      const element = document.querySelector<HTMLElement>(`[data-editor-field="${field}"]`);
+      element?.focus();
+    }, 75);
+  };
 
-  if (!payload.name) {
-    showAlert("No se detectó un nombre de aplicación", "error", "Validación Requerida");
-    return null;
-  }
-  
-  if (!payload.services || payload.services.length === 0) {
-    showAlert("No se detectaron servicios en el diagrama. Agrega al menos un servicio para crear la aplicación.", "error", "Validación Requerida");
-    return null;
-  }
-
-  if (payload.services.some((s) => !s.name || s.name.trim() === "")) {
-    showAlert("Todos los servicios deben tener un nombre definido.", "error", "Validación Requerida");
-    return null;
-  }
-
-  if (payload.services.some((s) => !s.image)) {
-    showAlert("Todos los servicios deben tener una imagen definida.", "error", "Validación Requerida");
-    return null;
-  }
-
-  // Volúmenes
-  const allVolumes = payload.services.flatMap((s) => s.volumes || []);
-  for (const v of allVolumes) {
-    const errors = validateVolume(v);
-    if (errors.length > 0) {
-      showAlert(errors.join("\n"), "error", "Validación Requerida");
+  const prepareAndValidateApp = async (): Promise<(CreateAppDto & { __warnings: string[] }) | null> => {
+    const portsIssue = editorService.validateServicePorts();
+    if (portsIssue) {
+      showAlert(portsIssue.message, "error", "Puertos inválidos");
+      const node = editorService.getServiceNodeByIndex(portsIssue.serviceIndex);
+      if (node) focusEditorField("service-ports", node.id);
       return null;
     }
-  }
 
-  // Redes
-  const allNetworks = payload.services.flatMap((s) => s.networks || []);
-  for (const net of allNetworks) {
-    if (typeof net.name !== "string" || net.name.trim() === "") {
-      showAlert("Todas las redes deben tener un nombre definido.", "error", "Validación Requerida");
-      return null;
-    }
-  }
+    const payload = editorService.exportAppDto();
+    const normalizedName = (name: string) => name.trim().replace(/\s/g, "").toLowerCase();
 
-  const alerts = editorService.getAlerts();
-  if (alerts.length > 0) {
-    const invalidAlert = alerts.find(
-      (alert) =>
-        !alert.alert?.trim() ||
-        !alert.expr?.trim() ||
-        !alert.for_time?.toString().trim() ||
-        !alert.summary?.trim()
-    );
-
-    if (invalidAlert) {
+    if (
+      isTemplateSource &&
+      isTemplate &&
+      saveAsNewTemplate &&
+      selectedApp?.name &&
+      normalizedName(payload.name) === normalizedName(selectedApp.name)
+    ) {
       showAlert(
-        "Hay alertas incompletas. Revisa nombre, expresión, duración y resumen de cada alerta.",
+        "Para guardar una plantilla nueva, el nombre de la aplicación debe ser distinto al de la plantilla original.",
         "error",
-        "Validación de Alertas"
+        "Nombre de plantilla duplicado"
       );
+      const appNode = editorService.getAppNode();
+      if (appNode) focusEditorField("app-name", appNode.id);
       return null;
     }
-    payload.alerts = alerts;
-  }
 
-  return payload;
-};
+    const alerts = editorService.getAlerts();
+    const validation = validateAppConfiguration(payload, alerts);
+
+    if (!validation.valid) {
+      const { issue } = validation;
+      showAlert(issue.message, "error", issue.title);
+
+      const node = issue.serviceIndex !== undefined
+        ? editorService.getServiceNodeByIndex(issue.serviceIndex)
+        : issue.field?.startsWith("app-")
+          ? editorService.getAppNode()
+          : undefined;
+
+      if (issue.field) {
+        focusEditorField(issue.field, node?.id);
+      }
+      return null;
+    }
+
+    const services = payload.services ?? [];
+    const imageDetails = await Promise.all(
+      services.map(async (service, index) => ({
+        index,
+        details: await getImageDetails(service.image),
+      }))
+    );
+    const invalidImage = imageDetails.find(({ details }) => !details);
+
+    if (invalidImage) {
+      showAlert(
+        "Una o más imágenes no existen en Docker Hub. Selecciona una imagen válida.",
+        "error",
+        "Imagen Inválida"
+      );
+      const invalidImageNode = editorService.getServiceNodeByIndex(invalidImage.index);
+      focusEditorField("service-image", invalidImageNode?.id);
+      return null;
+    }
+
+    if (alerts.length > 0) payload.alerts = alerts;
+    return { ...payload, __warnings: validation.warnings };
+  };
   
   useEffect(() => {
-    setIsTemplate(selectedApp?.is_template ?? false);
-  }, [selectedApp]);
+    setSaveAsNewTemplate(false);
+    setTemplateConversionLocked(false);
+  }, [selectedApp?.id, selectedAppMode]);
+
+  useEffect(() => {
+    if (!showMakefile) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowMakefile(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showMakefile]);
 
   const handleCreateApp = async () => {
-    const payload = prepareAndValidateApp();
-    if (!payload) return;
+    const prepared = await prepareAndValidateApp();
+    if (!prepared) return;
+    const { __warnings, ...payload } = prepared;
 
     setIsCreating(true);
     try {
       payload["is_template"] = isTemplate;
 
       await AppService.create(payload);
-      showAlert("La aplicación se ha creado con éxito.", "success", "Creación Exitosa");
+      await queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY });
+      showAlert(
+        __warnings.length ? `La aplicación se creó, pero revisa: ${__warnings.join(" ")}` : "La aplicación se ha creado con éxito.",
+        __warnings.length ? "warning" : "success",
+        __warnings.length ? "Creación con advertencias" : "Creación Exitosa"
+      );
     } catch (err) {
       if (err instanceof Error && err.message.includes("App with this name already exists")) {
         showAlert("Ya tienes una aplicación con ese nombre. Por favor, elige un nombre diferente.", "error", "Nombre de Aplicación Duplicado");
       } else {
-        showAlert("Hubo un error al intentar crear la aplicación.", "error", "Error en la Creación");
+        showAlert(
+          err instanceof Error ? err.message : "Hubo un error al intentar crear la aplicación.",
+          "error",
+          "Error en la Creación"
+        );
       }
     } finally {
       setIsCreating(false);
     }
   };
 
+  const handleSave = () => {
+    if (shouldCreateNew) {
+      void handleCreateApp();
+    } else {
+      void handleUpdateApp();
+    }
+  };
+
   const handleUpdateApp = async () => {
-    const payload = prepareAndValidateApp();
-    if (!payload) return;
+    const prepared = await prepareAndValidateApp();
+    if (!prepared) return;
+    const { __warnings, ...payload } = prepared;
+    const updateId = appId ?? selectedApp?.id;
+
+    if (updateId === undefined || updateId === null) {
+      showAlert("No se encontró la aplicación que se quiere actualizar.", "error", "Error en la Actualización");
+      return;
+    }
 
     setIsCreating(true);
     try {
-      payload["id"] = appId;
-      payload["is_template"] = isTemplate;
-      await AppService.update(payload); 
-      showAlert("La aplicación se ha actualizado con éxito.", "success", "Actualización Exitosa");
+      await AppService.update({
+        ...payload,
+        id: updateId,
+        is_template: isTemplate,
+      });
+      await queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY });
+      showAlert(
+        __warnings.length ? `La aplicación se actualizó, pero revisa: ${__warnings.join(" ")}` : "La aplicación se ha actualizado con éxito.",
+        __warnings.length ? "warning" : "success",
+        __warnings.length ? "Actualización con advertencias" : "Actualización Exitosa"
+      );
     } catch (err) {
-      showAlert("Hubo un error al intentar actualizar la aplicación.", "error", "Error en la Actualización");
+      showAlert(
+        err instanceof Error ? err.message : "Hubo un error al intentar actualizar la aplicación.",
+        "error",
+        "Error en la Actualización"
+      );
     } finally {
       setIsCreating(false);
     }
   };
-
-  function validateVolume(v: any) {
-    const errors = [];
-    const pathRegex = /^\/:(\/[A-Za-z0-9._-]+)+$/;
-
-    if (typeof v.path !== "string" || !pathRegex.test(v.path)) {
-      errors.push(
-        `El path '${v.path}' no es válido. Debe tener forma '/:/folder/subfolder'.`
-      );
-    }
-    return errors;
-  }
 
   const handleSeeMakefile = () => {
     const payload = editorService.exportAppDto();
@@ -174,18 +255,60 @@ const ConfigurationEditor: React.FC<{ appId?: number | null; isSaved: boolean; s
             <input
               type="checkbox"
               checked={isTemplate}
-              onChange={(event) => setIsTemplate(event.target.checked)}
+              disabled={
+                isCreating ||
+                templateConversionLocked ||
+                isSaved
+              }
+              onChange={(event) => {
+                if (isSaved) return;
+                const checked = event.target.checked;
+                onTemplateModeChange(checked);
+                if (isTemplateSource && !checked) {
+                  setTemplateConversionLocked(true);
+                }
+              }}
             />
             Guardar como plantilla
           </label>
           <p className={styles.templateNote}>
-            Esta opción guarda el diseño como plantilla. Las plantillas guardan la estructura del proyecto, pero no pueden iniciarse, detenerse, reiniciarse ni escalarse. Las alertas definidas sobre la template no seran creadas
+            {isTemplateSource && !isTemplate
+              ? "Esta configuración se creará como una aplicación nueva basada en la plantilla."
+              : "Las plantillas guardan la estructura del proyecto, pero no pueden iniciarse, detenerse, reiniciarse ni escalarse. Las alertas no se incluyen en una plantilla."}
           </p>
 
-          <button className={styles.mainButton} onClick={isSaved ? handleUpdateApp : handleCreateApp}>
+          {isTemplateSource && isTemplate && (
+            <fieldset className={styles.templateSaveOptions} disabled={isCreating}>
+              <legend>Al guardar la plantilla</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="template-save-mode"
+                  checked={!saveAsNewTemplate}
+                  onChange={() => setSaveAsNewTemplate(false)}
+                />
+                Actualizar esta plantilla
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="template-save-mode"
+                  checked={saveAsNewTemplate}
+                  onChange={() => setSaveAsNewTemplate(true)}
+                />
+                Guardar como una plantilla nueva
+              </label>
+            </fieldset>
+          )}
+
+          <button className={styles.mainButton} onClick={handleSave} disabled={isCreating}>
             <Save size={20} />
             <span>
-              {isCreating ? "Creando..." : isSaved ? "Guardar" : "Crear"}
+              {isCreating
+                ? "Guardando..."
+                : shouldCreateNew
+                  ? isTemplate ? "Crear plantilla" : "Crear aplicación"
+                  : isTemplateSource && isTemplate ? "Actualizar plantilla" : "Guardar"}
             </span>
           </button>
         </div>
@@ -219,40 +342,80 @@ const ConfigurationEditor: React.FC<{ appId?: number | null; isSaved: boolean; s
 
       {showMakefile && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 text-darkest"
+          className={styles.makefileOverlay}
           onClick={() => setShowMakefile(false)}
+          role="presentation"
         >
           <div
-            className="bg-white w-11/12 max-w-3xl p-5 rounded-xl shadow-lg"
+            className={styles.makefileModal}
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="makefile-title"
           >
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-semibold text-darkest">Makefile</h3>
-
-              <div className="flex gap-2">
-                <button
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-white bg-[var(--primary-blue)] border hover:bg-blue-700 transition"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(makefileContent);
-                    showAlert("Makefile copiado al portapapeles.", "success");
-                  }}
-                >
-                  <Copy size={18} />
-                  Copiar
-                </button>
-
-                <button
-                  className="px-4 py-2 rounded-lg text-darkest border hover:bg-gray-500 hover:text-white transition"
-                  onClick={() => setShowMakefile(false)}
-                >
-                  Cancelar
-                </button>
+            <header className={styles.makefileHeader}>
+              <div className={styles.makefileHeading}>
+                <span className={styles.makefileIcon}>
+                  <FileText size={20} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 id="makefile-title" className={styles.makefileTitle}>Makefile</h3>
+                  <p className={styles.makefileSubtitle}>Configuración generada para tu aplicación</p>
+                </div>
               </div>
+              <button
+                type="button"
+                className={styles.makefileClose}
+                onClick={() => setShowMakefile(false)}
+                aria-label="Cerrar vista del Makefile"
+                title="Cerrar"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </header>
+
+            <div className={styles.codeToolbar}>
+              <span className={styles.fileIndicator}>
+                <span className={styles.fileDot} />
+                Makefile
+              </span>
+              <span className={styles.lineCount}>
+                {makefileContent.split("\n").length} líneas
+              </span>
             </div>
 
-            <pre className="bg-darkest text-light-grey p-4 rounded-lg max-h-96 overflow-auto text-sm">
-              {makefileContent}
+            <pre className={styles.makefileCode}>
+              <code>{makefileContent}</code>
             </pre>
+
+            <footer className={styles.makefileFooter}>
+              <span className={styles.footerHint}>Podes verlo mas adelante.</span>
+              <div className={styles.makefileActions}>
+                <button
+                  type="button"
+                  className={styles.copyMakefileButton}
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(makefileContent);
+                      showAlert("Makefile copiado al portapapeles.", "success", "Copiado Exitoso");
+                    } catch (error) {
+                      console.error(error);
+                      showAlert("No se pudo copiar el Makefile. Inténtalo de nuevo.", "error", "Error al Copiar");
+                    }
+                  }}
+                >
+                  <Copy size={17} aria-hidden="true" />
+                  Copiar
+                </button>
+                <button
+                  type="button"
+                  className={styles.closeMakefileButton}
+                  onClick={() => setShowMakefile(false)}
+                >
+                  Cerrar
+                </button>
+              </div>
+            </footer>
           </div>
         </div>
       )}

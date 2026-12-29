@@ -187,3 +187,151 @@
   font-weight: 500;
   border-left: 4px solid #ef4444;
 }
+
+.memberManagerSection {
+  min-width: 0;
+  padding: 22px;
+  border-color: #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+.memberHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.memberManagerSection .memberHeader h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #172033;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.memberHeader p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.memberCountBadge {
+  display: inline-flex;
+  min-width: 30px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid #dbeafe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.addMemberForm {
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.memberSelect {
+  min-width: 0;
+  min-height: 42px;
+  border-color: #cbd5e1;
+  border-radius: 9px;
+}
+
+.addMemberButton {
+  min-height: 42px;
+  border-radius: 9px;
+  background: #2563eb;
+  font-weight: 600;
+}
+
+.membersList {
+  max-height: 290px;
+  margin-top: 0;
+}
+
+.membersList ul {
+  gap: 8px;
+  padding-right: 3px;
+}
+
+.memberItem {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 11px;
+}
+
+.memberInfoWrapper {
+  min-width: 0;
+  gap: 10px;
+}
+
+.avatarFallback {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.memberIdentity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.memberName,
+.memberEmail {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memberName {
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.memberEmail {
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 400;
+}
+
+.removeMemberButton {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+.removeMemberButton:focus-visible,
+.addMemberButton:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.emptyMembers {
+  padding: 26px 16px;
+  border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+  .memberManagerSection {
+    padding: 17px;
+  }
+}

@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { editorService } from "@/app/services/EditorService";
+import { editorService } from "@/lib/editor/EditorService";
 
 interface ContextMenuProps {
   position: { x: number; y: number; nodeId?: string } | null;
@@ -120,7 +120,7 @@ export default function ContextMenu({ position, addNode, nodes, onDeleteNode }: 
                   onClick={() => onDeleteNode(position.nodeId!)}
                 >
                   {Icons.trash}
-                  <span>Eliminar Recurso</span>
+                  <span>Eliminar Nodo</span>
                 </button>
               </div>
             )}

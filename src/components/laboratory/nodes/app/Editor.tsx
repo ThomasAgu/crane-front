@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { editorService } from "@/app/services/EditorService";
+import { editorService } from "@/lib/editor/EditorService";
 import InstanceControls from "./InstanceControls";
-import InputText from "../../../forms/InputText";
+import InputText from "@/components/ui/InputText";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
-import EnvironmentVariablesEditor from "../service/EnvironmentVariablesEditor";
+import EnvironmentVariablesEditor from "@/components/laboratory/nodes/service/EnvironmentVariablesEditor";
 
 export type AppData = {
   name?: string;
-  description?: string;
   actuales?: number;
   minimas?: number;
   maximas?: number;
@@ -20,21 +19,21 @@ export default function AppEditorForm({
   nodes,
   edges,
   selectedNode,
+  isTemplateMode,
 }: {
   data: AppData;
   onChange: (d: AppData) => void;
   nodes: any[];
   edges: any[];
   selectedNode: any;
+  isTemplateMode: boolean;
 }) {
   const [connectedServices, setConnectedServices] = useState<any[]>([]);
   const [isNameValid, setIsNameValid] = useState(true);
   const [triggerErrors, setTriggerErrors] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
-
   const [localState, setLocalState] = useState<AppData>(() => ({
     name: data?.name ?? editorService.getNodeNewNamesByType('app'),
-    description: data?.description ?? "",
     actuales: data?.actuales ?? 1,
     minimas: data?.minimas ?? 0,
     maximas: data?.maximas ?? 2,
@@ -45,7 +44,6 @@ export default function AppEditorForm({
     if (data) {
       setLocalState({
         name: data.name ?? "",
-        description: data.description ?? "",
         actuales: data.actuales ?? 1,
         minimas: data.minimas ?? 0,
         maximas: data.maximas ?? 2,
@@ -53,6 +51,18 @@ export default function AppEditorForm({
       });
     }
   }, [selectedNode?.id]);
+
+  useEffect(() => {
+    const handleFocusField = (event: Event) => {
+      const field = (event as CustomEvent<{ field?: string }>).detail?.field;
+      if (field?.startsWith("app-environment-")) {
+        setShowAdvanced(true);
+      }
+    };
+
+    window.addEventListener("editor:focus-field", handleFocusField);
+    return () => window.removeEventListener("editor:focus-field", handleFocusField);
+  }, []);
 
   useEffect(() => {
     if (selectedNode) {
@@ -73,11 +83,12 @@ export default function AppEditorForm({
     <div className="text-darkest space-y-4">
       <div>
         <h2 className="text-lg font-bold">Aplicación</h2>
-        <p className="text-xs text-gray-500">Define configuracion basica de la aplicación base.</p>
+        <p className="text-xs text-gray-500">Define la configuración básica de la aplicación.</p>
       </div>
 
       {/* CAMPO NOMBRE */}
       <InputText
+        inputId="app-name"
         label="Nombre"
         type="text"
         placeholder="Nombre de la aplicación"
@@ -89,21 +100,6 @@ export default function AppEditorForm({
         setShowError={setTriggerErrors}
         onValidityChange={(isValid) => setIsNameValid(isValid)}
       />
-
-      {/* CAMPO DESCRIPCIÓN */}
-      <div>
-        <label className="block text-sm font-medium text-gray-800">Descripción</label>
-        <textarea
-          className="w-full border border-gray-300 p-2 rounded mt-1.5 text-sm text-black focus:outline-none focus:border-blue-500 transition-colors"
-          maxLength={200}
-          rows={3}
-          value={localState.description || ""}
-          onChange={(e) => updateField("description", e.target.value)}
-        />
-        <p className="text-right text-[10px] text-gray-400 mt-1">
-          {(localState.description?.length || 0)}/200
-        </p>
-      </div>
 
       {/* SECCIÓN AJUSTES AVANZADOS CON ANIMACIÓN SLIDE */}
       <div className="pt-2 border-t border-gray-200">
@@ -127,35 +123,37 @@ export default function AppEditorForm({
               <EnvironmentVariablesEditor
                 variables={localState.environment || {}}
                 onChange={(val) => updateField("environment", val)}
+                fieldPrefix="app-environment"
               />
             </div>
           </div>
         </div>
       </div>
 
-      {/* SECCIÓN INSTANCIAS */}
-      <div>
-        <h3 className="font-semibold text-base text-gray-800 mb-2">Instancias</h3>
-        <div className="grid grid-cols-1 bg-gray-50/50 p-1">
-          <InstanceControls
-            actuales={localState.actuales ?? 1}
-            minimas={localState.minimas ?? 0}
-            maximas={localState.maximas ?? 2}
-            onChange={(vals) => {
-              setLocalState((prev) => {
-                const updated = {
-                  ...prev,
-                  actuales: vals.actuales,
-                  minimas: vals.minimas,
-                  maximas: vals.maximas,
-                };
-                onChange(updated);
-                return updated;
-              });
-            }}
-          />
+      {!isTemplateMode && (
+        <div>
+          <h3 className="font-semibold text-base text-gray-800 mb-2">Instancias</h3>
+          <div className="grid grid-cols-1 bg-gray-50/50 p-1">
+            <InstanceControls
+              actuales={localState.actuales ?? 1}
+              minimas={localState.minimas ?? 0}
+              maximas={localState.maximas ?? 2}
+              onChange={(vals) => {
+                setLocalState((prev) => {
+                  const updated = {
+                    ...prev,
+                    actuales: vals.actuales,
+                    minimas: vals.minimas,
+                    maximas: vals.maximas,
+                  };
+                  onChange(updated);
+                  return updated;
+                });
+              }}
+            />
+          </div>
         </div>
-      </div>
+      )}
     
       {/* SECCIÓN SERVICIOS CONECTADOS */}
       <div>
@@ -166,7 +164,7 @@ export default function AppEditorForm({
               {connectedServices.map((service: any, index) => (
                 <li
                   key={service.id || index}
-                  className="flex items-center justify-between bg-white shadow-xs border border-gray-150 rounded-md px-3 py-2 hover:bg-gray-50 transition-colors"
+                  className="flex items-center justify-between bg-white shadow-xs border border-gray-200 rounded-md px-3 py-2 hover:bg-gray-50 transition-colors"
                 >
                   <div>
                     <p className="font-medium text-xs text-gray-700">{service.name}</p>

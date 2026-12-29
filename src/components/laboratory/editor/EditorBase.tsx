@@ -3,11 +3,12 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import styles from "./EditorBase.module.css"
 
-import double_expand from "../../../public/double_expand.svg";
-import double_collapse from "../../../public/double_collapse.svg";
+import double_expand from "@/assets/double_expand.svg";
+import double_collapse from "@/assets/double_collapse.svg";
 
 import ConfigurationEditor from "./ConfigurationEditor";
 import AlertEditor from "./AlertEditor";
+import type { SelectedAppMode } from "@/hooks/useLaboratory";
 
 type EditorState = "Edicion" | "Alertas" | "Configuracion";
 
@@ -19,6 +20,10 @@ interface EditorBaseProps {
   nodes?: any[];
   edges?: any[];
   selectedApp?: any;
+  selectedAppMode: SelectedAppMode;
+  isTemplateMode: boolean;
+  onTemplateModeChange: (value: boolean) => void;
+  onFocusEditorIssue: (nodeId: string, field: string) => void;
 }
 
 const EditorBase: React.FC<EditorBaseProps> = ({
@@ -29,14 +34,24 @@ const EditorBase: React.FC<EditorBaseProps> = ({
   nodes = [],
   edges = [],
   selectedApp,
+  selectedAppMode,
+  isTemplateMode,
+  onTemplateModeChange,
+  onFocusEditorIssue,
 }) => {
   const [active, setActive] = useState(false);
   const [actualEditor, setActualEditor] = useState("Edicion");
   const editorStates: EditorState[] = [
     "Edicion",
-    "Alertas",
+    ...(!isTemplateMode ? ["Alertas" as const] : []),
     "Configuracion",
   ];
+
+  useEffect(() => {
+    if (isTemplateMode && actualEditor === "Alertas") {
+      setActualEditor("Configuracion");
+    }
+  }, [actualEditor, isTemplateMode]);
 
   useEffect(() => {
     if (selectedNode) {
@@ -44,6 +59,22 @@ const EditorBase: React.FC<EditorBaseProps> = ({
       setActualEditor("Edicion");
     }
   }, [selectedNode]);
+
+  useEffect(() => {
+    const handleFocusEditorField = (event: Event) => {
+      const field = (event as CustomEvent<{ field?: string }>).detail?.field;
+      if (!field) return;
+
+      setActive(true);
+      setActualEditor("Edicion");
+      window.setTimeout(() => {
+        document.querySelector<HTMLElement>(`[data-editor-field="${field}"]`)?.focus();
+      }, 50);
+    };
+
+    window.addEventListener("editor:focus-field", handleFocusEditorField);
+    return () => window.removeEventListener("editor:focus-field", handleFocusEditorField);
+  }, []);
 
   return (
     <div
@@ -107,6 +138,7 @@ const EditorBase: React.FC<EditorBaseProps> = ({
             nodes={nodes}
             edges={edges}
             selectedNode={selectedNode}
+            isTemplateMode={isTemplateMode}
             onChange={(newData: any) => onUpdateNode(selectedNode.id, newData)}
           />
         </div>
@@ -114,9 +146,14 @@ const EditorBase: React.FC<EditorBaseProps> = ({
 
       {/* Pestaña de Simulación */}
       {active && (
-        <div className={actualEditor === "Alertas" ? "block" : "hidden"}>
-          <AlertEditor appId={appId} selectedApp={selectedApp} />
-        </div>
+        !isTemplateMode && (
+          <div className={actualEditor === "Alertas" ? "block" : "hidden"}>
+            <AlertEditor
+              appId={selectedAppMode === "edit" ? appId : null}
+              selectedApp={selectedAppMode === "edit" ? selectedApp : null}
+            />
+          </div>
+        )
       )}
 
       {/* Pestaña de Configuración */}
@@ -124,8 +161,12 @@ const EditorBase: React.FC<EditorBaseProps> = ({
         <div className={actualEditor === "Configuracion" ? "block" : "hidden"}>
           <ConfigurationEditor 
             appId={appId} 
-            isSaved={!!selectedApp}
+            isSaved={selectedAppMode === "edit"}
             selectedApp={selectedApp}
+            selectedAppMode={selectedAppMode}
+            isTemplateMode={isTemplateMode}
+            onTemplateModeChange={onTemplateModeChange}
+            onFocusEditorIssue={onFocusEditorIssue}
           />
         </div>
       )}
@@ -135,4 +176,3 @@ const EditorBase: React.FC<EditorBaseProps> = ({
 };
 
 export default EditorBase;
-

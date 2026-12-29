@@ -1,16 +1,16 @@
 'use client'
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { TaskDto, TaskGroupCreateDto, TaskDetailsDto } from '@/lib/dto/TaskDto';
 import { TaskService } from '@/lib/api/taskService';
 import { Plus, Trash2, Calendar } from 'lucide-react';
 import DeleteModal from '@/components/ui/DeleteModal';
 import styles from './GroupDetail.module.css';
-import { RequirePermission } from '../layout/RequirePermission';
-import { useUserId } from "@/hooks/useUserId";
+import { RequirePermission } from '@/components/layout/RequirePermission';
 
 interface GroupTaskManagerProps {
   groupId: number;
+  canManage: boolean;
   options: TaskDto[];
   groupTasks: TaskDetailsDto[];
   onTaskAssigned?: () => void;
@@ -19,6 +19,7 @@ interface GroupTaskManagerProps {
 
 export default function GroupTaskManager({
   groupId,
+  canManage,
   options = [],
   groupTasks = [],
   onTaskAssigned,
@@ -110,13 +111,12 @@ export default function GroupTaskManager({
     setError(null);
 
     try {
-      TaskService.removeTaskFromGroup(selectedTaskToDelete.id);
+      await TaskService.removeTaskFromGroup(selectedTaskToDelete.id);
       setShowDeleteModal(false);
       setSelectedTaskToDelete(null);
       onTaskUnassigned?.();
-    } catch (err) {
+    } catch {
       setError('Error al desasignar la tarea');
-      console.error('Error unassigning task:', err);
     } finally {
       setIsLoading(false);
     }
@@ -129,26 +129,34 @@ export default function GroupTaskManager({
     return date.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' });
   };
 
-  const shouldShowTask = (task: any) => {
-    const publishTime = new Date(task.publish_date + 'Z').getTime();
+  const shouldShowTask = (task: TaskDetailsDto) => {
+    const publishTime = new Date(task.publish_date).getTime();
     const currentTime = Date.now();
-    return task.task.created_by === useUserId() || publishTime <= currentTime
+    return canManage || publishTime <= currentTime;
   }
+  const visibleTasks = groupTasks.filter(shouldShowTask);
 
   return (
     <div className={styles.taskManagerSection}>
       <div className={styles.taskManagerHeader}>
-        <h2>Tareas del Grupo</h2>
-        <RequirePermission object="TASKS" action="POST">      
-          <button
-            onClick={() => setShowAssignForm(!showAssignForm)}
-            className={styles.assignTaskButton}
-            disabled={isLoading}
-          >
-            <Plus size={18} />
-            Asignar Tarea
-          </button>
-        </RequirePermission>
+        <div>
+          <h2>Tareas del grupo</h2>
+          <p>{visibleTasks.length} {visibleTasks.length === 1 ? 'tarea asignada' : 'tareas asignadas'}</p>
+        </div>
+        {canManage && (
+          <RequirePermission object="TASKS" action="POST">
+            <button
+              type="button"
+              onClick={() => setShowAssignForm(!showAssignForm)}
+              className={styles.assignTaskButton}
+              disabled={isLoading}
+              aria-expanded={showAssignForm}
+            >
+              <Plus size={18} />
+              {showAssignForm ? 'Cerrar formulario' : 'Asignar tarea'}
+            </button>
+          </RequirePermission>
+        )}
       </div>
 
       {error && <div className={styles.errorMessage}>{error}</div>}
@@ -157,8 +165,7 @@ export default function GroupTaskManager({
         <form onSubmit={handleAssignTask} className={styles.assignTaskForm}>
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
-              <label htmlFor="taskSelect">Seleccionar Tarea</label>
-              {/* 2. Selector UX friendly usando las options */}
+              <label htmlFor="taskSelect">Seleccionar tarea</label>
               <select
                 id="taskSelect"
                 value={selectedTaskId}
@@ -235,11 +242,10 @@ export default function GroupTaskManager({
       )}
 
       <div className={styles.taskList}>
-        {groupTasks.length === 0 ? (
-        <p className={styles.emptyMessage}>No hay tareas asignadas a este grupo</p>
+        {visibleTasks.length === 0 ? (
+        <p className={styles.emptyMessage}>Todavía no hay tareas asignadas a este grupo.</p>
       ) : (
-        groupTasks.map((task: TaskDetailsDto) => (
-          shouldShowTask(task) && (
+        visibleTasks.map((task: TaskDetailsDto) => (
             <div key={task.id} className={styles.taskItem}>
               <div className={styles.taskContent}>
                 <h4>{task.task?.name || "Tarea sin nombre"}</h4>
@@ -254,18 +260,19 @@ export default function GroupTaskManager({
                   </span>
                 </div>
               </div>
-              <RequirePermission object="TASKS" action="POST">    
-                <button
-                  onClick={() => handleUnassignTask(task.id)}
-                  className={styles.unassignButton}
-                  disabled={isLoading}
-                  title="Desasignar tarea"
-                >
-                  <Trash2 size={18} />
-                </button>
-              </RequirePermission>
+              {canManage && (
+                <RequirePermission object="TASKS" action="POST">
+                  <button
+                    onClick={() => handleUnassignTask(task.id)}
+                    className={styles.unassignButton}
+                    disabled={isLoading}
+                    title="Desasignar tarea"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </RequirePermission>
+              )}
             </div>
-          )
         ))
       )}
       </div>

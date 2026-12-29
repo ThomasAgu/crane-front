@@ -1,5 +1,5 @@
 import apiRequest from "./apiClient";
-import { PermissionDto } from "../dto/PermissionDto";
+import { PermissionDto } from "@/lib/dto/PermissionDto";
 
 //GET
 const getPermissions = () =>

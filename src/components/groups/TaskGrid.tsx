@@ -1,6 +1,7 @@
 'use client'
 
 import { TaskDto } from '@/lib/dto/TaskDto';
+import { ListTodo, Trash2 } from 'lucide-react';
 import styles from './groups.module.css';
 
 interface TaskGridProps {
@@ -12,7 +13,9 @@ export default function TaskGrid({ tasks, onDelete }: TaskGridProps) {
   if (tasks.length === 0) {
     return (
       <div className={styles.emptyState}>
-        <p>No hay tareas disponibles aún.</p>
+        <span className={styles.emptyStateIcon}><ListTodo size={24} /></span>
+        <h2>Aún no hay tareas</h2>
+        <p>Crea una tarea para planificar el trabajo de tus grupos.</p>
       </div>
     );
   }
@@ -20,24 +23,27 @@ export default function TaskGrid({ tasks, onDelete }: TaskGridProps) {
   return (
     <div className={styles.groupGrid}>
       {tasks.map((task) => (
-        <div key={task.id} className={styles.groupCard}>
-          <div className={styles.cardContent}>
+        <article key={task.id} className={styles.taskCard}>
+          <div className={styles.taskCardHeader}>
+            <span className={styles.taskCardIcon}><ListTodo size={19} /></span>
             <h3 className={styles.cardTitle}>{task.name}</h3>
-            <p className={styles.cardDescription}>{task.description}</p>
           </div>
+          <p className={styles.cardDescription}>{task.description || 'Sin descripción'}</p>
           {onDelete && (
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(task.id);
               }}
-              className={styles.deleteButton}
+              className={styles.taskDeleteButton}
               title="Eliminar tarea"
+              aria-label={`Eliminar tarea ${task.name}`}
             >
-              ✕
+              <Trash2 size={16} />
             </button>
           )}
-        </div>
+        </article>
       ))}
     </div>
   );

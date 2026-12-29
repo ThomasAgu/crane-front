@@ -1,6 +1,6 @@
 import apiRequest from "./apiClient";
-import { RolesDto } from "../dto/RolesDto";
-import { PermissionDto } from "../dto/PermissionDto";
+import { RolesDto } from "@/lib/dto/RolesDto";
+import { PermissionDto } from "@/lib/dto/PermissionDto";
 
 //GET
 const getRoles = () =>
@@ -36,8 +36,8 @@ const removePermissionToRole = (roleID: number, permissionID: number) =>
   apiRequest<void>(`/roles/${roleID}/permissions/${permissionID}`, "DELETE", { roleID, permissionID });
 
 //PATCH
-const updateRole = (roleID: number) =>
-  apiRequest<void>(`/roles/${roleID}`, "PUT");
+const updateRole = (roleID: number, role: Omit<RolesDto, "id">) =>
+  apiRequest<void>(`/roles/${roleID}`, "PATCH", role);
 
 export const RoleService = {
   getAll: getRoles,

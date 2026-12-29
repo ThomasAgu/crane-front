@@ -1,11 +1,31 @@
 import type { ServiceDto } from './ServiceDto'
 import type { AlertDto, AlertCreateDto } from './AlertDto'
 
+export interface AppHostDto {
+  name: string
+  type: 'service' | 'traefik' | 'traefik-dashboard' | string
+  container_port?: string | null
+  url: string
+}
+
+export interface TraefikDto {
+  url?: string | null
+  dashboard_url?: string | null
+  ports?: Record<string, Array<{ HostIp: string; HostPort: string }>> | null
+}
+
+export interface OperationFeedbackDto {
+  status: string
+  message: string
+  checked_at?: string
+}
+
 export interface AppDto {
   id: number
   name: string
   services: ServiceDto[]
-  hosts?: Record<string, unknown>[] | null
+  hosts?: AppHostDto[] | null
+  traefik?: TraefikDto | null
   environment?: Record<string, string> | null
   min_scale?: number | null
   current_scale?: number | null
@@ -20,13 +40,14 @@ export interface AppDto {
   is_template: boolean
   repository_state?: 'pending' | 'approved' | 'rejected' | null
   repository_updated_at?: string | null
+  operation_feedback?: OperationFeedbackDto[] | null
   alerts?: AlertDto[]
 }
 
 export interface CreateAppDto {
   name: string
   services?: ServiceDto[]
-  hosts?: Record<string, unknown>[] | null
+  hosts?: Array<string | Record<string, unknown>> | null
   environment?: Record<string, string> | null
   current_scale: number
   min_scale: number
@@ -40,7 +61,7 @@ export interface StoreAppDto {
   id: number
   name: string
   services?: ServiceDto[] | null
-  hosts?: Record<string, unknown>[] | null
+  hosts?: Array<string | Record<string, unknown>> | null
   min_scale?: number | null
   current_scale?: number | null
   max_scale?: number | null

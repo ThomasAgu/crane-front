@@ -1,16 +1,18 @@
 'use client'
 
-import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useState } from 'react';
 import { UserDataDto } from '@/lib/dto/UserDto';
-import { UserService } from '@/lib/api/userService';
 import { Plus, Trash2 } from 'lucide-react';
 import DeleteModal from '@/components/ui/DeleteModal';
 import styles from './GroupMemberManager.module.css';
-import { RequirePermission } from '../layout/RequirePermission';
+import { RequirePermission } from '@/components/layout/RequirePermission';
 
 interface GroupMemberManagerProps {
   groupId: number;
+  canManage: boolean;
   groupMembers: UserDataDto[];
+  allUsers: UserDataDto[];
   onAddMember: (userId: number, groupId: number) => Promise<void>;
   onRemoveMember: (userId: number, groupId: number) => Promise<void>;
   isLoading?: boolean;
@@ -18,31 +20,19 @@ interface GroupMemberManagerProps {
 
 export default function GroupMemberManager({
   groupId,
+  canManage,
   groupMembers,
+  allUsers,
   onAddMember,
   onRemoveMember,
   isLoading = false,
 }: GroupMemberManagerProps) {
-  const [allUsers, setAllUsers] = useState<UserDataDto[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedMemberToDelete, setSelectedMemberToDelete] = useState<UserDataDto | null>(null);
-
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const users = await UserService.getAll();
-        setAllUsers(users);
-      } catch (err) {
-        console.error('Error loading users:', err);
-        setError('Error al cargar los usuarios');
-      }
-    };
-
-    fetchUsers();
-  }, []);
+  const isBusy = loading || isLoading;
 
   // Get users available to add (not already in group)
   const availableUsers = allUsers.filter(
@@ -89,62 +79,80 @@ export default function GroupMemberManager({
 
   return (
     <div className={styles.memberManagerSection}>
-      <h3>Miembros del Grupo</h3>
+      <div className={styles.memberHeader}>
+        <div>
+          <h3>Miembros</h3>
+          <p>Personas que forman parte de este grupo</p>
+        </div>
+        <span className={styles.memberCountBadge}>{groupMembers.length}</span>
+      </div>
       {error && <div className={styles.errorMessage}>{error}</div>}
 
-      <RequirePermission object="GROUPS" action="POST">
-        <div className={styles.addMemberForm}>
-          <select
-            value={selectedUserId}
-            onChange={(e) => setSelectedUserId(e.target.value)}
-            disabled={loading || availableUsers.length === 0}
-            className={styles.memberSelect}
-          >
-            <option value="">
-              {availableUsers.length === 0
-                ? 'No hay usuarios disponibles'
-                : 'Selecciona un usuario para agregar'}
-            </option>
-            {availableUsers.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.email}
+      {canManage && (
+        <RequirePermission object="GROUPS" action="POST">
+          <div className={styles.addMemberForm}>
+            <select
+              aria-label="Selecciona un usuario para agregar al grupo"
+              value={selectedUserId}
+              onChange={(e) => setSelectedUserId(e.target.value)}
+              disabled={isBusy || availableUsers.length === 0}
+              className={styles.memberSelect}
+            >
+              <option value="">
+                {availableUsers.length === 0
+                  ? 'No hay usuarios disponibles'
+                  : 'Selecciona un usuario para agregar'}
               </option>
-            ))}
-          </select>
-              <button
-              onClick={handleAddMember}
-              disabled={!selectedUserId || loading}
-              className={styles.addMemberButton}
-              >
-                <Plus size={18} />
-                Agregar
-              </button>
-        </div>
-      </RequirePermission>
+              {availableUsers.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.email}
+                </option>
+              ))}
+            </select>
+            <button
+                type="button"
+                onClick={handleAddMember}
+                disabled={!selectedUserId || isBusy}
+                className={styles.addMemberButton}
+            >
+              <Plus size={18} />
+              Agregar
+            </button>
+          </div>
+        </RequirePermission>
+      )}
       <div className={styles.membersList}>
         {groupMembers.length === 0 ? (
           <p className={styles.emptyMembers}>Este grupo no tiene miembros aún</p>
         ) : (
           <ul>
             {groupMembers.map((member) => {
-              const initial = member.email ? member.email.charAt(0) : 'U';
+              const initial = member.full_name?.trim().charAt(0) || member.email?.charAt(0) || 'U';
               
               return (
                 <li key={member.id} className={styles.memberItem}>
                   <div className={styles.memberInfoWrapper}>
-                    <div className={styles.avatarFallback}>{initial}</div>
-                    <span className={styles.memberEmail}>{member.email}</span>
+                    <div className={styles.avatarFallback} aria-hidden="true">{initial}</div>
+                    <div className={styles.memberIdentity}>
+                      {member.full_name && <span className={styles.memberName}>{member.full_name}</span>}
+                      <Link href={`/profile/${member.id}`} className={styles.memberEmail}>
+                        {member.email}
+                      </Link>
+                    </div>
                   </div>
-                  <RequirePermission object="GROUPS" action="DELETE">
-                    <button
-                    onClick={() => openDeleteModal(member)}
-                    disabled={loading}
-                    className={styles.removeMemberButton}
-                    title="Eliminar miembro"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </RequirePermission>
+                  {canManage && (
+                    <RequirePermission object="GROUPS" action="DELETE">
+                      <button
+                      onClick={() => openDeleteModal(member)}
+                      disabled={isBusy}
+                      className={styles.removeMemberButton}
+                      title="Eliminar miembro"
+                      aria-label={`Eliminar a ${member.full_name || member.email} del grupo`}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </RequirePermission>
+                  )}
                 </li>
               );
             })}

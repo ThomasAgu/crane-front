@@ -9,6 +9,7 @@
   description: string;
   firing_action: string;
   resolved_action: string;
+  overrides_global_alert?: string;
   created_at?: string;
   updated_at?: string;
   deleted_at?: string | null;
@@ -23,4 +24,5 @@ export interface AlertCreateDto {
   description: string;
   firing_action: string;
   resolved_action: string;
+  overrides_global_alert: string;
 }

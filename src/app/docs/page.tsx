@@ -1,5 +1,5 @@
 // src/app/documentacion/page.tsx
-import NavBar from "../../components/layout/NavBar";
+import NavBar from "@/components/layout/NavBar";
 import DocsClient from "./DocsClient";
 import { getDocsSections } from "./docsRegistry";
 

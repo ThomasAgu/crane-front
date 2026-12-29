@@ -1,7 +1,7 @@
 import apiRequest from "./apiClient";
-import { StatsReportDto } from "../dto/StatsReportDto";
-import { AlertDto, AlertReportDto } from "../dto/AlertReportDto";
-import { CombinedReportDto } from "../dto/CombinedReportDto";
+import { StatsReportDto } from "@/lib/dto/StatsReportDto";
+import { ActiveAlertsResponseDto, AlertReportDto } from "@/lib/dto/AlertReportDto";
+import { CombinedReportDto } from "@/lib/dto/CombinedReportDto";
 import { TimeRange } from "@/lib/types/TimeRange"; 
 import { AppService } from "./appService";
 
@@ -24,7 +24,7 @@ const getAlerts = (appId: string, timeRange: TimeRange = "1h") =>
 
 // GET /{app_id}/alerts/active
 const getActiveAlerts = (appId: string) =>
-  apiRequest<AlertDto[]>(
+  apiRequest<ActiveAlertsResponseDto>(
     `/reports/${appId}/alerts/active`,
     "GET"
   );

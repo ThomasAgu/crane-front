@@ -1,18 +1,23 @@
 'use client';
-import NavBar from '../../components/layout/NavBar';
-import FlowChart from '../../components/laboratory/FlowChart';
-import TemplateSelector from '@/components/ui/TemplateSelector';
+import { Suspense } from 'react';
+import NavBar from '@/components/layout/NavBar';
+import FlowChart from '@/components/laboratory/FlowChart';
+import TemplateSelector from '@/components/laboratory/TemplateSelector';
 import { useLaboratory } from '@/hooks/useLaboratory';
 
-export default function LaboratoryPage() {
+function Laboratory() {
     const { 
         apps, 
+        loading,
+        error,
         popUp, 
         setPopUp, 
         selectedTemplate, 
         setSelectedTemplate, 
         selectedApp, 
-        setSelectedApp 
+        setSelectedApp,
+        selectedAppMode,
+        setSelectedAppMode,
     } = useLaboratory();
 
     return (
@@ -23,15 +28,27 @@ export default function LaboratoryPage() {
                         setPopUp={setPopUp} 
                         setSelectedTemplate={setSelectedTemplate}
                         setSelectedApp={setSelectedApp}
+                        setSelectedAppMode={setSelectedAppMode}
                         apps={apps}
+                        loading={loading}
+                        error={error}
                     />
                 )}
                 
                 <FlowChart
                     selectedTemplate={selectedTemplate}
                     selectedApp={selectedApp}
+                    selectedAppMode={selectedAppMode}
                 />
             </main>
         </NavBar>
+    );
+}
+
+export default function LaboratoryPage() {
+    return (
+        <Suspense>
+            <Laboratory />
+        </Suspense>
     );
 }

@@ -1,19 +1,19 @@
 export interface ServiceDto {
   name: string
   image: string
-  command?: string
+  command?: string | null
   ports?: string[]
   volumes?: Array<VolumeDto | string>
   networks?: Array<NetworkDto | string>
   labels?: string[]
   environment?: Record<string, string>
   restart_policy?: string;
-  startupScripts?: string[]
+  startupScripts?: StartupScript[]
+  startup_scripts?: StartupScript[]
 }
 
 export interface VolumeDto {
   path: string
-  size?: number | null
 }
 
 export interface NetworkDto {

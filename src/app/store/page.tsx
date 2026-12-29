@@ -1,26 +1,32 @@
 "use client";
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-import NavBar from "../../components/layout/NavBar";
-import AppItem from "./StoreItem";
-import { FilterType } from "@/lib/helper/FilterType";
-import DockerImageFilter from "@/components/ui/DockerImageFilter";
-import styles from "./store.module.css";
+import React from "react";
+import NavBar from "@/components/layout/NavBar";
+import AppItem from "@/components/store/StoreItem";
+import type { FilterType } from "@/lib/types/FilterType";
+import DockerImageFilter from "@/components/store/DockerImageFilter";
+import styles from "@/components/store/store.module.css";
 import Loader from "@/components/ui/Loader";
-import { Search } from "lucide-react";
 import {
-  onHoldRepositoryDto,
-  RepositoryDto,
-} from "@/lib/dto/RepositoryDto";
-import { RepositoryService } from "@/lib/api/repositoryService";
-import { useRouter } from "next/dist/client/components/navigation";
+  ArrowLeft,
+  Clock3,
+  Download,
+  Heart,
+  Search,
+  SlidersHorizontal,
+  Star,
+} from "lucide-react";
+import type { onHoldRepositoryDto, RepositoryDto } from "@/lib/dto/RepositoryDto";
+import { useStore } from "@/hooks/useStore";
 import { RequirePermission } from "@/components/layout/RequirePermission";
-import { PendingItem } from "./PendingItem";
+import { PendingItem } from "@/components/store/PendingItem";
+import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 
 const FilterBar: React.FC<{
   currentFilter: FilterType;
   onFilterChange: (f: FilterType) => void;
   onDockerFilterClick: () => void;
   isDockerFilterActive: boolean;
+  isDockerFilterOpen: boolean;
   activeFilterCount: number;
   isShowPending: boolean;
 }> = ({
@@ -28,194 +34,105 @@ const FilterBar: React.FC<{
   onFilterChange,
   onDockerFilterClick,
   isDockerFilterActive,
+  isDockerFilterOpen,
   activeFilterCount,
   isShowPending,
 }) => {
-
-  const filters: { label: string; value: FilterType; ascendand: boolean }[] = [
-    { label: "Mejor Valoradas", value: "best_rated", ascendand: true },
-    { label: "Favoritos", value: "favourites", ascendand: true },
-    { label: "Más Descargadas", value: "downloads", ascendand: true },
+  const filters: { label: string; value: FilterType; icon: React.ReactNode }[] = [
+    { label: "Mejor valoradas", value: "best_rated", icon: <Star size={15} /> },
+    { label: "Favoritos", value: "favourites", icon: <Heart size={15} /> },
+    { label: "Más descargadas", value: "downloads", icon: <Download size={15} /> },
   ];
+  if (isShowPending) return null;
+
   return (
-    isShowPending ? <div className={styles.filterBar}></div> :
-    <div className={styles.filterBar}>
+    <div className={styles.filterBar} role="group" aria-label="Ordenar repositorios">
       {filters.map((filter) => (
         <button
+          type="button"
           key={filter.value}
           onClick={() => onFilterChange(filter.value)}
           className={currentFilter === filter.value ? styles.activeFilter : ""}
+          aria-pressed={currentFilter === filter.value}
         >
+          {filter.icon}
           {filter.label}
         </button>
       ))}
       <button
+        type="button"
         onClick={onDockerFilterClick}
         className={`${styles.dockerImagesButton} ${isDockerFilterActive ? styles.activeDockerFilter : ""}`}
+        aria-pressed={isDockerFilterActive}
+        aria-expanded={isDockerFilterOpen}
       >
-        Filtrar por imagen de docker
-        {activeFilterCount > 0 && ` (${activeFilterCount})`}
+        <SlidersHorizontal size={15} />
+        Imágenes
+        {activeFilterCount > 0 && (
+          <span className={styles.filterCount}>{activeFilterCount}</span>
+        )}
       </button>
     </div>
   );
 };
 
 export default function Store() {
-  const [storeItems, setStoreItems] = useState<RepositoryDto[]>([]);
-  const [onHoldStoreItems, setOnHoldStoreItems] = useState<
-    onHoldRepositoryDto[]
-  >([]);
+  const {
+    allDockerImages,
+    displayedItems,
+    filterType,
+    handleApprove,
+    handleDownload,
+    handleDeleteRepository,
+    handleReject: rejectRepository,
+    handleToggleFavorite,
+    handleViewDetails,
+    handleVote,
+    isDockerFilterOpen,
+    loading,
+    pendingCount,
+    searchTerm,
+    selectedDockerImages,
+    setFilterType,
+    setIsDockerFilterOpen,
+    setSearchTerm,
+    setSelectedDockerImages,
+    setShowPending,
+    showPending,
+  } = useStore();
+  const { alertState, showAlert, handleCloseAlert } = useAlert();
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterType, setFilterType] = useState<FilterType>("best_rated");
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
-
-  const [selectedDockerImages, setSelectedDockerImages] = useState<string[]>(
-    [],
-  );
-  const [isDockerFilterOpen, setIsDockerFilterOpen] = useState(false);
-  const [pendingCount, setPendingCount] = useState(0);
-  const [showPending, setShowPending] = useState(false);
-
-  useEffect(() => {
-    const fetchApps = async () => {
-      try {
-        const apps = await RepositoryService.getRepositories();
-        setStoreItems(apps.filter((app) => app.state === "approved"));
-        setPendingCount(apps.filter((app) => app.state === "pending").length);
-        setOnHoldStoreItems(apps.filter((app) => app.state === "pending"));
-      } catch (error) {
-        console.error("Error al cargar las aplicaciones:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchApps();
-  }, []);
-
-  const allDockerImages = useMemo(() => {
-    const images = new Set<string>();
-    storeItems.forEach((item) => {
-      item.services?.split(",").forEach((service) => {
-        if (service.trim()) {
-          images.add(service.trim());
-        }
-      });
-    });
-    return Array.from(images).sort();
-  }, [storeItems]);
-
-  const displayedItems = useMemo(() => {
-    let filtered = [...storeItems];
-
-    if (showPending) {
-      return onHoldStoreItems.filter((item) =>
-        item.name.toLowerCase().includes(searchTerm.toLowerCase()),
-      );
-    }
-
-    if (searchTerm) {
-      filtered = filtered.filter((item) =>
-        item.name.toLowerCase().includes(searchTerm.toLowerCase()),
-      );
-    }
-
-    if (selectedDockerImages.length > 0) {
-      filtered = filtered.filter((item) => {
-        const appImages = item.services.split(",").map((s) => s.trim());
-        return selectedDockerImages.every((selectedImage) =>
-          appImages.includes(selectedImage),
-        );
-      });
-    }
-
-    switch (filterType) {
-      case "best_rated":
-        filtered.sort((a, b) => b.votes - a.votes);
-        break;
-      case "favourites":
-        filtered.sort((a, b) => b.favourites - a.favourites);
-        break;
-      case "downloads":
-        filtered.sort((a, b) => b.downloads - a.downloads);
-        break;
-    }
-
-    return filtered;
-  }, [storeItems, searchTerm, filterType, selectedDockerImages, showPending]);
-
-  const handleVote = useCallback(async (appId: number, type: "up" | "down") => {
-    let updatedItem: RepositoryDto;
-    if (type === "up") {
-      updatedItem = await RepositoryService.voteUpRepository(appId.toString());
-    } else {
-      updatedItem = await RepositoryService.voteDownRepository(
-        appId.toString(),
-      );
-    }
-
-    updateItemInList(updatedItem);
-  }, []);
-
-  const updateItemInList = (updatedItem: RepositoryDto) => {
-    setStoreItems((prevItems) =>
-      prevItems.map((item) =>
-        item.id === updatedItem.id ? updatedItem : item,
-      ),
-    );
+  const handleReject = async (repositoryId: number, message: string) => {
+    await rejectRepository(repositoryId, message);
+    showAlert("El repositorio fue rechazado.", "success", "Rechazo enviado");
   };
 
-  const handleToggleFavorite = useCallback(async (appId: number) => {
-    const updatedItem = await RepositoryService.favouriteRepository(
-      appId.toString(),
-    );
-    updateItemInList(updatedItem);
-  }, []);
-
-  const handleDownload = useCallback(async (appId: number) => {
-    const updatedItem = await RepositoryService.downloadRepository(
-      appId.toString(),
-    );
-    updateItemInList(updatedItem);
-    router.push(`/laboratory/`);
-  }, []);
-
-  const handleViewDetails = useCallback((repositoryId: number) => {
-    router.push(`/store/${repositoryId}`);
-  }, [router]);
-
-  const handleApprove = useCallback(async (appId: number) => {
+  const handleDelete = async (repositoryId: number) => {
     try {
-      const updatedItem = await RepositoryService.approveRepository(
-        appId.toString(),
+      await handleDeleteRepository(repositoryId);
+      showAlert("El repositorio fue eliminado correctamente.", "success", "Repositorio eliminado");
+    } catch (error) {
+      showAlert(
+        error instanceof Error ? error.message : "No se pudo eliminar el repositorio.",
+        "error",
+        "Error al eliminar"
       );
-
-      setOnHoldStoreItems((prev) => prev.filter((item) => item.id !== appId));
-      setStoreItems((prev) => [...prev, updatedItem]);
-      setPendingCount((prev) => prev - 1);
-    } catch (error) {
-      console.error("Error approving repository:", error);
     }
-  }, []);
-
-  const handleReject = useCallback(async (appId: number) => {
-    try {      
-      await RepositoryService.rejectRepository(appId.toString());
-      setOnHoldStoreItems((prev) => prev.filter((item) => item.id !== appId));
-      setStoreItems((prev) => [...prev]);
-      setPendingCount((prev) => prev - 1);
-    } catch (error) {
-      console.error("Error rejecting repository:", error);
-    }
-  }, []);
+  };
 
   return (
     <NavBar>
       <main className={styles.mainContent}>
-        <h1 className="text-3xl font-bold mt-6 text-darkest">Repositorio</h1>
-        <i> "No reinventes la rueda"</i>
-        <hr />
+        <header className={styles.storeHeader}>
+          <div>
+            <p className={styles.storeEyebrow}>CRANE · COMUNIDAD</p>
+            <h1 className={styles.storeTitle}>Repositorio</h1>
+            <p className={styles.storeDescription}>
+              Descubre y comparte aplicaciones y plantillas listas para usar.
+            </p>
+          </div>
+        </header>
+
         <div className={styles.controls}>
           <div className={styles.searchInputContainer}>
             <span className={styles.searchIcon} aria-hidden="true">
@@ -224,6 +141,7 @@ export default function Store() {
             <input
               type="text"
               placeholder="Buscar aplicación por nombre..."
+              aria-label="Buscar aplicación por nombre"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className={styles.searchInput}
@@ -236,11 +154,12 @@ export default function Store() {
               onFilterChange={setFilterType}
               onDockerFilterClick={() => setIsDockerFilterOpen((prev) => !prev)}
               isDockerFilterActive={selectedDockerImages.length > 0}
+              isDockerFilterOpen={isDockerFilterOpen}
               activeFilterCount={selectedDockerImages.length}
               isShowPending={showPending}
             />
 
-            {isDockerFilterOpen && (
+            {!showPending && isDockerFilterOpen && (
               <DockerImageFilter
                 allImages={allDockerImages}
                 selectedImages={selectedDockerImages}
@@ -252,25 +171,15 @@ export default function Store() {
 
           <RequirePermission object="REPOSITORYMODERATOR" action="GET">
             <button
+              type="button"
               className={styles.pendingFilter}
               onClick={() => setShowPending((prev) => !prev)}
+              aria-pressed={showPending}
             >
-              {showPending
-                ? "Volver"
-                : "Pendientes"}
+              {showPending ? <ArrowLeft size={16} /> : <Clock3 size={16} />}
+              {showPending ? "Volver al repositorio" : "Pendientes"}
               {pendingCount > 0 && !showPending && (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: "-5px",
-                    right: "-5px",
-                    backgroundColor: "red",
-                    color: "white",
-                    borderRadius: "50%",
-                    padding: "2px 6px",
-                    fontSize: "12px",
-                  }}
-                >
+                <span className={styles.pendingCount}>
                   {pendingCount}
                 </span>
               )}
@@ -306,6 +215,7 @@ export default function Store() {
                     onToggleFavorite={handleToggleFavorite}
                     onDownload={handleDownload}
                     onViewDetails={handleViewDetails}
+                    onDelete={handleDelete}
                   />
                 );
               })
@@ -318,6 +228,11 @@ export default function Store() {
             )}
           </div>
         )}
+        <AlertSnackbar
+          alertState={alertState}
+          handleCloseAlert={handleCloseAlert}
+          global
+        />
       </main>
     </NavBar>
   );

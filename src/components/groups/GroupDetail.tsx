@@ -1,19 +1,17 @@
 'use client'
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { GroupDto, UserGroupDto } from '@/lib/dto/GroupDto';
-import { UserDataDto } from '@/lib/dto/UserDto';
-import { TaskDetailsDto, TaskDto } from '@/lib/dto/TaskDto';
-import { GroupService } from '@/lib/api/groupService';
-import { UserService } from '@/lib/api/userService';
-import { ArrowLeft } from 'lucide-react';
+import { useGroups } from '@/hooks/useGroups';
+import { useTasks } from '@/hooks/useTasks';
+import { useUsers } from '@/hooks/useUsers';
+import { useCanManageGroup } from '@/hooks/useCanManageGroup';
+import { ArrowLeft, Users, CalendarDays } from 'lucide-react';
 import GroupMemberManager from './GroupMemberManager';
 import GroupTaskManager from './GroupTaskManager';
 import Loader from '@/components/ui/Loader';
 import styles from './GroupDetail.module.css';
-import { TaskService } from '@/lib/api/taskService';
-import { AlertSnackbar } from '../ui/AlertSnackbar';
-import { useAlert } from '../ui/AlertSnackbar';
+import { AlertSnackbar } from '@/components/ui/AlertSnackbar';
+import { useAlert } from '@/components/ui/AlertSnackbar';
 
 interface GroupDetailProps {
   groupId: string;
@@ -21,48 +19,31 @@ interface GroupDetailProps {
 
 export default function GroupDetail({ groupId }: GroupDetailProps) {
   const router = useRouter();
+  const canManageGroup = useCanManageGroup();
   const { alertState, showAlert, handleCloseAlert } = useAlert();
 
-  const [group, setGroup] = useState<GroupDto | null>(null);
-  const [groupMembers, setGroupMembers] = useState<UserDataDto[]>([]);
-  const [taskOptions, setTaskOptions] = useState<TaskDto[]>([]);
-  const [groupTasks, setGroupTasks] = useState<TaskDetailsDto[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    addUserToGroup,
+    fetchGroup,
+    groupMembers,
+    groupTasks,
+    loading,
+    selectedGroup: group,
+    error,
+    removeUserFromGroup,
+  } = useGroups();
+  const { fetchTasks, tasks: taskOptions } = useTasks();
+  const { allUsers, fetchAllUsers } = useUsers();
 
   useEffect(() => {
-    const fetchGroupData = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await GroupService.getGroup(groupId);
-        const tasks = await TaskService.getTasks();
-        setGroup(data);
-        setGroupMembers(data.user_groups.map((el) => el.user));
-        debugger
-        setTaskOptions(tasks);
-        setGroupTasks(data.tasks || []);
-      } catch (err) {
-        setError('Error al cargar el grupo');
-        console.error('Error loading group:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchGroupData();
-  }, [groupId]);
+    void fetchGroup(groupId);
+    void fetchTasks();
+    void fetchAllUsers();
+  }, [fetchAllUsers, fetchGroup, fetchTasks, groupId]);
 
   const handleAddMember = async (userId: number, gId: number) => {
     try {
-      const data: UserGroupDto = { user_id: userId, group_id: gId, role_id: 1 };
-      await GroupService.addUserFromGroup(data);
-
-      const users = await UserService.getAll();
-      const newMember = users.find(u => u.id === userId);
-      if (newMember) {
-        setGroupMembers([...groupMembers, newMember]);
-      }
+      await addUserToGroup(userId, gId);
        showAlert(
         "Se agrego al usuario del grupo",
         "info",
@@ -76,10 +57,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
 
   const handleRemoveMember = async (userId: number, gId: number) => {
     try {
-      const data: UserGroupDto = { user_id: userId, group_id: gId, role_id: 0 };
-      await GroupService.removeUserFromGroup(data);
-      const result = groupMembers.filter(m => m.id !== userId);
-      setGroupMembers(result);
+      await removeUserFromGroup(userId, gId);
       showAlert(
         "Se removio al usuario del grupo",
         "error",
@@ -94,8 +72,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
   const handleTaskAssigned = async () => {
     // Refresh group data to get updated tasks
     try {
-      const data = await GroupService.getGroup(groupId);
-      setGroupTasks(data.tasks || []);
+      await fetchGroup(groupId);
       showAlert(
         "Se agrego la tarea al grupo",
         "info",
@@ -108,8 +85,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
 
   const handleTaskUnassigned = async () => {
     try {
-      const data = await GroupService.getGroup(groupId);
-      setGroupTasks(data.tasks || []);
+      await fetchGroup(groupId);
       showAlert(
         "Se removio la tarea del grupo",
         "error",
@@ -121,23 +97,26 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
   };
 
   const formatDate = (dateString: string) => {
-  if (!dateString || dateString.startsWith('1969') || dateString.startsWith('1970')) {
-    return 'Sin registrar';
-  }
-  
-  try {
-    return new Date(dateString).toLocaleDateString('es-ES', {
+    if (!dateString || dateString.startsWith('1969') || dateString.startsWith('1970')) {
+      return 'Sin registrar';
+    }
+
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return 'Sin registrar';
+    return date.toLocaleDateString('es-ES', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
-  } catch (e) {
-    return 'Sin registrar';
-  }
-};
+  };
 
   if (loading) {
-    return <Loader />;
+    return (
+      <div className={styles.detailLoading}>
+        <Loader />
+        <span>Cargando grupo...</span>
+      </div>
+    );
   }
 
   if (error || !group) {
@@ -152,45 +131,80 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
     );
   }
 
+  const canManage = canManageGroup(group);
+
   return (
     <div className={styles.groupDetailContainer}>
       <div className={styles.detailHeader}>
-        <h1>{group.name}</h1>
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className={styles.backButton}
+          aria-label="Volver a grupos"
+        >
+          <ArrowLeft size={18} />
+          Grupos
+        </button>
+        <div className={styles.groupIdentity}>
+          <div className={styles.groupAvatar} aria-hidden="true">
+            <Users size={24} />
+          </div>
+          <div>
+            <p className={styles.detailEyebrow}>ESPACIO DE TRABAJO</p>
+            <h1>{group.name}</h1>
+            <p className={styles.detailSubtitle}>
+              {canManage
+                ? 'Administra las personas y tareas que colaboran en este grupo.'
+                : 'Consulta las personas y tareas de este grupo.'}
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className={styles.detailContent}>
-        <div className={styles.groupInfo}>
-          <div className={styles.infoSection}>
-            <h2>Información del Grupo</h2>
-            <div className={styles.infoGrid}>
-              <div className={styles.infoItem}>
-                <label>Nombre</label>
-                <p>{group.name}</p>
+        <section className={styles.infoSection}>
+          <div className={styles.sectionHeading}>
+            <div>
+              <p className={styles.sectionEyebrow}>RESUMEN</p>
+              <h2>Información del grupo</h2>
+            </div>
+            <span className={styles.summaryIcon}><Users size={18} /></span>
+          </div>
+          <p className={styles.groupDescription}>
+            {group.description || 'Este grupo todavía no tiene una descripción.'}
+          </p>
+          <div className={styles.groupStats}>
+            <div className={styles.groupStat}>
+              <span className={styles.statIcon}><Users size={16} /></span>
+              <div>
+                <strong>{groupMembers.length}</strong>
+                <span>{groupMembers.length === 1 ? 'miembro' : 'miembros'}</span>
               </div>
-              <div className={styles.infoItem}>
-                <label>Descripción</label>
-                <p>{group.description}</p>
-              </div>
-              <div className={styles.infoItem}>
-                <label>Creado</label>
-                <p>{formatDate(group.created_at)}</p>
-              </div>
-              <div className={styles.infoItem}>
-                <label>Última actualización</label>
-                <p>{formatDate(group.updated_at)}</p>
+            </div>
+            <div className={styles.groupStat}>
+              <span className={styles.statIcon}><CalendarDays size={16} /></span>
+              <div>
+                <strong>{formatDate(group.created_at)}</strong>
+                <span>Fecha de creación</span>
               </div>
             </div>
           </div>
-        </div>
+          <div className={styles.updatedAt}>
+            Última actualización: <strong>{formatDate(group.updated_at)}</strong>
+          </div>
+        </section>
 
         <GroupMemberManager
+          canManage={canManage}
           groupId={group.id}
           groupMembers={groupMembers}
+          allUsers={allUsers}
           onAddMember={handleAddMember}
           onRemoveMember={handleRemoveMember}
         />
 
         <GroupTaskManager
+          canManage={canManage}
           groupId={group.id}
           options={taskOptions}
           groupTasks={groupTasks}

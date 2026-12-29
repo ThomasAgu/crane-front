@@ -1,6 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
-import NavBar from "../../../components/layout/NavBar";
+import NavBar from "@/components/layout/NavBar";
 import GroupDetail from "@/components/groups/GroupDetail";
 import styles from "@/components/groups/groups.module.css";
 

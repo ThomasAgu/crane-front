@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
-import { reactFlowService, TemplateType } from "../../app/services/ReactFlowService";
+import { reactFlowService, TemplateType } from "@/lib/editor/ReactFlowService";
 import ReactFlow, {
   addEdge,
   applyNodeChanges,
@@ -15,7 +15,7 @@ import ReactFlow, {
   Connection,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import { dockerDefaults } from "@/lib/helper/DockerDefaults";
+import { dockerDefaults } from "@/lib/editor/DockerDefaults";
 
 import { App } from "./nodes/app/App";
 import { Service } from "./nodes/service/Service";
@@ -23,8 +23,9 @@ import { Network } from "./nodes/network/Network";
 import { Volume } from "./nodes/volume/Volume";
 import Sidebar from "./editor/SideBar";
 import ContextMenu from "./ContextMenu";
-import { editorService } from "../../app/services/EditorService";
+import { editorService } from "@/lib/editor/EditorService";
 import { AppDto } from "@/lib/dto/AppDto";
+import type { SelectedAppMode } from "@/hooks/useLaboratory";
 import { useAlert, AlertSnackbar } from '@/components/ui/AlertSnackbar'
 
 
@@ -32,11 +33,20 @@ const nodeTypes = { app: App, service: Service, network: Network, volume: Volume
 
 interface FlowChartInterface {
   selectedTemplate: string | null,
-  selectedApp?: AppDto | null
+  selectedApp?: AppDto | null,
+  selectedAppMode: SelectedAppMode,
 } 
 
-const FlowChart: React.FC<FlowChartInterface> = ({selectedTemplate, selectedApp}) => {
+const FlowChart: React.FC<FlowChartInterface> = ({selectedTemplate, selectedApp, selectedAppMode}) => {
+  const [isTemplateMode, setIsTemplateMode] = useState(selectedApp?.is_template ?? false);
+
   useEffect(() => {
+    setIsTemplateMode(selectedApp?.is_template ?? false);
+  }, [selectedApp?.id, selectedApp?.is_template, selectedAppMode]);
+
+  useEffect(() => {
+    editorService.clearAlerts();
+
     if (selectedTemplate) {
       const { nodes, edges } = reactFlowService.getTemplateGraph(selectedTemplate as TemplateType);
       setNodes(nodes);
@@ -50,7 +60,7 @@ const FlowChart: React.FC<FlowChartInterface> = ({selectedTemplate, selectedApp}
       setEdges(edges);
       editorService.updateState(nodes, edges);
     }
-  }, [selectedTemplate, selectedApp]);
+  }, [selectedTemplate, selectedApp, selectedAppMode]);
 
   useEffect(() => {
     const onDocClick = (ev: MouseEvent) => {
@@ -170,6 +180,16 @@ const FlowChart: React.FC<FlowChartInterface> = ({selectedTemplate, selectedApp}
     setContextMenu(null);
   };
 
+  const focusEditorIssue = (nodeId: string, field: string) => {
+    const node = editorService.getNodeById(nodeId);
+    if (!node) return;
+
+    setSelectedNode({ ...node });
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("editor:focus-field", { detail: { field } }));
+    }, 0);
+  };
+
   const onUpdateNode = (id: string, newData: any) => {
   const previousNode = editorService.getNodeById(id);
   const previousImage = previousNode?.data?.image;
@@ -177,8 +197,8 @@ const FlowChart: React.FC<FlowChartInterface> = ({selectedTemplate, selectedApp}
 
   editorService.setNodeData(id, newData);
 
-  let freshNodes = [...editorService.getNodes()];
-  let freshEdges = [...editorService.getEdges()];
+  const freshNodes = [...editorService.getNodes()];
+  const freshEdges = [...editorService.getEdges()];
 
   const updatedNode = freshNodes.find((n) => n.id === id);
   const shouldApplyImageDefaults =
@@ -211,7 +231,6 @@ const FlowChart: React.FC<FlowChartInterface> = ({selectedTemplate, selectedApp}
               name: `vol_${newData.image}_data`,
               label: "volume nuevo",
               type: "volume",
-              size: 20,
               containerPath: volumePath,
               localPath: "",
             },
@@ -282,12 +301,16 @@ const FlowChart: React.FC<FlowChartInterface> = ({selectedTemplate, selectedApp}
       </div>
 
     <Sidebar
-      appId={selectedApp?.id || null}
+      appId={selectedAppMode === "edit" ? selectedApp?.id || null : null}
       selectedNode={selectedNode} 
       nodes={nodes}
       edges={edges}
       selectedApp={selectedApp}
+      selectedAppMode={selectedAppMode}
+      isTemplateMode={isTemplateMode}
+      onTemplateModeChange={setIsTemplateMode}
       onUpdateNode={onUpdateNode} 
+      onFocusEditorIssue={focusEditorIssue}
     />
     <AlertSnackbar
         alertState={alertState}

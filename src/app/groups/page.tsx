@@ -1,17 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import NavBar from "../../components/layout/NavBar";
+import NavBar from "@/components/layout/NavBar";
 import Loader from "@/components/ui/Loader";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import { Plus } from "lucide-react";
 import { useGroups } from "@/hooks/useGroups";
+import { useTasks } from "@/hooks/useTasks";
 import GroupGrid from "@/components/groups/GroupGrid";
 import GroupForm from "@/components/groups/GroupForm";
-import TaskForm from "@/components/tasks/TaskForm";
+import TaskForm from "@/components/groups/TaskForm";
 import TaskGrid from "@/components/groups/TaskGrid";
-import { TaskService } from "@/lib/api/taskService";
-import { TaskDto, TaskCreateDto } from "@/lib/dto/TaskDto";
+import type { TaskCreateDto } from "@/lib/dto/TaskDto";
+import type { GroupCreateDto } from "@/lib/dto/GroupDto";
 import DeleteModal from "@/components/ui/DeleteModal";
 import styles from "@/components/groups/groups.module.css";
 
@@ -19,7 +19,6 @@ export default function GroupsPage() {
   const [activeTab, setActiveTab] = useState<"groups" | "tasks">("groups");
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showCreateTaskForm, setShowCreateTask] = useState(false);
-  const [tasks, setTasks] = useState<TaskDto[]>([]);
   const [deleteModal, setDeleteModal] = useState<{
     active: boolean;
     groupId?: number;
@@ -32,33 +31,20 @@ export default function GroupsPage() {
   const {
     groups,
     loading,
-    error,
     fetchGroups,
     createGroup,
     deleteGroup,
   } = useGroups();
+  const { createTask, deleteTask, fetchTasks, tasks, tasksLoading } = useTasks();
 
   const { alertState, showAlert, handleCloseAlert } = useAlert();
-  const router = useRouter();
 
   useEffect(() => {
-    const initializeData = async () => {
-      await fetchGroups();
-      await fetchTasks();
-    };
-    initializeData();
-  }, []);
+    void fetchGroups();
+    void fetchTasks();
+  }, [fetchGroups, fetchTasks]);
 
-  const fetchTasks = async () => {
-    try {
-      const tasks = await TaskService.getTasks();
-      setTasks(tasks);
-    } catch (err) {
-      console.error("Error loading tasks:", err);
-    }
-  };
-
-  const handleCreateGroup = async (formData: any) => {
+  const handleCreateGroup = async (formData: GroupCreateDto) => {
     setFormLoading(true);
     try {
       await createGroup(formData);
@@ -68,8 +54,7 @@ export default function GroupsPage() {
         "success",
         "Grupo Creado"
       );
-      await fetchGroups();
-    } catch (err) {
+    } catch {
       showAlert(
         "Error al crear el grupo",
         "error",
@@ -83,15 +68,14 @@ export default function GroupsPage() {
   const handleCreateTask = async(formData: TaskCreateDto) => {
     setTaskLoading(true);
     try {
-      await TaskService.createTask(formData);
+      await createTask(formData);
       setShowCreateTask(false);
       showAlert(
         "La tarea se creo con exito",
         "success",
         "Tarea Creada"
       )
-      await fetchTasks();
-    } catch (err) {
+    } catch {
       showAlert(
         "Error al crear la tarea",
         "error",
@@ -128,8 +112,7 @@ export default function GroupsPage() {
           "Grupo Eliminado"
         );
       } else if (deleteModal.type === "task" && deleteModal.taskId) {
-        await TaskService.deleteTask(String(deleteModal.taskId));
-        setTasks(tasks.filter(t => t.id !== deleteModal.taskId));
+        await deleteTask(String(deleteModal.taskId));
         showAlert(
           "La tarea ha sido eliminada.",
           "success",
@@ -157,16 +140,31 @@ export default function GroupsPage() {
     return task?.name || "Tarea";
   };
 
-  if (loading) {
-    return <Loader />;
+  if (loading || tasksLoading) {
+    return (
+        <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
+          <Loader loading={loading || tasksLoading} width={50} height={50} />
+        </div>
+      );
   }
 
   return (
     <main className={styles.mainContent}>
       <NavBar>
         <div className={styles.headerActions}>
-          <h1 className="text-3xl font-bold mt-6 text-darkest">{activeTab === "groups" ? "Grupos" : "Tareas"}</h1>
+          <header className={styles.pageHeader}>
+            <p className={styles.pageEyebrow}>CRANE · COLABORACIÓN</p>
+            <h1 className={styles.pageTitle}>
+              {activeTab === "groups" ? "Grupos" : "Tareas"}
+            </h1>
+            <p className={styles.pageDescription}>
+              {activeTab === "groups"
+                ? "Organiza personas y administra el acceso a tus aplicaciones."
+                : "Coordina el trabajo y da seguimiento a las tareas de tus grupos."}
+            </p>
+          </header>
           <button
+            type="button"
             className={styles.createButton}
             onClick={activeTab === "groups" ? () => setShowCreateForm(true) : () => setShowCreateTask(true)}
           >
@@ -178,16 +176,20 @@ export default function GroupsPage() {
       
       <div className={styles.tabsContainer}>
         <button
+          type="button"
           className={`${styles.tab} ${activeTab === "groups" ? styles.active : ""}`}
+          aria-pressed={activeTab === "groups"}
           onClick={() => setActiveTab("groups")}
         >
-          Grupos
+          Grupos <span className={styles.tabCount}>{groups.length}</span>
         </button>
         <button
+          type="button"
           className={`${styles.tab} ${activeTab === "tasks" ? styles.active : ""}`}
+          aria-pressed={activeTab === "tasks"}
           onClick={() => setActiveTab("tasks")}
         >
-          Tareas
+          Tareas <span className={styles.tabCount}>{tasks.length}</span>
         </button>
       </div>
 

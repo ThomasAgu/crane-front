@@ -5,8 +5,8 @@ import { GroupCreateDto } from '@/lib/dto/GroupDto';
 import { UserDataDto } from '@/lib/dto/UserDto';
 import { X } from 'lucide-react';
 import styles from './groups.module.css';
-import InputText from '../forms/InputText';
-import UserInviteInput from '../forms/UserInviteInput';
+import InputText from '@/components/ui/InputText';
+import UserInviteInput from './UserInviteInput';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 
 export interface GroupFormData {
@@ -121,7 +121,10 @@ export default function GroupForm({ onSubmit, onCancel, isLoading = false }: Gro
     <div className={styles.formOverlay} onClick={handleBackdropClick}>
       <div className={styles.formModal}>
         <div className={styles.formHeader}>
-          <h2>Nuevo Grupo</h2>
+          <div>
+            <h2>Crear un grupo</h2>
+            <p className={styles.formSubtitle}>Invita personas y organiza el trabajo en un solo lugar.</p>
+          </div>
           <button
             type="button"
             onClick={onCancel}

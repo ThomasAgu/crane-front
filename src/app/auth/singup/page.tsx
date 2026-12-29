@@ -1,6 +1,6 @@
-import GoogleButton from "../../../components/ui/GoogleButton";
-import SingUpForm from "../../../components/forms/SingUpForm";
-import AuthLayout from "../../../components/layout/AuthLayout";
+import GoogleButton from "@/components/auth/GoogleButton";
+import SingUpForm from "@/components/auth/SingUpForm";
+import AuthLayout from "@/components/auth/AuthLayout";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
 export default function LoginPage() {
@@ -8,8 +8,12 @@ export default function LoginPage() {
   return (
     <GoogleOAuthProvider clientId={googleClientId || ""}>
       <AuthLayout title="Crear cuenta">
-        <GoogleButton text="Crear cuenta con Google" />
-        <div className="my-4">O</div>
+        {googleClientId && (
+          <>
+            <GoogleButton text="Crear cuenta con Google" />
+            <div className="my-4">O</div>
+          </>
+        )}
         <SingUpForm />
       </AuthLayout>
     </GoogleOAuthProvider>

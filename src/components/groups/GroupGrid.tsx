@@ -1,6 +1,8 @@
 'use client'
 
 import { GroupDto } from '@/lib/dto/GroupDto';
+import { useCanManageGroup } from '@/hooks/useCanManageGroup';
+import { Users } from 'lucide-react';
 import GroupCard from './GroupCard';
 import styles from './groups.module.css';
 
@@ -10,10 +12,14 @@ interface GroupGridProps {
 }
 
 export default function GroupGrid({ groups, onDelete }: GroupGridProps) {
+  const canManageGroup = useCanManageGroup();
+
   if (groups.length === 0) {
     return (
       <div className={styles.emptyState}>
-        <p>No hay grupos disponibles. Crea uno para empezar.</p>
+        <span className={styles.emptyStateIcon}><Users size={24} /></span>
+        <h2>Aún no hay grupos</h2>
+        <p>Crea un grupo para organizar personas y colaborar en tareas.</p>
       </div>
     );
   }
@@ -24,6 +30,7 @@ export default function GroupGrid({ groups, onDelete }: GroupGridProps) {
         <GroupCard
           key={group.id}
           group={group}
+          canDelete={canManageGroup(group)}
           onDelete={onDelete}
         />
       ))}
