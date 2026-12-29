@@ -189,6 +189,12 @@ describe("páginas", () => {
     expect(screen.getAllByText(/catalogo/).length).toBeGreaterThan(0);
   });
 
+  it("detalle de una publicación mientras carga", () => {
+    navigation.params = { id: "5" };
+    open(<StoreItemPage />);
+    expect(screen.getByLabelText("oval-loading")).toBeInTheDocument();
+  });
+
   it("grupos y tareas", async () => {
     open(<GroupsPage />);
     expect(await screen.findByText("Curso de redes")).toBeInTheDocument();

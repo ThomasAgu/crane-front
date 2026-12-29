@@ -79,14 +79,15 @@ export default function StoreItemDetail() {
     }
   };
 
-  if (loading) return 
+  if (loading) return (
     <NavBar>
       <main className={styles.detailPage}>
         <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
           <Loader loading={loading} width={50} height={50} />
         </div>
       </main>
-    </NavBar>;
+    </NavBar>
+  );
   if (error || !repository || !app) return <NavBar><main className={styles.detailPage}>{error || "Detalle no disponible."}</main></NavBar>;
 
   return (
