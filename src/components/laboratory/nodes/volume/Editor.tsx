@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import InputText from "@/components/forms/InputText";
+import InputText from "@/components/ui/InputText";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
 import { PathValidator } from "@/lib/validators/PathValidator";
 

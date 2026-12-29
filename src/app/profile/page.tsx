@@ -1,7 +1,7 @@
 "use client";
 
 import NavBar from "@/components/layout/NavBar";
-import ProfileView from "@/components/profile/ProfileView";
+import ProfileView from "@/components/users/ProfileView";
 import { useUserId } from "@/hooks/useUserId";
 
 export default function ProfilePage() {

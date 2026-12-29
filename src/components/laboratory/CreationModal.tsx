@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import CraneLoader from "@/components/ui/CraneLoader";
+import CraneLoader from "./CraneLoader";
 
 interface CreationModalProps {
   open: boolean;

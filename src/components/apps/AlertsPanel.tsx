@@ -3,14 +3,14 @@
 import { useEffect, useState } from 'react'
 import { AlertDto } from '@/lib/dto/AlertDto'
 import { ActionDto } from '@/lib/dto/ActionDto'
-import AlertForm, { AlertFormData, AlertFormController } from '@/components/forms/AlertForm'
+import AlertForm, { AlertFormData, AlertFormController } from './AlertForm'
 import DeleteModal from '@/components/ui/DeleteModal'
 import { useAlert, AlertSnackbar } from '@/components/ui/AlertSnackbar'
 import styles from './AlertsPanel.module.css'
 import { Plus, AlertCircle, Loader } from 'lucide-react'
 import { ActionService } from '@/lib/api/actionService'
 import { AlertService } from '@/lib/api/alertService'
-import AlertCard from '@/components/ui/AlertCard'
+import AlertCard from './AlertCard'
 
 interface AlertsPanelProps {
   appId: string

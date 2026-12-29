@@ -3,8 +3,8 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import styles from "./EditorBase.module.css"
 
-import double_expand from "@/public/double_expand.svg";
-import double_collapse from "@/public/double_collapse.svg";
+import double_expand from "@/assets/double_expand.svg";
+import double_collapse from "@/assets/double_collapse.svg";
 
 import ConfigurationEditor from "./ConfigurationEditor";
 import AlertEditor from "./AlertEditor";

@@ -5,8 +5,8 @@ import { GroupCreateDto } from '@/lib/dto/GroupDto';
 import { UserDataDto } from '@/lib/dto/UserDto';
 import { X } from 'lucide-react';
 import styles from './groups.module.css';
-import InputText from '@/components/forms/InputText';
-import UserInviteInput from '@/components/forms/UserInviteInput';
+import InputText from '@/components/ui/InputText';
+import UserInviteInput from './UserInviteInput';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 
 export interface GroupFormData {

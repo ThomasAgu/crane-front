@@ -5,10 +5,10 @@ import TemplateItem from "./TemplateItem";
 import { Columns3Cog } from "lucide-react";
 import { AppDto } from "@/lib/dto/AppDto";
 import Image from "next/image";
-import goback from "@/public/goback.svg";
+import goback from "@/assets/goback.svg";
 import { useRouter } from "next/navigation";
-import { DEFAULT_TEMPLATES } from "@/lib/helper/TemplateListDefault";
-import Loader from "./Loader";
+import { DEFAULT_TEMPLATES } from "./TemplateListDefault";
+import Loader from "@/components/ui/Loader";
 
 interface TemplateSelectorProps {
   setPopUp: (value: boolean) => void;

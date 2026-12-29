@@ -39,7 +39,6 @@ export default defineConfig({
         "src/lib/editor/**": logic,
         "src/lib/session/**": logic,
         "src/context/**": logic,
-        "src/provider/**": logic,
         "src/lib/sseClient.mjs": logic,
       },
     },

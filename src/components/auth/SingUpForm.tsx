@@ -7,13 +7,13 @@ import { emailValidator } from '@/lib/validators/EmailValidator';
 import { matchPasswordValidator } from '@/lib/validators/MatchPasswordValidator';
 import { setToken } from '@/lib/session/JWTService';
 
-import InputText from './InputText';
+import InputText from '@/components/ui/InputText';
 import Loader from '@/components/ui/Loader';
 import styles from './LoginForm.module.css';
 
-import person from '@/public/person.svg';
-import lock from '@/public/lock.svg';
-import mail from '@/public/mail.svg';
+import person from '@/assets/person.svg';
+import lock from '@/assets/lock.svg';
+import mail from '@/assets/mail.svg';
 import { usePermissions } from "@/hooks/usePermissions";
 
 export default function SingUpForm() {

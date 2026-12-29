@@ -7,7 +7,7 @@ import { RoleService } from '@/lib/api/roleService';
 import { PermissionService } from '@/lib/api/permissionService';
 import { PlusIcon, TrashIcon } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
-import { CustomSelect } from '@/components/ui/users/CustomSelect';
+import { CustomSelect } from './CustomSelect';
 import styles from './users.module.css';
 
 interface Props {

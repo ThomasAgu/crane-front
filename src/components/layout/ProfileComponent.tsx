@@ -1,6 +1,6 @@
 'use client';
-import profile from "@/public/profile.svg";
-import profile_active from "@/public/profile_active.svg";
+import profile from "@/assets/profile.svg";
+import profile_active from "@/assets/profile_active.svg";
 
 import Image from "next/image";
 

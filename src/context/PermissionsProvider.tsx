@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { PermissionsContext } from '@/context/PermissionContext';
+import { PermissionsContext } from './PermissionContext';
 import type { PermissionDto } from '@/lib/dto/PermissionDto';
 import type { RolesDto } from '@/lib/dto/RolesDto';
 import { RoleService } from '@/lib/api/roleService';

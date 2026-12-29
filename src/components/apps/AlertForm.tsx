@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { AlertDto, AlertCreateDto } from '@/lib/dto/AlertDto';
 import { ActionDto } from '@/lib/dto/ActionDto';
 import PrometheusExpressionEditor from './PrometheusExpressionEditor';
-import InputText from './InputText';
+import InputText from '@/components/ui/InputText';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 import { prometheusExpressionValidator } from '@/lib/validators/PrometheusExpressionValidator';
 import styles from './AlertForm.module.css';

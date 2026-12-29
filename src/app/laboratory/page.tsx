@@ -2,7 +2,7 @@
 import { Suspense } from 'react';
 import NavBar from '@/components/layout/NavBar';
 import FlowChart from '@/components/laboratory/FlowChart';
-import TemplateSelector from '@/components/ui/TemplateSelector';
+import TemplateSelector from '@/components/laboratory/TemplateSelector';
 import { useLaboratory } from '@/hooks/useLaboratory';
 
 function Laboratory() {

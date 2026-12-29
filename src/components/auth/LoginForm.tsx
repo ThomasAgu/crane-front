@@ -5,10 +5,10 @@ import { BackendUnavailableError } from '@/lib/api/apiClient';
 import { emailValidator } from '@/lib/validators/EmailValidator';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 import { setToken } from '@/lib/session/JWTService';
-import InputText from './InputText';
+import InputText from '@/components/ui/InputText';
 import Loader from '@/components/ui/Loader';
-import mail from '@/public/mail.svg';
-import lock from '@/public/lock.svg';
+import mail from '@/assets/mail.svg';
+import lock from '@/assets/lock.svg';
 import styles from './LoginForm.module.css';
 
 import { useForm } from '@/hooks/useForm';

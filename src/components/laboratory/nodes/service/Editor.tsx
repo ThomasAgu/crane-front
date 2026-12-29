@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import InputText from "@/components/forms/InputText";
+import InputText from "@/components/ui/InputText";
 import { editorService } from "@/lib/editor/EditorService";
 import { dockerDefaults } from "@/lib/editor/DockerDefaults";
 import DockerImageSelector from "./DockerHubSelector";

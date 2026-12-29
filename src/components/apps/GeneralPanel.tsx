@@ -1,9 +1,9 @@
 import React, { FC } from "react";
 import { AppDto } from "@/lib/dto/AppDto";
-import ServiceCard from "@/components/ui/ServiceCard";
-import NetworkList from "@/components/ui/NetworkList";
-import EnvironmentVariables from "@/components/ui/EnvironmentVariables";
-import AppHostLinks from "@/components/ui/AppHostLinks";
+import ServiceCard from "./ServiceCard";
+import NetworkList from "./NetworkList";
+import EnvironmentVariables from "./EnvironmentVariables";
+import AppHostLinks from "./AppHostLinks";
 
 // Helper to format dates cleanly
 const formatDate = (dateStr: string) => {

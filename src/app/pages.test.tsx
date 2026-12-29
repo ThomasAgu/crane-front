@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { logIn, stubApi } from "@/test/utils";
-import { Providers } from "@/provider/providers";
+import { Providers } from "@/context/providers";
 import SignUpPage from "./auth/singup/page";
 import DocsPage from "./docs/page";
 import GroupPage from "./groups/[id]/page";

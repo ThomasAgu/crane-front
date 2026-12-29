@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import type { AppDto } from '@/lib/dto/AppDto'
-import { useAlert, AlertSnackbar } from './AlertSnackbar'
+import { useAlert, AlertSnackbar } from '@/components/ui/AlertSnackbar'
 import {
   Play,
   Pause,
@@ -17,9 +17,9 @@ import {
 } from 'lucide-react'
 import { AppService } from '@/lib/api/appService'
 import { RepositoryService } from '@/lib/api/repositoryService'
-import DeleteModal from './DeleteModal'
-import RepositoryForm, {RepositoryFormData} from '@/components/forms/RepositoryForm'
-import Loader from './Loader'
+import DeleteModal from '@/components/ui/DeleteModal'
+import RepositoryForm, {RepositoryFormData} from '@/components/store/RepositoryForm'
+import Loader from '@/components/ui/Loader'
 import style from './DashboardItem.module.css'
 
 interface DashboardItemProps {

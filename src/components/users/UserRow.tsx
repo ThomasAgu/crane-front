@@ -5,7 +5,7 @@ import { RoleService } from "@/lib/api/roleService";
 import { RolesDto } from "@/lib/dto/RolesDto";
 import { UserService } from "@/lib/api/userService";
 import type { AlertSeverity } from "@/components/ui/AlertSnackbar";
-import styles from "@/app/users/users.module.css";
+import styles from "./users.module.css";
 
 interface UserRowProps {
   user: UserDataDto;

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Check, X, Calendar, LayoutTemplate, AppWindow, ArrowRight, Clock3 } from 'lucide-react';
 import type { onHoldRepositoryDto } from '@/lib/dto/RepositoryDto';
 import styles from './store.module.css';
-import RepositoryRejectionForm from '@/components/forms/RepositoryRejectionForm';
+import RepositoryRejectionForm from './RepositoryRejectionForm';
 
 interface PendingItemProps {
   item: onHoldRepositoryDto;

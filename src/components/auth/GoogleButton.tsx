@@ -1,6 +1,6 @@
 "use client";
 
-import google from '@/public/google.svg';
+import google from '@/assets/google.svg';
 import Image from "next/image";
 import styles from "./GoogleButton.module.css";
 import { useGoogleLogin } from "@react-oauth/google";

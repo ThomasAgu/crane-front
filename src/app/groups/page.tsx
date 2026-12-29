@@ -7,7 +7,7 @@ import { Plus } from "lucide-react";
 import { useGroups } from "@/hooks/useGroups";
 import GroupGrid from "@/components/groups/GroupGrid";
 import GroupForm from "@/components/groups/GroupForm";
-import TaskForm from "@/components/tasks/TaskForm";
+import TaskForm from "@/components/groups/TaskForm";
 import TaskGrid from "@/components/groups/TaskGrid";
 import type { TaskCreateDto } from "@/lib/dto/TaskDto";
 import type { GroupCreateDto } from "@/lib/dto/GroupDto";

@@ -1,6 +1,6 @@
 import React, { FC, useState } from "react";
 import type { AppDto } from "@/lib/dto/AppDto";
-import AppHostLinks from "@/components/ui/AppHostLinks";
+import AppHostLinks from "./AppHostLinks";
 import { FlaskConical, Layers2, LoaderCircle, Pause, Play, RefreshCcw, Trash } from "lucide-react";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 

@@ -1,4 +1,4 @@
-import { UserRow } from "@/components/ui/users/UserRow";
+import { UserRow } from "./UserRow";
 import { RolesDto } from "@/lib/dto/RolesDto";
 import { UserDataDto } from "@/lib/dto/UserDto";
 import type { AlertSeverity } from "@/components/ui/AlertSnackbar";

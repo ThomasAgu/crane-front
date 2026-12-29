@@ -11,12 +11,12 @@ import { AppService } from "@/lib/api/appService";
 import { RepositoryService } from "@/lib/api/repositoryService";
 import type { AppDto } from "@/lib/dto/AppDto";
 import type { RepositoryDto } from "@/lib/dto/RepositoryDto";
-import ServiceCard from "@/components/ui/ServiceCard";
-import NetworkList from "@/components/ui/NetworkList";
-import AlertCard from "@/components/ui/AlertCard";
-import EnvironmentVariables from "@/components/ui/EnvironmentVariables";
-import RepositoryRejectionForm from "@/components/forms/RepositoryRejectionForm";
-import styles from "@/app/store/store.module.css";
+import ServiceCard from "@/components/apps/ServiceCard";
+import NetworkList from "@/components/apps/NetworkList";
+import AlertCard from "@/components/apps/AlertCard";
+import EnvironmentVariables from "@/components/apps/EnvironmentVariables";
+import RepositoryRejectionForm from "@/components/store/RepositoryRejectionForm";
+import styles from "@/components/store/store.module.css";
 
 const formatDate = (value?: string | Date | null) =>
   value

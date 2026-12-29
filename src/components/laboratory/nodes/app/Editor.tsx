@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { editorService } from "@/lib/editor/EditorService";
 import InstanceControls from "./InstanceControls";
-import InputText from "@/components/forms/InputText";
+import InputText from "@/components/ui/InputText";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
 import EnvironmentVariablesEditor from "@/components/laboratory/nodes/service/EnvironmentVariablesEditor";
 
