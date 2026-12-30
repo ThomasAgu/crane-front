@@ -54,7 +54,7 @@ const TemplateSelector: React.FC<TemplateSelectorProps> = ({
   };
 
   return (
-    <Modal title="¿Qué quieres crear?" size="xl" hideHeader>
+    <Modal title="¿Qué querés crear?" size="xl" hideHeader>
       <div className={styles.content}>
         <div className={styles.header}>
           <button
@@ -66,8 +66,8 @@ const TemplateSelector: React.FC<TemplateSelectorProps> = ({
             <Image src={goback} alt="Salir de laboratorio" width={24} height={24} />
           </button>
           <div className={styles.heading}>
-            <h1>¿Qué quieres crear?</h1>
-            <p>Elige un proyecto existente o empieza con una plantilla.</p>
+            <h1>¿Qué querés crear?</h1>
+            <p>Elegí un proyecto existente o empezá con una plantilla.</p>
           </div>
           <div className={styles.buttonGroup} role="tablist" aria-label="Opciones de proyecto">
             {(appsList.length > 0 || loading) && (
@@ -112,7 +112,7 @@ const TemplateSelector: React.FC<TemplateSelectorProps> = ({
                 <TemplateItem
                   key={app.id}
                   title={app.name}
-                  description="Continúa trabajando en este proyecto."
+                  description="Seguí trabajando en este proyecto."
                   services={app.services?.length || 0}
                   icon={<Columns3Cog size={36} />}
                   onClick={() => handleTemplateSelect("custom", app, "edit")}
@@ -120,7 +120,7 @@ const TemplateSelector: React.FC<TemplateSelectorProps> = ({
               ))}
             </div>
           ) : (
-            <EmptyState title="Aún no tienes proyectos guardados">
+            <EmptyState title="Aún no tenés proyectos guardados">
               <Button variant="secondary" size="sm" onClick={() => setAppsTab(false)}>Explorar plantillas</Button>
             </EmptyState>
           )

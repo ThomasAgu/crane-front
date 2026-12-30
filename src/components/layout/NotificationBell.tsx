@@ -3,13 +3,14 @@
 import { useState, useRef, useEffect } from 'react';
 import { Bell, Check, CheckCheck, Inbox, Trash2 } from 'lucide-react';
 import { useNotifications } from '@/context/NotificationContext';
+import { formatDate, parseApiDate } from "@/lib/dates";
 
 interface NotificationBellProps {
   expanded: boolean;
 }
 
 function formatNotificationDate(value: string): string {
-  const timestamp = new Date(value).getTime();
+  const timestamp = parseApiDate(value).getTime();
   if (!Number.isFinite(timestamp)) return 'Fecha no disponible';
 
   const elapsedMinutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60_000));
@@ -19,10 +20,7 @@ function formatNotificationDate(value: string): string {
   const elapsedHours = Math.floor(elapsedMinutes / 60);
   if (elapsedHours < 24) return `Hace ${elapsedHours} h`;
 
-  return new Date(timestamp).toLocaleDateString('es-AR', {
-    day: '2-digit',
-    month: 'short',
-  });
+  return formatDate(value);
 }
 
 const NotificationBell = ({ expanded }: NotificationBellProps) => {
@@ -56,7 +54,7 @@ const NotificationBell = ({ expanded }: NotificationBellProps) => {
 
   const sortedNotifications = [...notifications].sort((a, b) => {
     if (a.read_by_user !== b.read_by_user) return a.read_by_user ? 1 : -1;
-    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    return parseApiDate(b.created_at).getTime() - parseApiDate(a.created_at).getTime();
   });
 
   return (

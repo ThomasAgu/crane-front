@@ -14,8 +14,10 @@ import TimeRangeSelector from "./TimeRangeSelector";
 import { COLORS, fmt } from "./statsUtils";
 import { useSseStream } from "@/hooks/useSseStream";
 import { ChartNoAxesColumn } from "lucide-react";
+import { controlClass } from "@/components/ui/Field";
 import { EmptyState, ErrorState } from "@/components/ui/ScreenState";
 import type { SseMessage } from "@/lib/sseClient.mjs";
+import Badge from "@/components/ui/Badge";
 
 export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, appStatus }) => {
   const queryClient = useQueryClient();
@@ -283,10 +285,7 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Observabilidad</p>
           <div className="mt-1 flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold tracking-tight">Estadísticas en tiempo real</h1>
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-              Actualización cada 5 s
-            </span>
+            <Badge tone="success" dot>Actualización cada 5 s</Badge>
           </div>
         </div>
         <TimeRangeSelector timeRange={timeRange} setTimeRange={setTimeRange} appStatus={appStatus} />
@@ -321,7 +320,7 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
              id="stats-service"
              value={selectedService || ""} 
              onChange={(e) => setSelectedService(e.target.value)}
-             className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm transition hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+             className={controlClass}
            >
              {uniqueServices.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
            </select>

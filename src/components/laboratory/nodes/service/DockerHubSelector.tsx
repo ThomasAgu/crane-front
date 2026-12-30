@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
+import Field from "@/components/ui/Field";
 import { searchDockerImages } from "@/lib/editor/DockerHubService";
 
-export default function DockerImageSelector({ 
-  value, 
+export default function DockerImageSelector({
+  value,
   onChange,
   onPickImage,
-}: { 
-  value: string; 
-  onChange: (v: string) => void; 
+}: {
+  value: string;
+  onChange: (v: string) => void;
   onPickImage?: (v: string) => void;
 }) {
   const [query, setQuery] = useState(value || "");
@@ -45,52 +46,52 @@ export default function DockerImageSelector({
     onChange("");
   };
 
+  const handlePick = (name: string) => {
+    setQuery(name);
+    hasInteracted.current = false;
+    setIsOpen(false);
+    (onPickImage ?? onChange)(name);
+  };
+
   return (
-    <div className="relative mb-3">
-      <label className="block text-sm font-medium mb-1">
-        Imagen <span className="text-red-500">*</span>
-      </label>
-      <input
-        data-editor-field="service-image"
-        className={`w-full border p-2 rounded transition-colors ${
-          !query ? "border-red-500 bg-red-50 focus:outline-red-500" : "border-gray-300"
-        }`}
-        value={query}
-        onChange={(e) => handleInputChange(e.target.value)}
-        placeholder="Buscar imagen en Docker Hub"
-      />
-      {!query && (
-        <p className="text-xs text-red-500 mt-1">La imagen del contenedor es obligatoria.</p>
-      )}
+    <div className="relative">
+      <Field
+        label="Imagen"
+        id="service-image"
+        required
+        error={query ? null : "La imagen del contenedor es obligatoria."}
+        hint={loading ? "Buscando…" : value ? undefined : "Elegí una imagen de los resultados."}
+      >
+        {(control) => (
+          <input
+            {...control}
+            data-editor-field="service-image"
+            type="text"
+            autoComplete="off"
+            value={query}
+            onChange={(e) => handleInputChange(e.target.value)}
+            placeholder="Buscar imagen en Docker Hub"
+          />
+        )}
+      </Field>
 
       {isOpen && results.length > 0 && (
-        <ul className="absolute z-10 w-full bg-white border rounded shadow-md mt-1 max-h-60 overflow-y-auto">
+        <ul className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border bg-white shadow-md">
           {results.map((img) => (
-            <li
-              key={img.name}
-              onClick={() => {
-                setQuery(img.name);
-                hasInteracted.current = false;
-                setIsOpen(false);
-                if (onPickImage) {
-                  onPickImage(img.name);
-                } else {
-                  onChange(img.name);
-                }
-              }}
-              className="p-2 hover:bg-gray-100 cursor-pointer text-sm"
-            >
-              <div className="font-medium text-gray-700">{img.name}</div>
-              {img.description && (
-                <div className="text-xs text-gray-500 truncate">{img.description}</div>
-              )}
-              {img.official && <span className="text-xs text-blue-500">✔ Oficial</span>}
+            <li key={img.name}>
+              <button
+                type="button"
+                onClick={() => handlePick(img.name)}
+                className="w-full cursor-pointer px-3 py-2 text-left text-sm hover:bg-blue-50 focus-visible:bg-blue-50"
+              >
+                <span className="font-medium text-gray-800">{img.name}</span>
+                {img.official && <span className="ml-2 text-xs font-semibold text-blue-700">Oficial</span>}
+                {img.description && <span className="block truncate text-xs text-gray-600">{img.description}</span>}
+              </button>
             </li>
           ))}
         </ul>
       )}
-
-      {loading && <p className="text-xs text-gray-400 mt-1">Buscando...</p>}
     </div>
   );
 }

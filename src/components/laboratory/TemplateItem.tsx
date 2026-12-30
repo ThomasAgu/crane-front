@@ -1,4 +1,5 @@
 import React from "react";
+import Badge from "@/components/ui/Badge";
 
 interface TemplateItemProps {
   title: string;
@@ -33,9 +34,7 @@ const TemplateItem: React.FC<TemplateItemProps> = ({
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-slate-900">{title}</h2>
           {isTemplate && (
-            <span className="shrink-0 rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-indigo-700">
-              Plantilla
-            </span>
+            <Badge tone="accent">Plantilla</Badge>
           )}
         </div>
         <p className="mb-5 flex-1 text-sm leading-6 text-slate-500">{description}</p>

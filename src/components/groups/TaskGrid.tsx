@@ -13,7 +13,7 @@ interface TaskGridProps {
 
 export default function TaskGrid({ tasks, onDelete }: TaskGridProps) {
   if (tasks.length === 0) {
-    return <EmptyState icon={<ListTodo size={24} />} title="Aún no hay tareas" description="Crea una tarea para planificar el trabajo de tus grupos." />;
+    return <EmptyState icon={<ListTodo size={24} />} title="Aún no hay tareas" description="Creá una tarea para planificar el trabajo de tus grupos." />;
   }
 
   return (

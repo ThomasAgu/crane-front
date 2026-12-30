@@ -13,6 +13,7 @@ import styles from './GroupDetail.module.css';
 import { AlertSnackbar } from '@/components/ui/AlertSnackbar';
 import Button from "@/components/ui/Button";
 import { useAlert } from '@/components/ui/AlertSnackbar';
+import { formatDate } from "@/lib/dates";
 
 interface GroupDetailProps {
   groupId: string;
@@ -46,7 +47,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
     try {
       await addUserToGroup(userId, gId);
        showAlert(
-        "Se agrego al usuario del grupo",
+        "Se agregó al usuario al grupo",
         "info",
         "Usuario agregado"
       )
@@ -60,9 +61,9 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
     try {
       await removeUserFromGroup(userId, gId);
       showAlert(
-        "Se removio al usuario del grupo",
+        "Se quitó al usuario del grupo",
         "error",
-        "Usuario removido"
+        "Usuario quitado"
       )
     } catch (err) {
       console.error('Error removing member:', err);
@@ -75,7 +76,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
     try {
       await fetchGroup(groupId);
       showAlert(
-        "Se agrego la tarea al grupo",
+        "Se agregó la tarea al grupo",
         "info",
         "Tarea asignada"
       )
@@ -88,28 +89,15 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
     try {
       await fetchGroup(groupId);
       showAlert(
-        "Se removio la tarea del grupo",
+        "Se quitó la tarea del grupo",
         "error",
-        "Tarea removida"
+        "Tarea quitada"
       )
     } catch (err) {
       console.error('Error refreshing tasks:', err);
     }
   };
 
-  const formatDate = (dateString: string) => {
-    if (!dateString || dateString.startsWith('1969') || dateString.startsWith('1970')) {
-      return 'Sin registrar';
-    }
-
-    const date = new Date(dateString);
-    if (Number.isNaN(date.getTime())) return 'Sin registrar';
-    return date.toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
 
   if (loading && String(group?.id) !== groupId) return <LoadingState label="Cargando el grupo…" />;
 
@@ -143,8 +131,8 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
             <h1>{group.name}</h1>
             <p className={styles.detailSubtitle}>
               {canManage
-                ? 'Administra las personas y tareas que colaboran en este grupo.'
-                : 'Consulta las personas y tareas de este grupo.'}
+                ? 'Administrá las personas y tareas que colaboran en este grupo.'
+                : 'Consultá las personas y tareas de este grupo.'}
             </p>
           </div>
         </div>
@@ -173,13 +161,13 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
             <div className={styles.groupStat}>
               <span className={styles.statIcon}><CalendarDays size={16} /></span>
               <div>
-                <strong>{formatDate(group.created_at)}</strong>
+                <strong>{formatDate(group.created_at, 'Sin registrar')}</strong>
                 <span>Fecha de creación</span>
               </div>
             </div>
           </div>
           <div className={styles.updatedAt}>
-            Última actualización: <strong>{formatDate(group.updated_at)}</strong>
+            Última actualización: <strong>{formatDate(group.updated_at, 'Sin registrar')}</strong>
           </div>
         </section>
 

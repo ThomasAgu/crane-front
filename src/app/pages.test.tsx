@@ -172,7 +172,7 @@ describe("páginas", () => {
       "POST /apps/1/scale": {}, "POST /apps/1/restart": {}, "POST /apps/1/stop": {}, "POST /apps/1/start": failed,
     });
     for (const [name, message] of [
-      ["Escalar", "ha sido escalada"], ["Reiniciar", "ha sido reiniciada"], ["Detener", "ha sido detenida"],
+      ["Escalar", "se escaló"], ["Reiniciar", "se reinició"], ["Detener", "se detuvo"],
       ["Iniciar", "is exited"],
     ]) {
       await userEvent.click(await screen.findByRole("button", { name }));
@@ -187,8 +187,8 @@ describe("páginas", () => {
   it("inicio: publicar avisa qué se comparte", async () => {
     const calls = open(<HomePage />, { "GET /apps": [app], "POST /repository": repository });
     await userEvent.click(await screen.findByTitle("Subir al repositorio"));
-    expect(screen.getByText(/revisa que no tengan contraseñas/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Subir Aplicación" }));
+    expect(screen.getByText(/revisá que no tengan contraseñas/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Subir aplicación" }));
     await waitFor(() => expect(calls.some(({ request }) => request === "POST /repository")).toBe(true));
   });
 
@@ -235,10 +235,32 @@ describe("páginas", () => {
   it("grupos y tareas", async () => {
     open(<GroupsPage />);
     expect(await screen.findByText("Curso de redes")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Crear Grupo" }));
+    await userEvent.click(screen.getByRole("button", { name: "Crear grupo" }));
     await userEvent.click(screen.getByRole("button", { name: /^Tareas/ }));
     expect(screen.getByText("tp-inicial")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Crear Tarea" }));
+    await userEvent.click(screen.getByRole("button", { name: "Crear tarea" }));
+  });
+
+  it("crea y elimina grupos y tareas, y lo confirma", async () => {
+    open(<GroupsPage />, {
+      "POST /groups": { ...group, id: 5, name: "nuevo" }, "DELETE /groups/4": {}, "POST /tasks": { id: 9, name: "tp-final" }, "DELETE /tasks/3": {},
+    });
+    await screen.findByText("Curso de redes");
+    for (const [tab, create, name, created, remove, removed] of [
+      [/^Grupos/, "Crear grupo", "Nombre del grupo", "El grupo se creó correctamente.", /^Eliminar grupo redes/, "El grupo se eliminó."],
+      [/^Tareas/, "Crear tarea", "Nombre de la tarea", "La tarea se creó correctamente", /^Eliminar tarea tp-inicial/, "La tarea se eliminó."],
+    ] as const) {
+      await userEvent.click(screen.getByRole("button", { name: tab }));
+      await userEvent.click(screen.getByRole("button", { name: create }));
+      const dialog = within(screen.getByRole("dialog"));
+      await userEvent.type(dialog.getByRole("textbox", { name }), "nuevo");
+      await userEvent.type(dialog.getByRole("textbox", { name: /^Descripción/ }), "texto");
+      await userEvent.click(dialog.getByRole("button", { name: create }));
+      expect(await screen.findByText(created)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: remove }));
+      await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }));
+      expect(await screen.findByText(removed)).toBeInTheDocument();
+    }
   });
 
   it("detalle de un grupo", async () => {
@@ -263,14 +285,14 @@ describe("páginas", () => {
         repositories: ["approved", "pending", "rejected"].map((state, id) => ({ ...repository, id, state })),
       },
     });
-    for (const label of ["Aprobado", "Pendiente", "Rechazado"]) expect(await screen.findByText(label)).toBeInTheDocument();
+    for (const label of ["Publicado", "Pendiente", "Rechazado"]) expect(await screen.findByText(label)).toBeInTheDocument();
   });
 
   it("administración de usuarios, roles y permisos", async () => {
     open(<UsersPage />);
     expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
     expect(screen.getAllByText("LECTOR").length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByText("Selecciona un rol para editar"));
+    await userEvent.click(screen.getByText("Seleccioná un rol para editar"));
     await userEvent.click(screen.getAllByText("LECTOR").at(-1)!);
     expect(await screen.findByText("Asignados")).toBeInTheDocument();
     expect(await screen.findAllByRole("button", { name: "Quitar permiso" })).toHaveLength(1);
@@ -313,7 +335,7 @@ describe("si falla la API, lo dice y permite reintentar", () => {
       await userEvent.click(await screen.findByRole("button", { name: new RegExp(current) }));
       await userEvent.click(screen.getByRole("option", { name: next }));
     };
-    await choose("Selecciona un rol", "ADMIN");
+    await choose("Seleccioná un rol", "ADMIN");
     expect(await screen.findByText("Asignados")).toBeInTheDocument();
     await choose("ADMIN", "LECTOR");
     expect(await screen.findByText("No se pudieron cargar los permisos.")).toBeInTheDocument();
@@ -344,7 +366,7 @@ describe("si falla la API, lo dice y permite reintentar", () => {
     });
     for (const [tab, message] of [
       ["Logs", "No se pudieron cargar los logs."], ["Alertas", "No se pudieron cargar las alertas."],
-      ["Stats", "No se pudieron cargar las estadísticas."],
+      ["Estadísticas", "No se pudieron cargar las estadísticas."],
     ]) {
       await userEvent.click(await screen.findByRole("button", { name: tab }));
       expect(await screen.findByText(message, {}, { timeout: 3000 })).toBeInTheDocument();
@@ -374,7 +396,7 @@ describe("si no hay datos, lo explica", () => {
     navigation.params = { id: "1" };
     navigation.search = "status=Running";
     open(<AppPage />, { "GET /reports/1/stats?time_range=1h": { app_id: 1, time_range: "1h", generated_at: date, data_points: [], summary: {} } });
-    await userEvent.click(await screen.findByRole("button", { name: "Stats" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Estadísticas" }));
     expect(await screen.findByText("Sin mediciones en este período")).toBeInTheDocument();
     expect(screen.queryByText("0.00%")).not.toBeInTheDocument();
   });
@@ -397,7 +419,7 @@ describe("detalle de una aplicación", () => {
 
   it("muestra estadísticas históricas y en tiempo real", async () => {
     open(<AppPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Stats" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Estadísticas" }));
     expect(await screen.findByText("Estadísticas históricas")).toBeInTheDocument();
     expect((await screen.findAllByText("12.00%")).length).toBeGreaterThan(0);
     expect((await screen.findAllByText(/container_down/)).length).toBeGreaterThan(0);
@@ -437,10 +459,10 @@ describe("detalle de una aplicación", () => {
     const dialog = screen.getByRole("dialog", { name: "Editar alerta" });
     await userEvent.click(within(dialog).getByRole("button", { name: "Actualizar" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Expresión rechazada");
-    expect(screen.queryByText(/exitosamente/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/correctamente/)).not.toBeInTheDocument();
     stubApi({ ...api, "PATCH /alert/1/alert/1": alert });
     await userEvent.click(within(dialog).getByRole("button", { name: "Actualizar" }));
-    expect(await screen.findByText(/actualizada exitosamente/)).toBeInTheDocument();
+    expect(await screen.findByText(/actualizó correctamente/)).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -494,7 +516,7 @@ describe("laboratorio", () => {
       expect((await screen.findAllByDisplayValue(value)).length).toBeGreaterThan(0);
     }
     await userEvent.click(screen.getByRole("button", { name: "Alertas" }));
-    await userEvent.click(screen.getByRole("button", { name: "Configuracion" }));
+    await userEvent.click(screen.getByRole("button", { name: "Configuración" }));
 
     vi.spyOn(console, "error").mockImplementation(() => {});
     const copy = vi.fn(async () => {}).mockRejectedValueOnce(new Error("sin permiso"));

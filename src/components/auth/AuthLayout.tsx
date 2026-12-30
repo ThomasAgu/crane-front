@@ -18,8 +18,8 @@ export default function AuthLayout({ title, children }: AuthLayoutProps) {
             <p className={styles.logoText}>CRANE</p>
           </div>
 
-          <div className="flex flex-col  w-full justify-center items-center pt-[10vh]">
-            <div className="w-full lg:w-1/2 max-w-md text-center mb-6">
+          <div className="flex w-full flex-col items-center justify-center px-5 pb-10 pt-[6vh]">
+            <div className="mb-6 w-full max-w-sm text-center">
               <h1 className="text-3xl lg:text-2xl font-bold text-darkest mb-6">{title}</h1>
               {children}
             </div>

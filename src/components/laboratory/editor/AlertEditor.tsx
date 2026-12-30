@@ -13,6 +13,7 @@ import DeleteModal from '@/components/ui/DeleteModal'
 import { useAlert, AlertSnackbar } from '@/components/ui/AlertSnackbar'
 import Button from "@/components/ui/Button";
 import styles from './AlertEditor.module.css'
+import { SeverityBadge } from "@/components/ui/Badge";
 
 interface AlertEditorProps {
   appId?: number | null;
@@ -130,10 +131,10 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
       const updatedAlerts = [...alerts]
       if (formMode === 'create') {
         updatedAlerts.push({ ...formData })
-        showAlert('La alerta se ha agregado al editor.', 'success', 'Alerta creada')
+        showAlert('La alerta se agregó al editor.', 'success', 'Alerta creada')
       } else if (formMode === 'edit' && editingIndex !== null) {
         updatedAlerts[editingIndex] = { ...updatedAlerts[editingIndex], ...formData }
-        showAlert('La alerta se ha actualizado en el editor.', 'info', 'Alerta actualizada')
+        showAlert('La alerta se actualizó en el editor.', 'info', 'Alerta actualizada')
       }
 
       setAlerts(updatedAlerts)
@@ -163,12 +164,12 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
         <div className={styles.headerText}>
           <h2 className={styles.title}>Alertas</h2>
           <p className={styles.subtitle}>
-            Define reglas de alerta antes de crear la aplicación. Las alertas se enviarán con la creación del app.
+            Definí reglas de alerta antes de crear la aplicación. Las alertas se enviarán con la creación de la aplicación.
           </p>
         </div>
         <Button onClick={handleCreateClick} disabled={isSubmitting}>
           <Plus size={18} />
-          Añadir alerta
+          Agregar alerta
         </Button>
       </div>
 
@@ -189,7 +190,7 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
         ) : error ? (
           <ErrorState title="No se pudieron cargar las alertas." detail={error} onRetry={loadAlertsFromBackend} />
         ) : alerts.length === 0 ? (
-          <EmptyState icon={<BellRing size={24} />} title="No hay alertas definidas" description="Añade una alerta para que se cree junto con la aplicación.">
+          <EmptyState icon={<BellRing size={24} />} title="No hay alertas definidas" description="Agregá una alerta para que se cree junto con la aplicación.">
             <Button size="sm" onClick={handleCreateClick}>
               <Plus size={16} />
               Crear alerta
@@ -202,9 +203,7 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
                 <div className={styles.cardHeader}>
                   <div className={styles.titleSection}>
                     <h3 className={styles.alertTitle}>{alert.alert}</h3>
-                    <span className={`${styles.severityBadge} ${styles[`severity-${alert.severity}`]}`}>
-                      {alert.severity}
-                    </span>
+                    <SeverityBadge severity={alert.severity} />
                   </div>
                   <div className={styles.actions}>
                     <Button variant="secondary" size="sm" iconOnly aria-label="Editar alerta" onClick={() => handleEditClick(index)}>

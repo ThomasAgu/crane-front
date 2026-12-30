@@ -90,7 +90,7 @@ describe("configuración de la aplicación", () => {
   const ok = service();
   test.each<[string, Partial<CreateAppDto>, object]>([
     ["sin nombre", { name: "" }, { field: "app-name" }],
-    ["sin servicios", { services: undefined }, { title: "Validación Requerida" }],
+    ["sin servicios", { services: undefined }, { title: "Validación requerida" }],
     ["servicio sin nombre", { services: [ok, service({ name: " " })] }, { field: "service-name", serviceIndex: 1 }],
     ["servicio sin imagen", { services: [ok, service({ image: "" })] }, { field: "service-image", serviceIndex: 1 }],
     ["variable sin clave", { environment: { " ": "x" } }, { field: "app-environment-0-key" }],
@@ -108,6 +108,6 @@ describe("configuración de la aplicación", () => {
 
   test.each(["alert", "expr", "for_time", "summary"] as const)("rechaza una alerta sin %s", (field) => {
     expect(validate({}, [{ ...alert, [field]: " " }]))
-      .toMatchObject({ valid: false, issue: { title: "Validación de Alertas" } });
+      .toMatchObject({ valid: false, issue: { title: "Validación de alertas" } });
   });
 });

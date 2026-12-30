@@ -23,31 +23,6 @@
   margin-bottom: 24px;
 }
 
-.memberSelect {
-  flex: 1;
-  padding: 10px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 0.9rem;
-  color: #334155;
-  background-color: #ffffff;
-  transition: all 0.2s ease;
-}
-
-.memberSelect:focus {
-  outline: none;
-  border-color: var(--color-blue-600);
-  box-shadow: 0 0 0 4px rgba(50, 89, 230, 0.1);
-}
-
-.memberSelect:disabled {
-  background: #f8fafc;
-  color: #94a3b8;
-  cursor: not-allowed;
-  border-color: #e2e8f0;
-}
-
 .membersList {
   margin-top: 16px;
   border-radius: 8px;
@@ -182,13 +157,6 @@
 .addMemberForm {
   gap: 9px;
   margin-bottom: 18px;
-}
-
-.memberSelect {
-  min-width: 0;
-  min-height: 42px;
-  border-color: #cbd5e1;
-  border-radius: 9px;
 }
 
 .membersList {

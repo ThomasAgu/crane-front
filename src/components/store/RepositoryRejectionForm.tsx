@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
 import Modal, { ModalActions } from "@/components/ui/Modal";
-import styles from './RepositoryRejectionForm.module.css';
 
 interface RepositoryRejectionFormProps {
   repositoryName: string;
@@ -33,7 +33,7 @@ export default function RepositoryRejectionForm({
       await onSubmit(reason);
     } catch (error) {
       setSubmitError(
-        error instanceof Error ? error.message : 'No se pudo enviar el rechazo. Inténtalo nuevamente.'
+        error instanceof Error ? error.message : 'No se pudo enviar el rechazo. Intentalo nuevamente.'
       );
     } finally {
       setSubmitting(false);
@@ -42,20 +42,20 @@ export default function RepositoryRejectionForm({
 
   return (
     <Modal title="Rechazar repositorio" description={repositoryName} onClose={onCancel} busy={submitting || isLoading}>
-      <form onSubmit={handleSubmit} className={styles.form}>
-        <label htmlFor="rejection-reason">Motivo del rechazo</label>
-        <textarea
-          id="rejection-reason"
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-          placeholder="Explica qué debe corregirse antes de aprobar la publicación."
-          rows={4}
-          required
-          minLength={1}
-          maxLength={2000}
-          disabled={submitting || isLoading}
-        />
-        {submitError && <p className={styles.error} role="alert">{submitError}</p>}
+      <form onSubmit={handleSubmit}>
+        <Field label="Motivo del rechazo" required error={submitError}>
+          {(control) => (
+            <textarea
+              {...control}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              placeholder="Explicá qué debe corregirse antes de aprobar la publicación."
+              rows={4}
+              maxLength={2000}
+              disabled={submitting || isLoading}
+            />
+          )}
+        </Field>
         <ModalActions>
           <Button
             variant="secondary"

@@ -3,6 +3,7 @@ import { Activity, ArrowDownToLine, ArrowUpFromLine, Database, HardDrive, Networ
 import { COLORS, fmt } from "./statsUtils";
 import { ContainerStatsDto } from "@/lib/dto/ContainerStats";
 import { EmptyState, LoadingState } from "@/components/ui/ScreenState";
+import Badge, { ActiveBadge } from "@/components/ui/Badge";
 
 interface RealtimeDashboardProps {
   data: ContainerStatsDto[] | null;
@@ -26,9 +27,9 @@ export const RealtimeDashboard: FC<RealtimeDashboardProps> = ({ data, loading })
           <h2 className="text-base font-semibold text-slate-900">Contenedores</h2>
           <p className="mt-0.5 text-xs text-slate-500">Consumo actual de recursos</p>
         </div>
-        <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+        <Badge>
           {data.length} {data.length === 1 ? "contenedor" : "contenedores"}
-        </span>
+        </Badge>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -55,9 +56,7 @@ export const RealtimeDashboard: FC<RealtimeDashboardProps> = ({ data, loading })
                     {container.container.substring(0, 12)}
                   </div>
                 </div>
-                <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
-                  Activo
-                </span>
+                <ActiveBadge active />
               </div>
 
               <div className="space-y-4">

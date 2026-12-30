@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { TaskCreateDto } from '@/lib/dto/TaskDto';
-import styles from './groups.module.css';
 import InputText from '@/components/ui/InputText';
 import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
 import Modal, { ModalActions } from "@/components/ui/Modal";
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 
@@ -98,38 +98,30 @@ export default function TaskForm({ onSubmit, onCancel, isLoading = false }: Task
 
   return (
     <Modal title="Nueva tarea" onClose={onCancel} busy={isSubmitting || isLoading}>
-      <form onSubmit={handleSubmit}>
-        <div className={styles.formGroup}>
-          <InputText 
-            label="Nombre de la tarea"
-            type='text'
-            placeholder='Nombre de la tarea'
-            value={state.name}
-            setValue={(v) => update('name', v)}
-            submitValidators={[requiredValidator]}
-            setShowError={() => {}}
-          />
-          {errors.name && (
-            <span className={styles.error}>{errors.name}</span>
-          )}
-        </div>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <InputText 
+          label="Nombre de la tarea"
+          type='text'
+          placeholder='Nombre de la tarea'
+          value={state.name}
+          setValue={(v) => update('name', v)}
+          submitValidators={[requiredValidator]}
+          error={errors.name}
+        />
 
-        <div className={styles.formGroup}>
-          <label htmlFor="description">Descripción (puede ser un link a un documento)</label>
-          <textarea
-            id="description"
-            name="description"
-            className="text-darkest"
-            value={state.description}
-            onChange={(e) => update('description', e.target.value)}
-            placeholder="Describe la tarea o pega un link a un documento..."
-            rows={4}
-            disabled={isSubmitting}
-          />
-          {errors.description && (
-            <span className={styles.error}>{errors.description}</span>
+        <Field label="Descripción (puede ser un link a un documento)" error={errors.description}>
+          {(control) => (
+            <textarea
+              {...control}
+              name="description"
+              value={state.description}
+              onChange={(e) => update('description', e.target.value)}
+              placeholder="Describí la tarea o pegá un link a un documento..."
+              rows={4}
+              disabled={isSubmitting}
+            />
           )}
-        </div>
+        </Field>
 
         <ModalActions>
           <Button
@@ -143,7 +135,7 @@ export default function TaskForm({ onSubmit, onCancel, isLoading = false }: Task
             loading={isSubmitting || isLoading}
             type="submit"
           >
-            {isSubmitting || isLoading ? 'Creando...' : 'Crear Tarea'}
+            {isSubmitting || isLoading ? 'Creando...' : 'Crear tarea'}
           </Button>
         </ModalActions>
       </form>

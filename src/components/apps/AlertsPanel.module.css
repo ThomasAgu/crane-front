@@ -121,32 +121,6 @@
   word-break: break-word;
 }
 
-.severityBadge {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.severity-critical {
-  background: #ffebee;
-  color: #d32f2f;
-}
-
-.severity-warning {
-  background: #fff3e0;
-  color: #f57c00;
-}
-
-.severity-info {
-  background: var(--color-blue-50);
-  color: var(--color-blue-700);
-}
-
 .actions {
   display: flex;
   gap: 8px;

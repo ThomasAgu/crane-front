@@ -52,7 +52,7 @@ export const App = ({ data, selected, dragging }: NodeProps<AppNodeData>) => {
 
       {data.environment && Object.keys(data.environment).length > 0 && (
         <div className="mt-4 pt-3 border-t border-gray-700 text-left">
-          <span className="text-xs font-semibold text-purple-300 block mb-1">Variables de Entorno</span>
+          <span className="text-xs font-semibold text-purple-300 block mb-1">Variables de entorno</span>
           <div className="bg-gray-900 p-2 rounded text-xs font-mono max-h-24 overflow-y-auto border border-gray-700 custom-scrollbar">
             {Object.entries(data.environment).map(([key, value]) => (
               <div key={key} className="flex justify-between gap-2 border-b border-gray-800/50 last:border-none py-0.5">

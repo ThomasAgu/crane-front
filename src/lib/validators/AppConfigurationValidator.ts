@@ -28,7 +28,7 @@ const validateEnvironment = (
     const [key, value] = entries[environmentIndex];
     if (!key.trim()) {
       return {
-        message: "Completa tanto la clave como el valor de cada variable de entorno.",
+        message: "Completá tanto la clave como el valor de cada variable de entorno.",
         title: "Variables de entorno incompletas",
         field: `${fieldPrefix}-${environmentIndex}-key`,
         serviceIndex,
@@ -48,7 +48,7 @@ const validateEnvironment = (
 
     if (!value?.trim()) {
       return {
-        message: "Completa tanto la clave como el valor de cada variable de entorno.",
+        message: "Completá tanto la clave como el valor de cada variable de entorno.",
         title: "Variables de entorno incompletas",
         field: `${fieldPrefix}-${environmentIndex}-value`,
         serviceIndex,
@@ -70,7 +70,7 @@ const validateVolume = (
   }
 
   return {
-    message: `El path '${path}' no es válido. Debe tener forma '/:/folder/subfolder'.`,
+    message: `La ruta '${path}' no es válido. Debe tener forma '/:/folder/subfolder'.`,
     title: "Volumen inválido",
     field: "service-volume",
     serviceIndex,
@@ -93,8 +93,8 @@ const validateAlerts = (
 
   return hasIncompleteAlert
     ? {
-        message: "Hay alertas incompletas. Revisa nombre, expresión, duración y resumen de cada alerta.",
-        title: "Validación de Alertas",
+        message: "Hay alertas incompletas. Revisá nombre, expresión, duración y resumen de cada alerta.",
+        title: "Validación de alertas",
       }
     : null;
 };
@@ -120,7 +120,7 @@ export const validateAppConfiguration = (
       valid: false,
       issue: {
         message: "No se detectó un nombre de aplicación.",
-        title: "Validación Requerida",
+        title: "Validación requerida",
         field: "app-name",
       },
     };
@@ -131,8 +131,8 @@ export const validateAppConfiguration = (
     return {
       valid: false,
       issue: {
-        message: "No se detectaron servicios en el diagrama. Agrega al menos un servicio para crear la aplicación.",
-        title: "Validación Requerida",
+        message: "No se detectaron servicios en el diagrama. Agregá al menos un servicio para crear la aplicación.",
+        title: "Validación requerida",
       },
     };
   }
@@ -143,7 +143,7 @@ export const validateAppConfiguration = (
       valid: false,
       issue: {
         message: "Todos los servicios deben tener un nombre definido.",
-        title: "Validación Requerida",
+        title: "Validación requerida",
         field: "service-name",
         serviceIndex: unnamedServiceIndex,
       },
@@ -156,7 +156,7 @@ export const validateAppConfiguration = (
       valid: false,
       issue: {
         message: "Todos los servicios deben tener una imagen definida.",
-        title: "Validación Requerida",
+        title: "Validación requerida",
         field: "service-image",
         serviceIndex: serviceWithoutImageIndex,
       },
@@ -209,7 +209,7 @@ export const validateAppConfiguration = (
         valid: false,
         issue: {
           message: "Todas las redes deben tener un nombre definido.",
-          title: "Validación Requerida",
+          title: "Validación requerida",
           field: "network-name",
           serviceIndex,
         },

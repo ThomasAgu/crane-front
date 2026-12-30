@@ -37,10 +37,10 @@ const LogsPanel: FC<Props> = ({ logs, appStatus, error, onRetry }) => {
         className="max-h-[60vh] overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200"
       >
         {appStatus === "Activo" ? (
-          logs ? <Ansi useClasses={true}>{logs}</Ansi> : <span className="text-gray-500 italic">Esperando por logs...</span>
+          logs ? <Ansi useClasses={true}>{logs}</Ansi> : <span className="text-gray-500 italic">Esperando los logs...</span>
         ) : (
           <span className="block text-center font-sans italic text-gray-400">
-            El servicio está inactivo. Inicia la aplicación para ver los logs.
+            El servicio está inactivo. Iniciá la aplicación para ver los logs.
           </span>
         )}
       </div>

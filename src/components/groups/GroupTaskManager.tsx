@@ -7,7 +7,9 @@ import { Plus, Trash2, Calendar } from 'lucide-react';
 import DeleteModal from '@/components/ui/DeleteModal';
 import styles from './GroupDetail.module.css';
 import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
 import { RequirePermission } from '@/components/layout/RequirePermission';
+import { formatDay } from "@/lib/dates";
 
 interface GroupTaskManagerProps {
   groupId: number;
@@ -123,17 +125,8 @@ export default function GroupTaskManager({
     }
   };
 
-  // Helper para formatear de forma amigable las fechas que vienen de la API
-  const formatDate = (dateInput: Date | string) => {
-    if (!dateInput) return '-';
-    const date = new Date(dateInput);
-    return date.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' });
-  };
-
   const shouldShowTask = (task: TaskDetailsDto) => {
-    const publishTime = new Date(task.publish_date).getTime();
-    const currentTime = Date.now();
-    return canManage || publishTime <= currentTime;
+    return canManage || !task.publish_date || task.publish_date.slice(0, 10) <= todayStr;
   }
   const visibleTasks = groupTasks.filter(shouldShowTask);
 
@@ -159,15 +152,14 @@ export default function GroupTaskManager({
         )}
       </div>
 
-      {error && <div className={styles.errorMessage}>{error}</div>}
+      {error && <div className={styles.errorMessage} role="alert">{error}</div>}
 
       {showAssignForm && (
         <form onSubmit={handleAssignTask} className={styles.assignTaskForm}>
-          <div className={styles.formRow}>
-            <div className={styles.formGroup}>
-              <label htmlFor="taskSelect">Seleccionar tarea</label>
+          <Field label="Tarea" required>
+            {(control) => (
               <select
-                id="taskSelect"
+                {...control}
                 value={selectedTaskId}
                 onChange={(e) => {
                   setSelectedTaskId(e.target.value);
@@ -175,44 +167,40 @@ export default function GroupTaskManager({
                 }}
                 disabled={isLoading}
                 required
-                className={styles.selectInput}
               >
-                <option value="">-- Elige una tarea de la lista --</option>
-                {options.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name} (ID: {option.id})
-                  </option>
-                ))}
+                <option value="">Elegí una tarea</option>
+                {options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
               </select>
-            </div>
-          </div>
+            )}
+          </Field>
 
           <div className={styles.formRow}>
-            <div className={styles.formGroup}>
-              <label htmlFor="publishDate">Fecha de Publicación</label>
-              <input
-                id="publishDate"
-                type="date"
-                min={todayStr} // Restringe a nivel nativo en el calendario
-                value={publishDate}
-                onChange={(e) => setPublishDate(e.target.value)}
-                disabled={isLoading}
-                required
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label htmlFor="deliverDate">Fecha de Entrega / Cierre</label>
-              <input
-                id="deliverDate"
-                type="date"
-                min={publishDate || todayStr} // Evita nativamente que sea menor a la de publicación
-                value={deliverDate}
-                onChange={(e) => setDeliverDate(e.target.value)}
-                disabled={isLoading}
-                required
-              />
-            </div>
+            <Field label="Publicación" required>
+              {(control) => (
+                <input
+                  {...control}
+                  type="date"
+                  min={todayStr}
+                  value={publishDate}
+                  onChange={(e) => setPublishDate(e.target.value)}
+                  disabled={isLoading}
+                  required
+                />
+              )}
+            </Field>
+            <Field label="Entrega" required>
+              {(control) => (
+                <input
+                  {...control}
+                  type="date"
+                  min={publishDate || todayStr}
+                  value={deliverDate}
+                  onChange={(e) => setDeliverDate(e.target.value)}
+                  disabled={isLoading}
+                  required
+                />
+              )}
+            </Field>
           </div>
 
           <div className={styles.formActions}>
@@ -252,10 +240,10 @@ export default function GroupTaskManager({
                           
                 <div className={styles.taskDates}>
                   <span>
-                    <Calendar size={14} /> Publicación: {formatDate(task.publish_date)}
+                    <Calendar size={14} /> Publicación: {formatDay(task.publish_date)}
                   </span>
                   <span>
-                    <Calendar size={14} /> Cierre: {formatDate(task.deliver_date)}
+                    <Calendar size={14} /> Entrega: {formatDay(task.deliver_date)}
                   </span>
                 </div>
               </div>

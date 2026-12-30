@@ -89,55 +89,6 @@
   white-space: nowrap;
 }
 
-.typeBadge {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 6px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 650;
-  line-height: 1.4;
-}
-
-.applicationBadge {
-  color: var(--color-blue-700);
-  background: var(--color-blue-50);
-}
-
-.templateBadge {
-  color: #7e22ce;
-  background: #f3e8ff;
-}
-
-.state {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 650;
-}
-
-.stateDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.active {
-  color: #15803d;
-  background: #f0fdf4;
-}
-
-.inactive {
-  color: #64748b;
-  background: #f1f5f9;
-}
-
 .metadata {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -167,59 +118,10 @@
   font-weight: 600;
 }
 
-.repositoryPending {
-  color: #d97706;
-}
-
-.repositoryApproved {
-  color: #059669;
-}
-
-.repositoryRejected {
-  color: #dc2626;
-}
-
-.repositoryNotPublished {
-  color: #64748b;
-}
-
 .startupStatusList {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.startupStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 4px 8px;
-  border: 1px solid;
-  border-radius: 999px;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.startupStatusError {
-  border: 1px solid #fecaca;
-  color: #991b1b;
-  background: #fef2f2;
-}
-
-.startupStatusSuccess {
-  border: 1px solid #bbf7d0;
-  color: #166534;
-  background: #f0fdf4;
-}
-
-.startupStatusDot {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 .actions {

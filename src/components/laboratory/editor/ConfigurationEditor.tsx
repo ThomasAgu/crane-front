@@ -118,9 +118,9 @@ const ConfigurationEditor: React.FC<{
 
     if (invalidImage) {
       showAlert(
-        "Una o más imágenes no existen en Docker Hub. Selecciona una imagen válida.",
+        "Una o más imágenes no existen en Docker Hub. Seleccioná una imagen válida.",
         "error",
-        "Imagen Inválida"
+        "Imagen inválida"
       );
       const invalidImageNode = editorService.getServiceNodeByIndex(invalidImage.index);
       focusEditorField("service-image", invalidImageNode?.id);
@@ -148,18 +148,18 @@ const ConfigurationEditor: React.FC<{
       await AppService.create(payload);
       await queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY });
       showAlert(
-        __warnings.length ? `La aplicación se creó, pero revisa: ${__warnings.join(" ")}` : "La aplicación se ha creado con éxito.",
+        __warnings.length ? `La aplicación se creó, pero revisá: ${__warnings.join(" ")}` : "La aplicación se creó correctamente.",
         __warnings.length ? "warning" : "success",
-        __warnings.length ? "Creación con advertencias" : "Creación Exitosa"
+        __warnings.length ? "Creación con advertencias" : "Creación exitosa"
       );
     } catch (err) {
       if (err instanceof Error && err.message.includes("App with this name already exists")) {
-        showAlert("Ya tienes una aplicación con ese nombre. Por favor, elige un nombre diferente.", "error", "Nombre de Aplicación Duplicado");
+        showAlert("Ya tenés una aplicación con ese nombre. Por favor, elegí un nombre diferente.", "error", "Nombre de aplicación duplicado");
       } else {
         showAlert(
           err instanceof Error ? err.message : "Hubo un error al intentar crear la aplicación.",
           "error",
-          "Error en la Creación"
+          "Error en la creación"
         );
       }
     } finally {
@@ -182,7 +182,7 @@ const ConfigurationEditor: React.FC<{
     const updateId = appId ?? selectedApp?.id;
 
     if (updateId === undefined || updateId === null) {
-      showAlert("No se encontró la aplicación que se quiere actualizar.", "error", "Error en la Actualización");
+      showAlert("No se encontró la aplicación que se quiere actualizar.", "error", "Error en la actualización");
       return;
     }
 
@@ -195,15 +195,15 @@ const ConfigurationEditor: React.FC<{
       });
       await queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY });
       showAlert(
-        __warnings.length ? `La aplicación se actualizó, pero revisa: ${__warnings.join(" ")}` : "La aplicación se ha actualizado con éxito.",
+        __warnings.length ? `La aplicación se actualizó, pero revisá: ${__warnings.join(" ")}` : "La aplicación se actualizó correctamente.",
         __warnings.length ? "warning" : "success",
-        __warnings.length ? "Actualización con advertencias" : "Actualización Exitosa"
+        __warnings.length ? "Actualización con advertencias" : "Actualización exitosa"
       );
     } catch (err) {
       showAlert(
         err instanceof Error ? err.message : "Hubo un error al intentar actualizar la aplicación.",
         "error",
-        "Error en la Actualización"
+        "Error en la actualización"
       );
     } finally {
       setIsCreating(false);
@@ -234,16 +234,16 @@ const ConfigurationEditor: React.FC<{
       const mf = editorService.generateMakefileFromApp(payload);
       await navigator.clipboard.writeText(mf);
       showAlert(
-        "El Makefile principal ha sido copiado al portapapeles.",
+        "El Makefile principal se copió al portapapeles.",
         "success",
-        "Copiado Exitoso"
+        "Copiado exitoso"
       );
     } catch (err) {
       console.error(err);
       showAlert(
-        "No se pudo copiar el Makefile. Inténtalo de nuevo.",
+        "No se pudo copiar el Makefile. Intentalo de nuevo.",
         "error",
-        "Error al Copiar"
+        "Error al copiar"
       );
     }
   };

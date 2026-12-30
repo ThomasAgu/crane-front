@@ -118,7 +118,7 @@ export default function Store() {
       await approveRepository(repositoryId);
       showAlert("La publicación ya está disponible en el repositorio.", "success", "Publicación aprobada");
     } catch (error) {
-      showAlert(error instanceof Error ? error.message : "Inténtalo de nuevo.", "error", "No se pudo aprobar la publicación");
+      showAlert(error instanceof Error ? error.message : "Intentalo de nuevo.", "error", "No se pudo aprobar la publicación");
     }
   };
 
@@ -148,7 +148,7 @@ export default function Store() {
             <p className={styles.storeEyebrow}>CRANE · COMUNIDAD</p>
             <h1 className={styles.storeTitle}>Repositorio</h1>
             <p className={styles.storeDescription}>
-              Descubre y comparte aplicaciones y plantillas listas para usar.
+              Descubrí y compartí aplicaciones y plantillas listas para usar.
             </p>
           </div>
         </header>
@@ -219,7 +219,7 @@ export default function Store() {
           ) : showPending ? (
             <EmptyState icon={<Check size={24} />} title="No hay solicitudes pendientes de revisión" />
           ) : (
-            <EmptyState icon={<Library size={24} />} title="Todavía no hay publicaciones" description="Publica una aplicación desde Inicio para compartirla con la comunidad." />
+            <EmptyState icon={<Library size={24} />} title="Todavía no hay publicaciones" description="Publicá una aplicación desde Inicio para compartirla con la comunidad." />
           )
         ) : (
           <div className={styles.appList}>

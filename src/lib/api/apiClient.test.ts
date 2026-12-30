@@ -39,7 +39,7 @@ describe("sesión", () => {
       const location = stubLocation("/home");
       if (expiration) setToken("token", "bearer", expiration);
       const calls = stubApi({});
-      await expect(apiRequest("/apps")).rejects.toThrow("La sesión ha expirado.");
+      await expect(apiRequest("/apps")).rejects.toThrow("La sesión venció.");
       expect(calls).toHaveLength(0);
       expect(location.href).toBe("/auth/login");
       expect(isTokenExpired()).toBe(true);
@@ -59,7 +59,7 @@ describe("sesión", () => {
   it("no recarga la página de login", async () => {
     const location = stubLocation("/auth/login");
     location.href = "sin cambios";
-    await expect(apiRequest("/apps")).rejects.toThrow("La sesión ha expirado.");
+    await expect(apiRequest("/apps")).rejects.toThrow("La sesión venció.");
     expect(location.href).toBe("sin cambios");
   });
 });

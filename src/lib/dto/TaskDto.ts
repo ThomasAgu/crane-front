@@ -6,11 +6,11 @@ export interface TaskDto {
 
 export interface TaskDetailsDto {
   id: number;
-  created_at: Date;
+  created_at: string;
   group_id: number;
   creator_id: number;
-  deliver_date: Date;
-  publish_date: Date;
+  deliver_date: string;
+  publish_date: string;
   task: TaskDto;
 }
 

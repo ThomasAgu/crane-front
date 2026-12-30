@@ -29,7 +29,7 @@ export const Volume = ({ data, selected, dragging }: NodeProps<VolumeNodeData>) 
       className="bg-slate-900 text-white p-3.5 rounded-2xl border-2 w-64 relative cursor-grab active:cursor-grabbing text-left"
     >
       <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-gray-950 text-[10px] text-gray-400 px-2 py-0.5 rounded-md border border-gray-800 whitespace-nowrap pointer-events-none">
-        In: Desde Servicio
+        Desde servicio
       </div>
       <Handle 
         type="target" 

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Trash2, Users } from 'lucide-react';
 import Button from "@/components/ui/Button";
 import styles from './groups.module.css';
+import { formatDate } from "@/lib/dates";
 
 interface GroupCardProps {
   group: GroupDto;
@@ -15,16 +16,6 @@ interface GroupCardProps {
 export default function GroupCard({ group, canDelete, onDelete }: GroupCardProps) {
   const handleDeleteClick = () => {
     onDelete(group.id);
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    if (!dateString || Number.isNaN(date.getTime())) return 'Fecha no disponible';
-    return new Date(dateString).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
   };
 
   const totalMembers = group.user_groups?.length || 0;
@@ -45,7 +36,7 @@ export default function GroupCard({ group, canDelete, onDelete }: GroupCardProps
             <Users size={14} />
             <span>{totalMembers} {totalMembers === 1 ? 'miembro' : 'miembros'}</span>
           </div>
-          <span className={styles.dateCreated}>{formatDate(group.created_at)}</span>
+          <span className={styles.dateCreated}>{formatDate(group.created_at, 'Fecha no disponible')}</span>
         </div>
       </Link>
       {canDelete && (

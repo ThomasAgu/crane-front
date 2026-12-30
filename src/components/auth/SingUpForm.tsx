@@ -8,7 +8,6 @@ import { matchPasswordValidator } from '@/lib/validators/MatchPasswordValidator'
 import { setToken } from '@/lib/session/JWTService';
 
 import InputText from '@/components/ui/InputText';
-import Loader from '@/components/ui/Loader';
 import styles from './LoginForm.module.css';
 
 import person from '@/assets/person.svg';
@@ -53,15 +52,15 @@ export default function SingUpForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full text-left">
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4 text-left">
       <InputText
         label="Email"
         type="text"
         placeholder={'correousuario@gmail.com'}
         value={data.email}
         setValue={(v) => updateField('email', v)}
+        autoComplete="username"
         imagesrc={mail}
-        imagealt="Correo o nombre de usuario"
         submitValidators={[requiredValidator, emailValidator]}
         showErrors={showErrors}
         setShowError={setShowErrors}
@@ -74,8 +73,8 @@ export default function SingUpForm() {
         placeholder={'Nombre de usuario'}
         value={data.full_name}
         setValue={(v) => updateField('full_name', v)}
+        autoComplete="name"
         imagesrc={person}
-        imagealt="Nombre de usuario"
         submitValidators={[requiredValidator]}
         showErrors={showErrors}
         setShowError={setShowErrors}
@@ -88,8 +87,8 @@ export default function SingUpForm() {
         value={data.password}
         placeholder="********"
         setValue={(v) => updateField('password', v)}
+        autoComplete="new-password"
         imagesrc={lock}
-        imagealt="Contraseña"
         submitValidators={[requiredValidator]}
         showErrors={showErrors}
         setShowError={setShowErrors}
@@ -102,8 +101,8 @@ export default function SingUpForm() {
         placeholder="********"
         value={data.repeatedPassword}
         setValue={(v) => updateField('repeatedPassword', v)}
+        autoComplete="new-password"
         imagesrc={lock}
-        imagealt="Repetir contraseña"
         liveValidators={[matchPasswordValidator(data.password)]}
         submitValidators={[requiredValidator]}
         showErrors={showErrors}
@@ -111,19 +110,15 @@ export default function SingUpForm() {
         onValidityChange={(valid) => updateValidity('repeatedPassword', valid)}
       />
 
-      {apiError && <div className={styles.apiErrorMessage}>{apiError}</div>}
+      {apiError && <p className={styles.apiErrorMessage} role="alert">{apiError}</p>}
 
-      <div className="flex justify-center">
-        <Loader loading={loading} />
-      </div>
-
-      <Button size="lg" className="mt-2.5 w-full" type="submit" disabled={loading}>
+      <Button size="lg" className="w-full" type="submit" loading={loading}>
         Crear cuenta
       </Button>
 
-      <p className="text-xl lg:text-sm text-darkest text-center mt-4">
+      <p className="text-darkest text-center">
         ¿Ya tenés cuenta?{' '}
-        <a href="/auth/login" className="text-blue-500 underline">iniciar sesión</a>
+        <a href="/auth/login" className="font-semibold text-blue-600 underline">iniciar sesión</a>
       </p>
     </form>
   );

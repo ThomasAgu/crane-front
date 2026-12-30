@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
+import InputText from "@/components/ui/InputText";
+import { requiredValidator } from "@/lib/validators/RequiredValidator";
 import Modal, { ModalActions } from "@/components/ui/Modal";
-import styles from './RepositoryForm.module.css';
 
 export interface RepositoryFormData {
   name: string;
@@ -87,42 +89,34 @@ export default function RepositoryForm({
 
   return (
     <Modal title={isEdit ? 'Actualizar repositorio' : 'Subir al repositorio'} onClose={onCancel} busy={isSubmitting || isLoading}>
-      <form onSubmit={handleSubmit}>
-        <div className={styles.formGroup}>
-          <label htmlFor="repo-name">Nombre del repositorio</label>
-          <input 
-            id="repo-name"
-            type="text"
-            placeholder="Ej. mi-app-produccion"
-            value={state.name}
-            className='text-darkest'
-            onChange={(e) => update('name', e.target.value)}
-            disabled={isSubmitting || isLoading}
-          />
-          {errors.name && (
-            <span className={styles.error}>{errors.name}</span>
-          )}
-        </div>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <InputText
+          label="Nombre del repositorio"
+          type="text"
+          placeholder="Ej. mi-app-produccion"
+          value={state.name}
+          setValue={(value) => update('name', value)}
+          submitValidators={[requiredValidator]}
+          error={errors.name}
+          disabled={isSubmitting || isLoading}
+        />
 
-        <div className={styles.formGroup}>
-          <label htmlFor="repo-description">Descripción</label>
-          <textarea
-            id="repo-description"
-            value={state.description}
-            onChange={(e) => update('description', e.target.value)}
-            placeholder="Describe qué hace esta aplicación..."
-            rows={4}
-            className='text-darkest'
-            disabled={isSubmitting || isLoading}
-          />
-          {errors.description && (
-            <span className={styles.error}>{errors.description}</span>
+        <Field label="Descripción" error={errors.description}>
+          {(control) => (
+            <textarea
+              {...control}
+              value={state.description}
+              onChange={(e) => update('description', e.target.value)}
+              placeholder="Describí qué hace esta aplicación..."
+              rows={4}
+              disabled={isSubmitting || isLoading}
+            />
           )}
-        </div>
+        </Field>
 
-        <p className={styles.notice}>
+        <p className="text-sm text-slate-600">
           Los valores de las variables de entorno no se comparten. Los comandos y scripts de arranque se
-          publican tal como están: revisa que no tengan contraseñas.
+          publican tal como están: revisá que no tengan contraseñas.
         </p>
 
         <ModalActions>
@@ -137,7 +131,7 @@ export default function RepositoryForm({
             loading={isSubmitting || isLoading}
             type="submit"
           >
-            {isSubmitting || isLoading ? 'Guardando...' : isEdit ? 'Actualizar' : 'Subir Aplicación'}
+            {isSubmitting || isLoading ? 'Guardando...' : isEdit ? 'Actualizar' : 'Subir aplicación'}
           </Button>
         </ModalActions>
       </form>

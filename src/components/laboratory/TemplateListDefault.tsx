@@ -13,7 +13,7 @@ export const DEFAULT_TEMPLATES: DefaultTemplate[] = [
   {
     id: "blank",
     title: "Aplicación en blanco",
-    description: "Diseña tu arquitectura desde cero, con total libertad.",
+    description: "Diseñá tu arquitectura desde cero, con total libertad.",
     services: 0,
     icon: <Square size={36} />,
   },
@@ -27,7 +27,7 @@ export const DEFAULT_TEMPLATES: DefaultTemplate[] = [
   {
     id: "database",
     title: "Base de datos",
-    description: "Comienza con un servicio y almacenamiento persistente.",
+    description: "Comenzá con un servicio y almacenamiento persistente.",
     services: 1,
     icon: <Database size={36} />,
   },
