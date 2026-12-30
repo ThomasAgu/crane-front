@@ -1,0 +1,10 @@
+{
+  "name": "crane-e2e",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.10.2",
+    "typescript": "5.9.3"
+  }
+}

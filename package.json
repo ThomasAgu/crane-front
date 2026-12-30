@@ -9,7 +9,12 @@
     "lint": "eslint --max-warnings 68",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "e2e": "node e2e/stack.mjs run",
+    "e2e:up": "node e2e/stack.mjs up",
+    "e2e:test": "node e2e/stack.mjs test",
+    "e2e:down": "node e2e/stack.mjs down",
+    "e2e:clean": "node e2e/stack.mjs clean"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
