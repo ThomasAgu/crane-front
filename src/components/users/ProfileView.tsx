@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { useProfile } from '@/hooks/useProfile';
+import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
 
 interface ProfileViewProps {
   userId: string;
@@ -17,7 +18,7 @@ const formatDate = (value?: string | Date | null) => {
 };
 
 export default function ProfileView({ userId }: ProfileViewProps) {
-  const { user, loading, error } = useProfile(userId);
+  const { user, loading, error, reload } = useProfile(userId);
 
   const repositories = useMemo(
     () => user?.repositories ?? user?.publishedRepositories ?? [],
@@ -38,32 +39,8 @@ export default function ProfileView({ userId }: ProfileViewProps) {
     };
   }, [repositories, user]);
 
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-[var(--background)] px-6 py-10 text-slate-900">
-        <div className="mx-auto max-w-6xl">
-          <div className="animate-pulse rounded-3xl border border-slate-200 bg-[var(--surface)]/80 p-8 shadow-sm">
-            <div className="mb-6 h-8 w-56 rounded bg-slate-200" />
-            <div className="grid gap-4 md:grid-cols-3">
-              <div className="h-28 rounded-2xl bg-slate-100" />
-              <div className="h-28 rounded-2xl bg-slate-100" />
-              <div className="h-28 rounded-2xl bg-slate-100" />
-            </div>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  if (error || !user) {
-    return (
-      <main className="min-h-screen bg-[var(--background)] px-6 py-10 text-slate-900">
-        <div className="mx-auto max-w-4xl rounded-3xl border border-red-200 bg-red-50 p-8 text-red-700 shadow-sm">
-          {error || 'Perfil no disponible.'}
-        </div>
-      </main>
-    );
-  }
+  if (loading) return <LoadingState label="Cargando el perfil…" />;
+  if (error || !user) return <ErrorState title={error || 'Perfil no disponible.'} onRetry={reload} />;
 
   const initials = (user.full_name || user.email || 'U')
     .trim()

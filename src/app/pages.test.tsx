@@ -229,7 +229,7 @@ describe("páginas", () => {
   it("detalle de una publicación mientras carga", () => {
     navigation.params = { id: "5" };
     open(<StoreItemPage />);
-    expect(screen.getByLabelText("oval-loading")).toBeInTheDocument();
+    expect(screen.getByText("Cargando la publicación…")).toBeInTheDocument();
   });
 
   it("grupos y tareas", async () => {
@@ -274,6 +274,109 @@ describe("páginas", () => {
     await userEvent.click(screen.getAllByText("LECTOR").at(-1)!);
     expect(await screen.findByText("Asignados")).toBeInTheDocument();
     expect(await screen.findAllByRole("button", { name: "Quitar permiso" })).toHaveLength(1);
+  });
+});
+
+describe("si falla la API, lo dice y permite reintentar", () => {
+  const failed = () => Response.json({ detail: "Sin conexión" }, { status: 500 });
+  beforeEach(() => { vi.spyOn(console, "error").mockImplementation(() => {}); });
+
+  it.each<[string, () => ReactNode, string, string, string, string]>([
+    ["inicio", () => <HomePage />, "GET /apps", "No se pudieron cargar las aplicaciones", "Todavía no", "tienda"],
+    ["repositorio", () => <StorePage />, "GET /repository", "No se pudo cargar el repositorio.", "Todavía no", "catalogo"],
+    ["grupos", () => <GroupsPage />, "GET /groups", "No se pudieron cargar los grupos.", "Aún no hay grupos", "redes"],
+    ["administración", () => <UsersPage />, "GET /users", "No se pudieron cargar los usuarios y roles.", "ana@", "ana@example.com"],
+    ["perfil", () => <ProfilePage />, "GET /users/7", "No se pudo cargar el perfil del usuario.", "Perfil no disponible", "ana@example.com"],
+    ["publicación", () => <StoreItemPage />, "GET /repository/5", "No se pudo cargar el detalle del repositorio.", "Detalle no disponible", "Catálogo de ejemplo"],
+    ["grupo", () => <GroupPage />, "GET /groups/4", "Error al cargar el grupo", "Grupo no encontrado", "tp-inicial"],
+  ])("%s", async (name, page, request, message, empty, content) => {
+    navigation.params = { id: name === "grupo" ? "4" : "5" };
+    open(page(), { [request]: failed() });
+    expect(await screen.findByRole("heading", { name: message }, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.queryByText(new RegExp(empty))).not.toBeInTheDocument();
+    stubApi(api);
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect((await screen.findAllByText(content)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+  });
+
+  it("tareas", async () => {
+    open(<GroupsPage />, { "GET /tasks": failed() });
+    await userEvent.click(await screen.findByRole("button", { name: /^Tareas/ }));
+    expect(await screen.findByText("No se pudieron cargar las tareas.")).toBeInTheDocument();
+    expect(screen.queryByText("Aún no hay tareas")).not.toBeInTheDocument();
+  });
+
+  it("permisos de un rol, sin dejar los del rol anterior", async () => {
+    open(<UsersPage />, { "GET /roles/2/permissions": failed() });
+    const choose = async (current: string, next: string) => {
+      await userEvent.click(await screen.findByRole("button", { name: new RegExp(current) }));
+      await userEvent.click(screen.getByRole("option", { name: next }));
+    };
+    await choose("Selecciona un rol", "ADMIN");
+    expect(await screen.findByText("Asignados")).toBeInTheDocument();
+    await choose("ADMIN", "LECTOR");
+    expect(await screen.findByText("No se pudieron cargar los permisos.")).toBeInTheDocument();
+    expect(screen.queryByText("Asignados")).not.toBeInTheDocument();
+  });
+
+  it("aprobar una publicación desde la lista y desde su detalle", async () => {
+    navigation.params = { id: "5" };
+    const pending = { ...repository, state: "pending" };
+    const routes = { "GET /repository/5": pending, "GET /repository": [pending], "POST /repository/5/approve": failed() };
+    const { unmount } = (stubApi({ ...api, ...routes }), render(<Providers><StoreItemPage /></Providers>));
+    await userEvent.click(await screen.findByRole("button", { name: "Aprobar" }));
+    expect(await screen.findByText("No se pudo aprobar la publicación")).toBeInTheDocument();
+    expect(screen.getByText("Catálogo de ejemplo")).toBeInTheDocument();
+    unmount();
+    open(<StorePage />, routes);
+    await userEvent.click(await screen.findByRole("button", { name: /pendientes/i }));
+    await userEvent.click(await screen.findByRole("button", { name: "Aprobar" }));
+    expect(await screen.findByText("No se pudo aprobar la publicación")).toBeInTheDocument();
+    expect(screen.getByText("catalogo")).toBeInTheDocument();
+  });
+
+  it("logs, alertas y estadísticas de una app", async () => {
+    navigation.params = { id: "1" };
+    navigation.search = "status=Running";
+    open(<AppPage />, {
+      "POST /apps/1/logs": failed(), "GET /alert/1": failed(), "GET /reports/1/stats?time_range=1h": failed(), "POST /apps/1/stats": failed(),
+    });
+    for (const [tab, message] of [
+      ["Logs", "No se pudieron cargar los logs."], ["Alertas", "No se pudieron cargar las alertas."],
+      ["Stats", "No se pudieron cargar las estadísticas."],
+    ]) {
+      await userEvent.click(await screen.findByRole("button", { name: tab }));
+      expect(await screen.findByText(message, {}, { timeout: 3000 })).toBeInTheDocument();
+    }
+    await userEvent.click(screen.getByRole("button", { name: /tiempo real/i }));
+    expect(await screen.findByText("No se pudieron cargar las estadísticas.", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.queryByText("La aplicación no está ejecutándose")).not.toBeInTheDocument();
+  });
+});
+
+describe("si no hay datos, lo explica", () => {
+  it("repositorio: distingue una búsqueda sin resultados", async () => {
+    open(<StorePage />);
+    await userEvent.type(await screen.findByLabelText("Buscar aplicación por nombre"), "zzz");
+    await userEvent.click(await screen.findByRole("button", { name: "Quitar los filtros" }));
+    expect(screen.getByText("catalogo")).toBeInTheDocument();
+  });
+
+  it("repositorio: vacío y sin pendientes", async () => {
+    open(<StorePage />, { "GET /repository": [] });
+    expect(await screen.findByText("Todavía no hay publicaciones")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /pendientes/i }));
+    expect(screen.getByText("No hay solicitudes pendientes de revisión")).toBeInTheDocument();
+  });
+
+  it("estadísticas sin mediciones, en vez de ceros", async () => {
+    navigation.params = { id: "1" };
+    navigation.search = "status=Running";
+    open(<AppPage />, { "GET /reports/1/stats?time_range=1h": { app_id: 1, time_range: "1h", generated_at: date, data_points: [], summary: {} } });
+    await userEvent.click(await screen.findByRole("button", { name: "Stats" }));
+    expect(await screen.findByText("Sin mediciones en este período")).toBeInTheDocument();
+    expect(screen.queryByText("0.00%")).not.toBeInTheDocument();
   });
 });
 

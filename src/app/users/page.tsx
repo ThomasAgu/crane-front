@@ -7,6 +7,7 @@ import { RolePermissionsTable } from "@/components/users/RolePermissionTable";
 import { UserTable } from "@/components/users/UsersTable";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import Button from "@/components/ui/Button";
+import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import { useAdminPanel } from "@/hooks/useAdminPanel";
 
 export default function HomePage() {
@@ -16,6 +17,9 @@ export default function HomePage() {
     fetchUsers,
     handleCreateRole,
     handleDeleteRole,
+    loadError,
+    loadPanel,
+    loading,
     newRole,
     roles,
     setNewRole,
@@ -31,45 +35,50 @@ export default function HomePage() {
           <p className={styles.subtitle}>Administra usuarios, roles y accesos del sistema.</p>
         </header>
 
-        <div className={styles.grid}>
-          <section className={styles.usersPanel}>
-            <div className={styles.panelHeader}>
-              <h2 className={styles.panelTitle}>Usuarios</h2>
-            </div>
-            <div className={styles.panelBody}>
-              <UserTable users={users} roles={roles} fetchUsers={fetchUsers} onShowAlert={showAlert} />
-            </div>
-          </section>
-
-          <aside className={styles.rolesPanel}>
-            <div className={styles.panelHeader}>
-              <h2 className={styles.panelTitle}>Roles</h2>
-            </div>
-            <div className={styles.rolesPanelBody}>
-              <div className={styles.createRoleRow}>
-                <input
-                  type="text"
-                  value={newRole}
-                  onChange={(e) => setNewRole(e.target.value)}
-                  className={styles.roleInput}
-                  placeholder="Nuevo rol..."
-                />
-                <Button onClick={handleCreateRole}>
-                  Agregar
-                </Button>
+        {loading ? (
+          <LoadingState label="Cargando usuarios y roles…" />
+        ) : loadError ? (
+          <ErrorState title="No se pudieron cargar los usuarios y roles." detail={loadError} onRetry={loadPanel} />
+        ) : (
+          <div className={styles.grid}>
+            <section className={styles.usersPanel}>
+              <div className={styles.panelHeader}>
+                <h2 className={styles.panelTitle}>Usuarios</h2>
               </div>
-              <div className={styles.roleListWrap}>
-                <RolesMiniTable roles={roles} onDelete={handleDeleteRole} canDelete={canDeleteRole} onShowAlert={showAlert} />
+              <div className={styles.panelBody}>
+                <UserTable users={users} roles={roles} fetchUsers={fetchUsers} onShowAlert={showAlert} />
               </div>
-            </div>
-          </aside>
+            </section>
 
-          <section className={styles.permissionsPanel}>
-            <RolePermissionsTable roles={roles} />
-          </section>
+            <aside className={styles.rolesPanel}>
+              <div className={styles.panelHeader}>
+                <h2 className={styles.panelTitle}>Roles</h2>
+              </div>
+              <div className={styles.rolesPanelBody}>
+                <div className={styles.createRoleRow}>
+                  <input
+                    type="text"
+                    value={newRole}
+                    onChange={(e) => setNewRole(e.target.value)}
+                    className={styles.roleInput}
+                    placeholder="Nuevo rol..."
+                  />
+                  <Button onClick={handleCreateRole}>
+                    Agregar
+                  </Button>
+                </div>
+                <div className={styles.roleListWrap}>
+                  <RolesMiniTable roles={roles} onDelete={handleDeleteRole} canDelete={canDeleteRole} />
+                </div>
+              </div>
+            </aside>
 
-          <AlertSnackbar alertState={alertState} handleCloseAlert={handleCloseAlert} />
-        </div>
+            <section className={styles.permissionsPanel}>
+              <RolePermissionsTable roles={roles} onShowAlert={showAlert} />
+            </section>
+          </div>
+        )}
+        <AlertSnackbar alertState={alertState} handleCloseAlert={handleCloseAlert} />
       </main>
     </NavBar>
   );

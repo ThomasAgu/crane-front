@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AlertDto, AlertReportDto } from "@/lib/dto/AlertReportDto";
 import Loader from "@/components/ui/Loader";
+import { EmptyState, LoadingState } from "@/components/ui/ScreenState";
 
 interface AlertIncident {
   firing?: AlertDto;
@@ -161,25 +162,11 @@ export const AlertDashboard: FC<AlertDashboardProps> = ({
 
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
         {loading && !alertData ? (
-          <div className="flex h-full min-h-48 items-center justify-center">
-            <Loader loading={loading} width={42} height={42} />
-          </div>
+          <LoadingState label="Cargando el historial…" />
         ) : groupedAlerts.length === 0 ? (
-          <div className="flex h-full min-h-48 flex-col items-center justify-center text-center">
-            {error ? (
-              <>
-                <AlertCircle size={36} className="mb-3 text-red-300" strokeWidth={1.5} />
-                <p className="text-sm font-medium text-slate-700">No se pudo cargar el historial</p>
-                <p className="mt-1 text-xs text-slate-500">Inténtalo de nuevo en unos momentos.</p>
-              </>
-            ) : (
-              <>
-                <Inbox size={38} className="mb-3 text-slate-300" strokeWidth={1.5} />
-                <p className="text-sm font-medium text-slate-700">Sin alertas en este período</p>
-                <p className="mt-1 text-xs text-slate-500">Los incidentes aparecerán aquí cuando se detecten.</p>
-              </>
-            )}
-          </div>
+          error
+            ? <EmptyState title="No se pudo cargar el historial" description="Inténtalo de nuevo en unos momentos." />
+            : <EmptyState icon={<Inbox size={24} />} title="Sin alertas en este período" description="Los incidentes aparecerán aquí cuando se detecten." />
         ) : (
           <div className="space-y-4">
             {groupedAlerts.map((group) => (

@@ -86,14 +86,6 @@
   color: #374151;
 }
 
-.emptyState {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 60px 20px;
-  color: #6b7280;
-  font-size: 1.1rem;
-}
-
 .formGroup {
   margin-bottom: 20px;
   display: flex;
@@ -308,8 +300,7 @@
 }
 
 .groupCardIcon,
-.taskCardIcon,
-.emptyStateIcon {
+.taskCardIcon {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -348,40 +339,6 @@
 
 .dateCreated {
   margin-left: auto;
-}
-
-.emptyState {
-  display: flex;
-  min-height: 280px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  border: 1px dashed #cbd5e1;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
-  color: #64748b;
-  text-align: center;
-}
-
-.emptyState h2 {
-  margin: 16px 0 6px;
-  color: #1e293b;
-  font-size: 1.05rem;
-  font-weight: 650;
-}
-
-.emptyState p {
-  max-width: 360px;
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.55;
-}
-
-.emptyStateIcon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
 }
 
 .tabsContainer {

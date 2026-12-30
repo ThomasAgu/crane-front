@@ -14,7 +14,7 @@ import LogsPanel from "@/components/apps/LogsPanel";
 import AlertsPanel from "@/components/apps/AlertsPanel";
 import ScenarioPanel from "@/components/apps/scenarios/ScenarioPanel";
 import styles from '@/app/home/home.module.css'
-import Loader from "@/components/ui/Loader";
+import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import { GeneralPanel } from "@/components/apps/GeneralPanel";
 import DeleteModal from "@/components/ui/DeleteModal";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
@@ -39,6 +39,7 @@ const AppDetailView: FC = () => {
   const [appStatus, setAppStatus] = useState<string>(status === 'Running' ? "Activo": "Inactivo");
   const [app, setApp] = useState<AppDto>({} as AppDto);
   const [logs, setLogs] = useState<string>("");
+  const [logsError, setLogsError] = useState<string | null>(null);
   const [logsLoadedAppId, setLogsLoadedAppId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -56,11 +57,13 @@ const AppDetailView: FC = () => {
   const fetchLogs = useCallback(async () => {
     setLogsLoadedAppId(null);
     setLogs("");
+    setLogsError(null);
     try {
       const currentLogs = await AppService.getLogs(appId);
       setLogs(limitLogHistory(currentLogs));
     } catch (error) {
       console.error("Error fetching app logs:", error);
+      setLogsError(error instanceof Error ? error.message : "Error desconocido.");
     } finally {
       setLogsLoadedAppId(appId);
     }
@@ -147,25 +150,15 @@ const AppDetailView: FC = () => {
     }
   };
 
-  if (loading)
-  return (
-    <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
-      <Loader loading={loading} width={50} height={50} />
-    </div>
-  );
+  if (loading) return <NavBar><LoadingState label="Cargando la aplicación…" /></NavBar>;
 
   if (loadError) {
     return (
       <NavBar>
         <div className={styles.homeDetailPage}>
-          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-900">
-            <p className="font-semibold">No se pudo cargar la aplicación.</p>
-            <p className="mt-1 text-sm">{loadError}</p>
-            <div className="mt-4 flex gap-2">
-              <Button size="sm" onClick={() => void loadApp()}>Reintentar</Button>
-              <Button variant="secondary" size="sm" onClick={() => router.push("/home")}>Volver al inicio</Button>
-            </div>
-          </div>
+          <ErrorState title="No se pudo cargar la aplicación." detail={loadError} onRetry={loadApp}>
+            <Button variant="secondary" size="sm" onClick={() => router.push("/home")}>Volver al inicio</Button>
+          </ErrorState>
         </div>
       </NavBar>
     );
@@ -203,6 +196,8 @@ const AppDetailView: FC = () => {
           <LogsPanel
             logs={logsLoadedAppId === appId ? logs : ""}
             appStatus={appStatus}
+            error={logsError}
+            onRetry={fetchLogs}
           />
         )}
         {activeTab === "alertas" && <AlertsPanel appId={appId} />}

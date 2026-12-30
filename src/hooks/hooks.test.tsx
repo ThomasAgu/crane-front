@@ -191,9 +191,9 @@ describe("useProfile", () => {
   it("carga el perfil y lo limpia sin usuario", async () => {
     stubApi({ "GET /users/7": { id: 7 } });
     const { result, rerender } = renderHook(({ id }) => useProfile(id), { initialProps: { id: "7" } });
-    await waitFor(() => expect(result.current).toEqual({ user: { id: 7 }, loading: false, error: "" }));
+    await waitFor(() => expect(result.current).toMatchObject({ user: { id: 7 }, loading: false, error: "" }));
     rerender({ id: "" });
-    await waitFor(() => expect(result.current).toEqual({ user: null, loading: false, error: "" }));
+    await waitFor(() => expect(result.current).toMatchObject({ user: null, loading: false, error: "" }));
   });
 
   it("informa el error", async () => {
@@ -270,7 +270,7 @@ describe("useStore", () => {
     const { result } = await open({
       "POST /repository/4/approve": failure(), "POST /repository/4/reject": {},
     });
-    await act(() => result.current.handleApprove(4));
+    await act(async () => { await expect(result.current.handleApprove(4)).rejects.toThrow("Falló"); });
     expect(result.current.pendingCount).toBe(1);
     await act(() => result.current.handleReject(4, "no"));
     expect(result.current.pendingCount).toBe(0);

@@ -7,7 +7,8 @@ import AlertForm, { AlertFormData, AlertFormController } from './AlertForm'
 import DeleteModal from '@/components/ui/DeleteModal'
 import { useAlert, AlertSnackbar } from '@/components/ui/AlertSnackbar'
 import styles from './AlertsPanel.module.css'
-import { Plus, AlertCircle, Loader } from 'lucide-react'
+import { BellRing, Plus } from 'lucide-react'
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import { ActionService } from '@/lib/api/actionService'
 import { AlertService } from '@/lib/api/alertService'
 import Button from "@/components/ui/Button";
@@ -25,6 +26,7 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
   const { alertState, showAlert, handleCloseAlert } = useAlert();
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [formMode, setFormMode] = useState<FormMode>(null)
   const [editingAlert, setEditingAlert] = useState<AlertDto | null>(null)
   const [deleteModal, setDeleteModal] = useState<{ active: boolean; alert: AlertDto | null }>({
@@ -50,12 +52,11 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
   const fetchAlerts = async () => {
     try {
       setLoading(true)
-      setError(null)
+      setLoadError(null)
       const data = await AlertService.getAlertsForApp(appId);
       setAlerts(data)
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error al cargar las alertas'
-      setError(errorMessage)
+      setLoadError(err instanceof Error ? err.message : 'Error desconocido.')
       console.error('Error fetching alerts:', err)
     } finally {
       setLoading(false)
@@ -113,18 +114,16 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
     if (!deleteModal.alert) return
 
     try {
-      setError(null)
       await AlertService.deleteAlert(appId, deleteModal.alert.id)
       setAlerts(alerts.filter((a) => a.id !== deleteModal.alert?.id))
       setDeleteModal({ active: false, alert: null })
       showAlert(
         "La alerta ha sido borrada exitosamente.",
-        "error",
+        "success",
         "Borrada"
       );
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error al eliminar la alerta'
-      setError(errorMessage)
+      showAlert(err instanceof Error ? err.message : 'Inténtalo de nuevo.', 'error', 'No se pudo eliminar la alerta')
       console.error('Error deleting alert:', err)
       setDeleteModal({ active: false, alert: null })
     }
@@ -139,19 +138,6 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
           Nueva Alerta
         </Button>
       </div>
-
-      {error && !formMode && (
-        <div className={styles.errorBanner}>
-          <AlertCircle size={18} />
-          <span>{error}</span>
-          <Button
-            variant="ghost" size="sm" iconOnly aria-label="Cerrar el error" className="ml-auto"
-            onClick={() => setError(null)}
-          >
-            ×
-          </Button>
-        </div>
-      )}
 
       {formMode && (
         <AlertForm
@@ -179,26 +165,22 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
       )}
 
       <div className={styles.alertsContainer}>
-        {loading && (
-          <div className={styles.loaderContainer}>
-            <Loader size={32} className={styles.spinner} />
-            <p>Cargando alertas...</p>
-          </div>
+        {loading && <LoadingState label="Cargando las alertas…" />}
+
+        {!loading && loadError && (
+          <ErrorState title="No se pudieron cargar las alertas." detail={loadError} onRetry={fetchAlerts} />
         )}
 
-        {!loading && alerts.length === 0 && (
-          <div className={styles.emptyState}>
-            <AlertCircle size={48} />
-            <h3>No hay alertas</h3>
-            <p>Crea tu primera alerta para monitorizar esta aplicación</p>
-            <Button className="mt-2" onClick={handleCreateClick}>
+        {!loading && !loadError && alerts.length === 0 && (
+          <EmptyState icon={<BellRing size={24} />} title="No hay alertas" description="Crea tu primera alerta para monitorizar esta aplicación.">
+            <Button size="sm" onClick={handleCreateClick}>
               <Plus size={16} />
               Crear Alerta
             </Button>
-          </div>
+          </EmptyState>
         )}
 
-        {!loading && alerts.length > 0 && (
+        {!loading && !loadError && alerts.length > 0 && (
           <div className={styles.alertsList}>
             {alerts.map((alert) => (
               <AlertCard key={alert.id} alert={alert} onEdit={handleEditClick} onDelete={handleDeleteClick} disabled={isSubmitting} />

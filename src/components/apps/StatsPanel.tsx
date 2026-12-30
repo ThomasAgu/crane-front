@@ -13,6 +13,8 @@ import { AlertDashboard } from "./AlertDashboard";
 import TimeRangeSelector from "./TimeRangeSelector";
 import { COLORS, fmt } from "./statsUtils";
 import { useSseStream } from "@/hooks/useSseStream";
+import { ChartNoAxesColumn } from "lucide-react";
+import { EmptyState, ErrorState } from "@/components/ui/ScreenState";
 import type { SseMessage } from "@/lib/sseClient.mjs";
 
 export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, appStatus }) => {
@@ -24,7 +26,7 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
   const [alertStreamError, setAlertStreamError] = useState<string | null>(null);
 
   // --- QUERY 1: HISTORIAL (Cacheado) ---
-  const { data: statsData, isLoading: loadingHistory } = useQuery({
+  const { data: statsData, isLoading: loadingHistory, error: historyError, refetch: refetchHistory } = useQuery({
     queryKey: ["stats", appId, timeRange], // Cache único por App y Rango
     queryFn: () => ReportService.getStats(appId, timeRange) as Promise<StatsReportDto>,
     enabled: timeRange !== "0", // No se ejecuta en modo Realtime
@@ -33,7 +35,7 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
   });
 
   // --- QUERY 2: REALTIME initial state ---
-  const { data: realtimeData, isLoading: loadingRealtime } = useQuery({
+  const { data: realtimeData, isLoading: loadingRealtime, error: realtimeError, refetch: refetchRealtime } = useQuery({
     queryKey: ["realtime", appId],
     queryFn: async () => {
       const data = await AppService.getStats(appId);
@@ -288,7 +290,9 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
           </div>
         </div>
         <TimeRangeSelector timeRange={timeRange} setTimeRange={setTimeRange} appStatus={appStatus} />
-        <RealtimeDashboard data={realtimeData || null} loading={loading} />
+        {realtimeError && !realtimeData
+          ? <ErrorState title="No se pudieron cargar las estadísticas." detail={realtimeError.message} onRetry={refetchRealtime} />
+          : <RealtimeDashboard data={realtimeData || null} loading={loading} />}
         <AlertDashboard
           data={displayedAlertData}
           loading={loadingAlerts}
@@ -327,12 +331,18 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
       {/* KPI Cards & Dashboards */}
       <div className="flex flex-col xl:flex-row gap-6">
         <div className="w-full xl:w-1/3">
-           <div className="grid grid-cols-1 lg:grid-cols-4 xl:grid-cols-2 gap-6 h-full">
-              <KPICard title="CPU" value={`${fmt(kpiMetrics.cpu.avg, 2)}%`} color={COLORS.cpu} loading={loading} stats={kpiMetrics.cpu} />
-              <KPICard title="Memoria" value={`${fmt(kpiMetrics.memory.avg, 2)}%`} color={COLORS.mem} loading={loading} stats={kpiMetrics.memory} />
-              <KPICard title="Disco L/E" value={`${fmt(kpiMetrics.diskIO.readTotal, 1)} / ${fmt(kpiMetrics.diskIO.writeTotal, 1)} MB`} color={COLORS.disk} loading={loading} />
-              <KPICard title="Red S/B" value={`${fmt(kpiMetrics.network.uploadTotal, 1)} / ${fmt(kpiMetrics.network.downloadTotal, 1)} MB`} color={COLORS.net} loading={loading} />
-           </div>
+          {historyError && !statsData ? (
+            <ErrorState title="No se pudieron cargar las estadísticas." detail={historyError.message} onRetry={refetchHistory} />
+          ) : !loading && !statsData?.data_points?.length ? (
+            <EmptyState icon={<ChartNoAxesColumn size={24} />} title="Sin mediciones en este período" description="Los datos aparecen mientras la aplicación está en ejecución." />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 gap-6 h-full">
+               <KPICard title="CPU" value={`${fmt(kpiMetrics.cpu.avg, 2)}%`} color={COLORS.cpu} loading={loading} stats={kpiMetrics.cpu} />
+               <KPICard title="Memoria" value={`${fmt(kpiMetrics.memory.avg, 2)}%`} color={COLORS.mem} loading={loading} stats={kpiMetrics.memory} />
+               <KPICard title="Disco L/E" value={`${fmt(kpiMetrics.diskIO.readTotal, 1)} / ${fmt(kpiMetrics.diskIO.writeTotal, 1)} MB`} color={COLORS.disk} loading={loading} />
+               <KPICard title="Red S/B" value={`${fmt(kpiMetrics.network.uploadTotal, 1)} / ${fmt(kpiMetrics.network.downloadTotal, 1)} MB`} color={COLORS.net} loading={loading} />
+            </div>
+          )}
         </div>
         <div className="w-full xl:w-2/3">
           <AlertDashboard

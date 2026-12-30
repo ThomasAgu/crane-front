@@ -1,7 +1,8 @@
 ﻿'use client'
 
 import { useEffect, useState } from 'react'
-import { Plus, Edit2, Trash2, AlertCircle, Loader } from 'lucide-react'
+import { BellRing, Plus, Edit2, Trash2 } from 'lucide-react'
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import { ActionService } from '@/lib/api/actionService'
 import { AlertService } from '@/lib/api/alertService'
 import { editorService } from '@/lib/editor/EditorService'
@@ -78,7 +79,7 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
       setAlerts(data)
     } catch (err) {
       console.error('Error loading alerts:', err)
-      setError('No se pudieron cargar las alertas desde el backend.')
+      setError(err instanceof Error ? err.message : 'Error desconocido.')
     } finally {
       setLoading(false)
     }
@@ -139,8 +140,6 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
       setFormMode(null)
       setEditingIndex(null)
       setCurrentAlert(null)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al guardar la alerta')
     } finally {
       setIsSubmitting(false)
     }
@@ -173,16 +172,6 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
         </Button>
       </div>
 
-      {error && (
-        <div className={styles.errorBanner}>
-          <AlertCircle size={18} />
-          <span>{error}</span>
-          <Button variant="ghost" size="sm" iconOnly aria-label="Cerrar el error" className="ml-auto" onClick={() => setError(null)}>
-            ×
-          </Button>
-        </div>
-      )}
-
       {formMode && currentAlert && (
         <AlertForm
           initialData={currentAlert}
@@ -196,20 +185,16 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
 
       <div className={styles.alertsContainer}>
         {loading ? (
-          <div className={styles.loaderContainer}>
-            <Loader size={32} className={styles.spinner} />
-            <p>Cargando alertas...</p>
-          </div>
+          <LoadingState label="Cargando las alertas…" />
+        ) : error ? (
+          <ErrorState title="No se pudieron cargar las alertas." detail={error} onRetry={loadAlertsFromBackend} />
         ) : alerts.length === 0 ? (
-          <div className={styles.emptyState}>
-            <AlertCircle size={48} />
-            <h3>No hay alertas definidas</h3>
-            <p>Añade una alerta para que el backend la reciba cuando crees la aplicación.</p>
-            <Button onClick={handleCreateClick}>
+          <EmptyState icon={<BellRing size={24} />} title="No hay alertas definidas" description="Añade una alerta para que se cree junto con la aplicación.">
+            <Button size="sm" onClick={handleCreateClick}>
               <Plus size={16} />
               Crear alerta
             </Button>
-          </div>
+          </EmptyState>
         ) : (
           <div className={styles.alertsList}>
             {alerts.map((alert, index) => (

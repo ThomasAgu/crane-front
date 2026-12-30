@@ -6,6 +6,7 @@ export function useProfile(userId: string) {
   const [user, setUser] = useState<UserDataDtoDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,7 +39,7 @@ export function useProfile(userId: string) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [attempt, userId]);
 
-  return { user, loading, error };
+  return { user, loading, error, reload: () => setAttempt((current) => current + 1) };
 }

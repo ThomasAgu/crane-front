@@ -3,6 +3,7 @@
 import { TaskDto } from '@/lib/dto/TaskDto';
 import { ListTodo, Trash2 } from 'lucide-react';
 import Button from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/ScreenState";
 import styles from './groups.module.css';
 
 interface TaskGridProps {
@@ -12,13 +13,7 @@ interface TaskGridProps {
 
 export default function TaskGrid({ tasks, onDelete }: TaskGridProps) {
   if (tasks.length === 0) {
-    return (
-      <div className={styles.emptyState}>
-        <span className={styles.emptyStateIcon}><ListTodo size={24} /></span>
-        <h2>Aún no hay tareas</h2>
-        <p>Crea una tarea para planificar el trabajo de tus grupos.</p>
-      </div>
-    );
+    return <EmptyState icon={<ListTodo size={24} />} title="Aún no hay tareas" description="Crea una tarea para planificar el trabajo de tus grupos." />;
   }
 
   return (

@@ -2,7 +2,7 @@ import React, { FC } from "react";
 import { Activity, ArrowDownToLine, ArrowUpFromLine, Database, HardDrive, Network, Server } from "lucide-react";
 import { COLORS, fmt } from "./statsUtils";
 import { ContainerStatsDto } from "@/lib/dto/ContainerStats";
-import Loader from "@/components/ui/Loader";
+import { EmptyState, LoadingState } from "@/components/ui/ScreenState";
 
 interface RealtimeDashboardProps {
   data: ContainerStatsDto[] | null;
@@ -14,29 +14,9 @@ interface RealtimeDashboardProps {
  * Displays current container stats (when timeRange is 0)
  */
 export const RealtimeDashboard: FC<RealtimeDashboardProps> = ({ data, loading }) => {
-  if (loading && !data) {
-    return (
-      <div className="flex min-h-[320px] w-full items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="flex flex-col items-center gap-4">
-          <div className="mb-1 text-sm font-medium text-slate-600">Cargando estadísticas en tiempo real...</div>
-          <Loader loading={loading} width={50} height={50}/>
-        </div>
-      </div>
-    );
-  }
-
-  if (!data || data?.length === 0) {
-    return (
-      <div className="flex min-h-[320px] w-full items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
-            <Server size={22} />
-          </div>
-          <div className="text-lg font-semibold text-slate-800">La aplicación no está ejecutándose</div>
-          <div className="mt-2 text-sm text-slate-500">No se pudo conectar con ningún contenedor.</div>
-        </div>
-      </div>
-    );
+  if (loading && !data) return <LoadingState label="Cargando estadísticas en tiempo real…" />;
+  if (!data?.length) {
+    return <EmptyState icon={<Server size={22} />} title="La aplicación no está ejecutándose" description="No se encontró ningún contenedor activo." />;
   }
 
   return (

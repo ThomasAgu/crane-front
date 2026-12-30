@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import NavBar from "@/components/layout/NavBar";
-import Loader from "@/components/ui/Loader";
+import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import { Plus } from "lucide-react";
 import { useGroups } from "@/hooks/useGroups";
@@ -31,12 +31,13 @@ export default function GroupsPage() {
   
   const {
     groups,
+    loadError,
     loading,
     fetchGroups,
     createGroup,
     deleteGroup,
   } = useGroups();
-  const { createTask, deleteTask, fetchTasks, tasks, tasksLoading } = useTasks();
+  const { createTask, deleteTask, fetchTasks, tasks, tasksError, tasksLoading } = useTasks();
 
   const { alertState, showAlert, handleCloseAlert } = useAlert();
 
@@ -141,14 +142,6 @@ export default function GroupsPage() {
     return task?.name || "Tarea";
   };
 
-  if (loading || tasksLoading) {
-    return (
-        <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
-          <Loader loading={loading || tasksLoading} width={50} height={50} />
-        </div>
-      );
-  }
-
   return (
     <NavBar>
       <div className={styles.mainContent}>
@@ -179,7 +172,7 @@ export default function GroupsPage() {
           aria-pressed={activeTab === "groups"}
           onClick={() => setActiveTab("groups")}
         >
-          Grupos <span className={styles.tabCount}>{groups.length}</span>
+          Grupos {!loading && !loadError && <span className={styles.tabCount}>{groups.length}</span>}
         </button>
         <button
           type="button"
@@ -187,22 +180,20 @@ export default function GroupsPage() {
           aria-pressed={activeTab === "tasks"}
           onClick={() => setActiveTab("tasks")}
         >
-          Tareas <span className={styles.tabCount}>{tasks.length}</span>
+          Tareas {!tasksLoading && !tasksError && <span className={styles.tabCount}>{tasks.length}</span>}
         </button>
       </div>
 
       <div className={styles.tabContent}>
         {activeTab === "groups" && (
-          <GroupGrid
-            groups={groups}
-            onDelete={handleDeleteGroup}
-          />
+          loading ? <LoadingState label="Cargando los grupos…" />
+            : loadError ? <ErrorState title="No se pudieron cargar los grupos." detail={loadError} onRetry={fetchGroups} />
+              : <GroupGrid groups={groups} onDelete={handleDeleteGroup} />
         )}
         {activeTab === "tasks" && (
-          <TaskGrid
-            tasks={tasks}
-            onDelete={handleDeleteTask}
-          />
+          tasksLoading ? <LoadingState label="Cargando las tareas…" />
+            : tasksError ? <ErrorState title="No se pudieron cargar las tareas." detail={tasksError} onRetry={fetchTasks} />
+              : <TaskGrid tasks={tasks} onDelete={handleDeleteTask} />
         )}
       </div>
 
