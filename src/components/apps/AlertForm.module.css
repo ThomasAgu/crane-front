@@ -1,35 +1,7 @@
-.formContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  
-}
-
-.formHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 12px;
-}
-
-.formTitle {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #333;
-}
-
 .formContent {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-height: 70vh;
-  overflow-y: auto;
 }
 
 .fieldGroup {
@@ -114,11 +86,3 @@
   display: flex;
   align-items: center;
   gap: 4px;}
-
-.formFooter {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  border-top: 1px solid #eee;
-  padding-top: 12px;
-}

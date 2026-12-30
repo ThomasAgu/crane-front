@@ -327,6 +327,20 @@ describe("detalle de una aplicación", () => {
     expect(document.querySelector("form")).toBeInTheDocument();
   });
 
+  it("al fallar una alerta deja el formulario abierto con el error", async () => {
+    open(<AppPage />, { "PATCH /alert/1/alert/1": Response.json({ detail: "Expresión rechazada" }, { status: 422 }) });
+    await userEvent.click(await screen.findByRole("button", { name: "Alertas" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Editar la alerta CaidaPropia" }));
+    const dialog = screen.getByRole("dialog", { name: "Editar alerta" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Actualizar" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Expresión rechazada");
+    expect(screen.queryByText(/exitosamente/)).not.toBeInTheDocument();
+    stubApi({ ...api, "PATCH /alert/1/alert/1": alert });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Actualizar" }));
+    expect(await screen.findByText(/actualizada exitosamente/)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("muestra los escenarios", async () => {
     open(<AppPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Escenarios" }));
@@ -378,6 +392,18 @@ describe("laboratorio", () => {
     }
     await userEvent.click(screen.getByRole("button", { name: "Alertas" }));
     await userEvent.click(screen.getByRole("button", { name: "Configuracion" }));
+
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const copy = vi.fn(async () => {}).mockRejectedValueOnce(new Error("sin permiso"));
+    vi.stubGlobal("navigator", { userAgent: "", clipboard: { writeText: copy } });
+    await userEvent.click(screen.getByRole("button", { name: "Ver Makefile" }));
+    const makefile = screen.getByRole("dialog", { name: "Makefile" });
+    await userEvent.click(within(makefile).getByRole("button", { name: "Copiar" }));
+    expect(within(makefile).getByRole("alert")).toHaveTextContent("No se pudo copiar");
+    await userEvent.click(within(makefile).getByRole("button", { name: "Copiar" }));
+    expect(within(makefile).getByRole("button", { name: "Copiado" })).toBeInTheDocument();
+    await userEvent.click(within(makefile).getAllByRole("button", { name: "Cerrar" })[1]);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.contextMenu(document.querySelector('.react-flow__node[data-id="service-0"]')!);
   });
 });

@@ -10,8 +10,9 @@ import type { SelectedAppMode } from "@/hooks/useLaboratory";
 import { validateAppConfiguration } from "@/lib/validators/AppConfigurationValidator";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import styles from "./ConfigurationEditor.module.css";
-import { FileText, Copy, Save, X } from "lucide-react";
+import { Check, FileText, Copy, Save } from "lucide-react";
 import Button from "@/components/ui/Button";
+import Modal, { ModalActions } from "@/components/ui/Modal";
 import CreationModal from "@/components/laboratory/CreationModal";
 
 const ConfigurationEditor: React.FC<{
@@ -33,6 +34,7 @@ const ConfigurationEditor: React.FC<{
 }) => {
   const [showMakefile, setShowMakefile] = useState(false);
   const [makefileContent, setMakefileContent] = useState("");
+  const [makefileCopy, setMakefileCopy] = useState<"idle" | "copied" | "error">("idle");
   const [saveAsNewTemplate, setSaveAsNewTemplate] = useState(false);
   const [templateConversionLocked, setTemplateConversionLocked] = useState(false);
   const isTemplate =
@@ -134,17 +136,6 @@ const ConfigurationEditor: React.FC<{
     setTemplateConversionLocked(false);
   }, [selectedApp?.id, selectedAppMode]);
 
-  useEffect(() => {
-    if (!showMakefile) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setShowMakefile(false);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showMakefile]);
-
   const handleCreateApp = async () => {
     const prepared = await prepareAndValidateApp();
     if (!prepared) return;
@@ -223,7 +214,18 @@ const ConfigurationEditor: React.FC<{
     const payload = editorService.exportAppDto();
     const mf = editorService.generateMakefileFromApp(payload);
     setMakefileContent(mf);
+    setMakefileCopy("idle");
     setShowMakefile(true);
+  };
+
+  const handleCopyOpenMakefile = async () => {
+    try {
+      await navigator.clipboard.writeText(makefileContent);
+      setMakefileCopy("copied");
+    } catch (error) {
+      console.error(error);
+      setMakefileCopy("error");
+    }
   };
 
   const handleCopyMakefile = async () => {
@@ -342,83 +344,17 @@ const ConfigurationEditor: React.FC<{
       />
 
       {showMakefile && (
-        <div
-          className={styles.makefileOverlay}
-          onClick={() => setShowMakefile(false)}
-          role="presentation"
-        >
-          <div
-            className={styles.makefileModal}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="makefile-title"
-          >
-            <header className={styles.makefileHeader}>
-              <div className={styles.makefileHeading}>
-                <span className={styles.makefileIcon}>
-                  <FileText size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 id="makefile-title" className={styles.makefileTitle}>Makefile</h3>
-                  <p className={styles.makefileSubtitle}>Configuración generada para tu aplicación</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className={styles.makefileClose}
-                onClick={() => setShowMakefile(false)}
-                aria-label="Cerrar vista del Makefile"
-                title="Cerrar"
-              >
-                <X size={20} aria-hidden="true" />
-              </button>
-            </header>
-
-            <div className={styles.codeToolbar}>
-              <span className={styles.fileIndicator}>
-                <span className={styles.fileDot} />
-                Makefile
-              </span>
-              <span className={styles.lineCount}>
-                {makefileContent.split("\n").length} líneas
-              </span>
-            </div>
-
-            <pre className={styles.makefileCode}>
-              <code>{makefileContent}</code>
-            </pre>
-
-            <footer className={styles.makefileFooter}>
-              <span className={styles.footerHint}>Podes verlo mas adelante.</span>
-              <div className={styles.makefileActions}>
-                <button
-                  type="button"
-                  className={styles.copyMakefileButton}
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(makefileContent);
-                      showAlert("Makefile copiado al portapapeles.", "success", "Copiado Exitoso");
-                    } catch (error) {
-                      console.error(error);
-                      showAlert("No se pudo copiar el Makefile. Inténtalo de nuevo.", "error", "Error al Copiar");
-                    }
-                  }}
-                >
-                  <Copy size={17} aria-hidden="true" />
-                  Copiar
-                </button>
-                <button
-                  type="button"
-                  className={styles.closeMakefileButton}
-                  onClick={() => setShowMakefile(false)}
-                >
-                  Cerrar
-                </button>
-              </div>
-            </footer>
-          </div>
-        </div>
+        <Modal title="Makefile" description="Configuración generada para tu aplicación." size="xl" onClose={() => setShowMakefile(false)} closeOnBackdrop>
+          <pre className={styles.makefileCode} tabIndex={0} aria-label="Contenido del Makefile"><code>{makefileContent}</code></pre>
+          {makefileCopy === "error" && <p role="alert" className="mt-2 text-sm text-red-700">No se pudo copiar el Makefile. Intentalo de nuevo.</p>}
+          <ModalActions>
+            <Button variant="secondary" onClick={() => setShowMakefile(false)}>Cerrar</Button>
+            <Button onClick={() => void handleCopyOpenMakefile()}>
+              {makefileCopy === "copied" ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+              {makefileCopy === "copied" ? "Copiado" : "Copiar"}
+            </Button>
+          </ModalActions>
+        </Modal>
       )}
       <CreationModal open={isCreating} />
     </div>

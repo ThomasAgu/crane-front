@@ -107,7 +107,8 @@ export default function UserInviteInput({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && isOpen) {
+      e.preventDefault();
       setIsOpen(false);
     }
   };

@@ -73,6 +73,7 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
   }
 
   const handleFormCancel = () => {
+    setError(null)
     setFormMode(null)
     setEditingAlert(null)
   }
@@ -89,28 +90,18 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
         await AlertService.update(appId, editingAlert.id, payload)
       }
       await fetchAlerts()
+      const created = formMode === 'create'
       setFormMode(null)
       setEditingAlert(null)
+      showAlert(
+        created ? "La alerta ha sido creada exitosamente." : "La alerta ha sido actualizada exitosamente.",
+        created ? "success" : "info",
+        created ? "Creada" : "Actualizada"
+      )
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error al guardar la alerta'
-      setError(errorMessage)
+      setError(err instanceof Error ? err.message : 'Error al guardar la alerta')
     } finally {
       setIsSubmitting(false)
-      if (formMode === 'create') {
-        showAlert(
-          "La alerta ha sido creada exitosamente.",
-          "success",
-          "Creada"
-      );
-      } else {
-        showAlert(
-          "La alerta ha sido actualizada exitosamente.",
-          "info",
-          "Actualizada"
-        );  
-     
-      
-      }
     }
   }
 
@@ -149,7 +140,7 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
         </Button>
       </div>
 
-      {error && (
+      {error && !formMode && (
         <div className={styles.errorBanner}>
           <AlertCircle size={18} />
           <span>{error}</span>
@@ -163,18 +154,15 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
       )}
 
       {formMode && (
-        <div className={styles.formOverlay}>
-          <div className={styles.formWrapper}>
-            <AlertForm
-              initialData={editingAlert || undefined}
-              onSubmit={handleFormSubmit}
-              onCancel={handleFormCancel}
-              isLoading={isSubmitting}
-              isEditing={formMode === 'edit'}
-              actions={actions}
-            />
-          </div>
-        </div>
+        <AlertForm
+          initialData={editingAlert || undefined}
+          onSubmit={handleFormSubmit}
+          onCancel={handleFormCancel}
+          isLoading={isSubmitting}
+          isEditing={formMode === 'edit'}
+          actions={actions}
+          error={error}
+        />
       )}
 
       {deleteModal.active && deleteModal.alert && (

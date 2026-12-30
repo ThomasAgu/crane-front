@@ -134,6 +134,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* Los azules de CRANE: también cambian las clases blue-* de Tailwind. */
 @theme static {
   --color-blue-50: #eef2ff;

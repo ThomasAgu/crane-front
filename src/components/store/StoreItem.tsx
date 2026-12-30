@@ -137,7 +137,6 @@ export const AppItem: React.FC<AppItemProps> = ({
           itemType="repositorio"
           deleteFunction={handleConfirmDelete}
           setActive={setShowDeleteModal}
-          portal
         />
       )}
     </div>

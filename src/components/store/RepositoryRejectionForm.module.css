@@ -1,50 +1,6 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1300;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgb(15 23 42 / 58%);
-  backdrop-filter: blur(3px);
-}
-
-.modal {
-  width: min(100%, 460px);
-  overflow: hidden;
-  border: 1px solid rgb(15 23 42 / 8%);
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 20px 54px rgb(15 23 42 / 24%);
-}
-
-.header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 20px;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.header h2 {
-  margin: 0;
-  color: #172554;
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-
-.header p {
-  margin: 4px 0 0;
-  color: #64748b;
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
-
 .form {
   display: grid;
   gap: 9px;
-  padding: 18px 20px 20px;
 }
 
 .form label {
@@ -75,24 +31,4 @@
   margin: 0;
   color: #b91c1c;
   font-size: 0.825rem;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 9px;
-  margin-top: 9px;
-  padding-top: 15px;
-  border-top: 1px solid #e5e7eb;
-}
-
-@media (max-width: 480px) {
-  .header {
-    padding: 16px;
-  }
-
-  .form {
-    padding: 16px;
-  }
 }
