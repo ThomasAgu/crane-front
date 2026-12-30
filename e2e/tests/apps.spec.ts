@@ -70,3 +70,24 @@ test("mientras Docker trabaja para un usuario, los demás siguen usando CRANE", 
   expect(stopped).toBe(false);
   await stopping;
 });
+
+test("escala una app y explica por qué no puede con un puerto fijo", async ({ crane }) => {
+  const user = await crane.createUser("Autor");
+  const scalable = await deployApp(user, {}, {}, { max_scale: 2 });
+  const fixed = await deployApp(user, {}, { ports: ["8082:80"] }, { max_scale: 2 });
+  const page = await crane.open(user);
+  const scale = () => page.getByRole("button", { name: "Escalar" });
+  await expect(scale()).toHaveCount(2);
+
+  // Las tarjetas salen en el orden en que se crearon.
+  await scale().first().click();
+  await expect(page.getByText("La aplicación se escaló.")).toBeVisible({ timeout: 30_000 });
+  await scale().last().click();
+  await expect(page.getByText(/usa el puerto fijo 8082/)).toBeVisible();
+  expect(await user.api.call("GET", "/apps/")).toMatchObject([
+    { id: scalable.id, current_scale: 2 }, { id: fixed.id, current_scale: 1, status: "Running" },
+  ]);
+  // Detenerla e iniciarla no pierde las réplicas.
+  await user.api.call("POST", `/apps/${scalable.id}/stop`);
+  await user.api.call("POST", `/apps/${scalable.id}/start`);
+});

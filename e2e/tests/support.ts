@@ -50,9 +50,9 @@ export const goTo = (page: Page, section: string) =>
   page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: section }).click();
 
 /** Crea y pone en marcha una app sin pasar por el laboratorio. */
-export const deployApp = (user: User, environment: Record<string, string> = {}, service: object = {}) =>
+export const deployApp = (user: User, environment: Record<string, string> = {}, service: object = {}, app: object = {}) =>
   user.api.call<Named>("POST", "/apps/", {
-    name: unique("app"), environment, services: [{ name: "web", image: IMAGE, environment, ...service }],
+    name: unique("app"), environment, services: [{ name: "web", image: IMAGE, environment, ...service }], ...app,
   });
 
 async function authenticate(request: APIRequestContext, path: string, data: object) {

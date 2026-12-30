@@ -8,7 +8,9 @@ import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 import NavBar from "@/components/layout/NavBar";
 import { RequirePermission } from "@/components/layout/RequirePermission";
+import { ActionService } from "@/lib/api/actionService";
 import { RepositoryService } from "@/lib/api/repositoryService";
+import type { ActionDto } from "@/lib/dto/ActionDto";
 import type { PublishedAppDto } from "@/lib/dto/AppDto";
 import type { RepositoryDto } from "@/lib/dto/RepositoryDto";
 import ServiceCard from "@/components/apps/ServiceCard";
@@ -26,6 +28,7 @@ export default function StoreItemDetail() {
   const router = useRouter();
   const [repository, setRepository] = useState<RepositoryDto | null>(null);
   const [app, setApp] = useState<PublishedAppDto | null>(null);
+  const [actions, setActions] = useState<ActionDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const { alertState, showAlert, handleCloseAlert } = useAlert();
@@ -54,6 +57,11 @@ export default function StoreItemDetail() {
   useEffect(() => {
     loadDetails();
   }, [loadDetails]);
+
+  useEffect(() => {
+    // Sin esto las acciones de las alertas se ven con su nombre interno, pero la página sirve igual.
+    ActionService.get_all().then(setActions).catch((requestError) => console.error("Error al cargar las acciones:", requestError));
+  }, []);
 
   const moderate = async (action: "approve" | "reject", rejectionMessage?: string) => {
     if (!repository) return;
@@ -170,7 +178,7 @@ export default function StoreItemDetail() {
           <p>Los valores están ocultos porque pueden contener contraseñas.</p>
         </section>
 
-        {app.alerts?.length ? <section className={styles.detailSection}><h2>Alertas ({app.alerts.length})</h2><div className={styles.alertDetailList}>{app.alerts.map((alert) => <AlertCard key={alert.id} alert={alert} />)}</div></section> : null}
+        {app.alerts?.length ? <section className={styles.detailSection}><h2>Alertas ({app.alerts.length})</h2><div className={styles.alertDetailList}>{app.alerts.map((alert) => <AlertCard key={alert.id} alert={alert} actions={actions} />)}</div></section> : null}
 
         {showRejectionForm && repository.state === "pending" && (
           <RepositoryRejectionForm

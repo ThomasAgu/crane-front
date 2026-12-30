@@ -183,7 +183,7 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
         {!loading && !loadError && alerts.length > 0 && (
           <div className={styles.alertsList}>
             {alerts.map((alert) => (
-              <AlertCard key={alert.id} alert={alert} onEdit={handleEditClick} onDelete={handleDeleteClick} disabled={isSubmitting} />
+              <AlertCard key={alert.id} alert={alert} actions={actions} onEdit={handleEditClick} onDelete={handleDeleteClick} disabled={isSubmitting} />
             ))}
           </div>
         )}

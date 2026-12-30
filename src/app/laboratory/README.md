@@ -45,6 +45,12 @@ Abstracciones de almacenamiento que garantizan la persistencia del estado de los
 
 El editor de alertas permite definir reglas que se evalúan mientras la aplicación está corriendo. Cada alerta es una expresión en PromQL: si el resultado es verdadero, la alerta se dispara. 
 
+Cada alerta puede hacer algo al activarse y otra cosa al resolverse:
+
+* **Recuperar:** iniciar, reiniciar o detener la aplicación.
+* **Escalar:** sumar una réplica, hasta el máximo que definiste, o volver al mínimo. Para tener réplicas, los servicios no pueden usar un puerto fijo de la computadora: escribí `80` en lugar de `8080:80`.
+* **Avisar:** mandarte una notificación a vos o a los administradores. También llega por email si CRANE tiene una cuenta configurada.
+
 Las plantillas no se ejecutan, así que no guardan alertas.
 
 ## 4. Ciclo de Vida: Del Canvas al Despliegue
