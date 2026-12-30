@@ -111,7 +111,7 @@ export default function ScenarioPanel({ app }: { app: AppDto }) {
       </header>
 
       {loading ? (
-        <LoadingState label="Cargando escenarios…" />
+        <LoadingState label="Cargando escenarios…" shape="cards" />
       ) : catalogError ? (
         <ErrorState title="No se pudieron cargar los escenarios." detail={catalogError} onRetry={reload} />
       ) : scenarios.length === 0 ? (

@@ -127,7 +127,7 @@ export const RolePermissionsTable = ({ roles, roleId, onRoleChange, pendingChang
       ) : loadError ? (
         <ErrorState title="No se pudieron cargar los permisos." detail={loadError} onRetry={() => loadRole(role.id)} />
       ) : assigned?.roleId !== role.id ? (
-        <LoadingState label="Cargando los permisos…" />
+        <LoadingState label="Cargando los permisos…" shape="list" />
       ) : (
         <>
           {isAdminRole && <p className={styles.note}>A este rol no se le pueden quitar permisos, para no perder el acceso a la administración.</p>}

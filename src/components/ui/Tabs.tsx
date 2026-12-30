@@ -54,7 +54,7 @@ export default function Tabs<T extends string>({ label, tabs, value, onChange, c
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${value}`}>{children}</div>
+      <div key={value} className="enter" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${value}`}>{children}</div>
     </>
   );
 }

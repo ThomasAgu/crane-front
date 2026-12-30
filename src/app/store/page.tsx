@@ -11,6 +11,7 @@ import { RequirePermission } from "@/components/layout/RequirePermission";
 import { PendingItem } from "@/components/store/PendingItem";
 import Button from "@/components/ui/Button";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
+import { animateLayout } from "@/lib/animateLayout";
 
 export default function Store() {
   const {
@@ -96,9 +97,9 @@ export default function Store() {
           search={searchTerm}
           onSearchChange={setSearchTerm}
           sort={sort}
-          onSortChange={setSort}
+          onSortChange={(next) => void animateLayout(() => setSort(next))}
           onlyFavourites={onlyFavourites}
-          onOnlyFavouritesChange={setOnlyFavourites}
+          onOnlyFavouritesChange={(only) => void animateLayout(() => setOnlyFavourites(only))}
           images={allDockerImages}
           selectedImages={selectedDockerImages}
           onSelectedImagesChange={setSelectedDockerImages}
@@ -116,7 +117,7 @@ export default function Store() {
         </StoreControls>
 
         {loading ? (
-          <LoadingState label="Cargando el repositorio…" />
+          <LoadingState label="Cargando el repositorio…" shape="cards" />
         ) : loadError ? (
           <ErrorState title="No se pudo cargar el repositorio." detail={loadError} onRetry={fetchRepositories} />
         ) : displayedItems.length === 0 ? (
@@ -133,7 +134,7 @@ export default function Store() {
             <EmptyState icon={<Library size={24} />} title="Todavía no hay publicaciones" description="Publicá una aplicación desde Inicio para compartirla con la comunidad." />
           )
         ) : (
-          <div className={styles.appList}>
+          <div key={String(showPending)} className={`${styles.appList} enter`}>
             {displayedItems.map((item) => {
               if (showPending) {
                 return (

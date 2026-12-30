@@ -178,7 +178,7 @@ describe("páginas", () => {
       await userEvent.click(await screen.findByRole("button", { name }));
       expect(await screen.findByText(new RegExp(message))).toBeInTheDocument();
     }
-    expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Cargando")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Iniciar" })).toBeInTheDocument();
     expect(calls.filter(({ request }) => request.startsWith("POST /apps/1/"))).toHaveLength(4);
     expect(navigation.push).not.toHaveBeenCalled();
@@ -194,7 +194,7 @@ describe("páginas", () => {
 
   it("inicio sin aplicaciones", async () => {
     open(<HomePage />, { "GET /apps": [] });
-    await waitFor(() => expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByLabelText("Cargando")).not.toBeInTheDocument());
     expect(screen.queryByRole("heading", { name: "Aplicaciones" })).not.toBeInTheDocument();
   });
 
@@ -498,7 +498,7 @@ describe("detalle de una aplicación", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     open(<AppPage />, { "GET /apps/1": Response.json({ detail: "App not found" }, { status: 404 }) });
     expect(await screen.findByRole("alert")).toHaveTextContent("App not found");
-    expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Cargando")).not.toBeInTheDocument();
     stubApi(api);
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(await screen.findByRole("heading", { name: "tienda" })).toBeInTheDocument();

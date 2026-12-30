@@ -1,28 +1,11 @@
-import { Oval } from 'react-loader-spinner'
+import { LoaderCircle } from 'lucide-react';
 
-export default function Loader({
-  loading,
-  width = 20,
-  height = 20,
-}: {
-  loading?: boolean
-  width?: number
-  height?: number
-}) {
+interface LoaderProps {
+  loading?: boolean;
+  width?: number;
+}
+
+export default function Loader({ loading, width = 20 }: LoaderProps) {
   if (!loading) return null;
-
-  return (
-    <Oval
-      height={height}
-      width={width}
-      color="#3259E6"
-      wrapperStyle={{}}
-      wrapperClass=""
-      visible={loading}
-      ariaLabel="oval-loading"
-      secondaryColor="#34363B"
-      strokeWidth={2}
-      strokeWidthSecondary={2}
-    />
-  )
+  return <LoaderCircle size={width} className="animate-spin text-blue-600" role="status" aria-label="Cargando" />;
 }

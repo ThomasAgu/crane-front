@@ -40,7 +40,7 @@ export const AppItem: React.FC<AppItemProps> = ({ item, onVote, onToggleFavorite
   };
 
   return (
-    <article className={styles.card}>
+    <article className={styles.card} data-transition={`repository-${item.id}`}>
       <div className={styles.header}>
         <span className={`${styles.icon} ${isTemplate ? styles.template : ''}`} aria-hidden="true">
           {isTemplate ? <LayoutTemplate size={20} /> : <AppWindow size={20} />}

@@ -31,7 +31,7 @@ export const PendingItem: React.FC<PendingItemProps> = ({ item, onApprove, onRej
   };
   
   return (
-    <article className={`${styles.card} ${styles.pending}`}>
+    <article className={`${styles.card} ${styles.pending}`} data-transition={`repository-${item.id}`}>
       <div className={styles.header}>
         <span className={`${styles.icon} ${isTemplate ? styles.template : ''}`} aria-hidden="true">
           {isTemplate ? <LayoutTemplate size={20} /> : <AppWindow size={20} />}

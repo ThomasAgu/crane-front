@@ -4,6 +4,7 @@ import { RepositoryService } from "@/lib/api/repositoryService";
 import type { onHoldRepositoryDto, RepositoryDto } from "@/lib/dto/RepositoryDto";
 import type { SortType } from "@/lib/types/SortType";
 import { parseApiDate } from "@/lib/dates";
+import { animateLayout } from "@/lib/animateLayout";
 
 export function useStore() {
   const router = useRouter();
@@ -129,19 +130,25 @@ export function useStore() {
 
   const handleApprove = useCallback(async (appId: number) => {
     const updatedItem = await RepositoryService.approveRepository(appId.toString());
-    setOnHoldStoreItems((currentItems) => currentItems.filter((item) => item.id !== appId));
-    setStoreItems((currentItems) => [...currentItems, updatedItem]);
+    await animateLayout(() => {
+      setOnHoldStoreItems((currentItems) => currentItems.filter((item) => item.id !== appId));
+      setStoreItems((currentItems) => [...currentItems, updatedItem]);
+    });
   }, []);
 
   const handleReject = useCallback(async (appId: number, message: string) => {
     await RepositoryService.rejectRepository(appId.toString(), message);
-    setOnHoldStoreItems((currentItems) => currentItems.filter((item) => item.id !== appId));
+    await animateLayout(() => {
+      setOnHoldStoreItems((currentItems) => currentItems.filter((item) => item.id !== appId));
+    });
   }, []);
 
   const handleDeleteRepository = useCallback(async (repositoryId: number) => {
     await RepositoryService.deleteRepository(repositoryId.toString());
-    setStoreItems((currentItems) => currentItems.filter((item) => item.id !== repositoryId));
-    setOnHoldStoreItems((currentItems) => currentItems.filter((item) => item.id !== repositoryId));
+    await animateLayout(() => {
+      setStoreItems((currentItems) => currentItems.filter((item) => item.id !== repositoryId));
+      setOnHoldStoreItems((currentItems) => currentItems.filter((item) => item.id !== repositoryId));
+    });
   }, []);
 
   return {

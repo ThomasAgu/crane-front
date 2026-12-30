@@ -26,7 +26,7 @@ export const KPICard: FC<KPICardProps> = ({ title, value, stats, color, loading 
     <div className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: color }} />
     {loading && (
       <div className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-white/80 backdrop-blur-[1px]">
-        <Loader loading={loading} width={40} height={40} />
+        <Loader loading={loading} width={40} />
       </div>
     )}
 

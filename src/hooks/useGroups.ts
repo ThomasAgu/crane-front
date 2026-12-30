@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { GroupService } from '@/lib/api/groupService';
 import type { GroupCreateDto, GroupDto, GroupDtoDetails, UserGroupDto } from '@/lib/dto/GroupDto';
 import type { TaskDetailsDto } from '@/lib/dto/TaskDto';
+import { animateLayout } from "@/lib/animateLayout";
 
 export function useGroups() {
   const [groups, setGroups] = useState<GroupDto[]>([]);
@@ -102,7 +103,7 @@ export function useGroups() {
     try {
       await GroupService.deleteGroup(id);
       const groupId = Number(id);
-      setGroups((currentGroups) => currentGroups.filter((group) => group.id !== groupId));
+      await animateLayout(() => setGroups((currentGroups) => currentGroups.filter((group) => group.id !== groupId)));
       setSelectedGroup((currentGroup) => currentGroup?.id === groupId ? null : currentGroup);
     } catch (requestError) {
       setError('Error al eliminar el grupo');

@@ -10,19 +10,19 @@ export default function HomePage() {
   const { apps, loading, error, refreshApps, removeApp } = useApps();
 
   const render = () => {
-    if (loading) return <LoadingState label="Cargando tus aplicaciones…" />;
+    if (loading) return <LoadingState label="Cargando tus aplicaciones…" shape="page" />;
     if (error && apps.length === 0) return <ErrorState title={error} onRetry={refreshApps} />;
 
     if (apps.length === 0) {
       return (
-        <div className={styles.noAppsContainer}>
+        <div className={`${styles.noAppsContainer} enter`}>
           <EmptyHomeDashboard />
         </div>
       );
     }
 
     return (
-      <div className={styles.appsContainer}>
+      <div className={`${styles.appsContainer} enter`}>
         <header className={styles.homeHeader}>
           <p className={styles.homeEyebrow}>CRANE · Aplicaciones</p>
           <h1 className={styles.homeTitle}>Aplicaciones</h1>

@@ -92,7 +92,7 @@ const NotificationBell = ({ expanded }: NotificationBellProps) => {
         <section
           role="dialog"
           aria-label="Notificaciones"
-          className={`absolute z-50 flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 shadow-2xl shadow-slate-950/40 ${
+          className={`enter absolute z-50 flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 shadow-2xl shadow-slate-950/40 ${
             expanded
               ? 'bottom-[calc(100%+0.75rem)] left-0 w-full'
               : 'bottom-0 left-[calc(100%+0.75rem)] w-[min(360px,calc(100vw-6rem))]'

@@ -33,7 +33,7 @@ export default function ProfileView({ userId }: ProfileViewProps) {
     };
   }, [repositories, user]);
 
-  if (loading) return <LoadingState label="Cargando el perfil…" />;
+  if (loading) return <LoadingState label="Cargando el perfil…" shape="detail" />;
   if (error || !user) return <ErrorState title={error || 'Perfil no disponible.'} onRetry={reload} />;
 
   const initials = (user.full_name || user.email || 'U')
@@ -44,7 +44,7 @@ export default function ProfileView({ userId }: ProfileViewProps) {
     .join('') || 'U';
 
   return (
-    <main className="min-h-screen bg-[var(--background)] px-6 py-10 text-slate-900">
+    <main className="enter min-h-screen bg-[var(--background)] px-6 py-10 text-slate-900">
       <div className="mx-auto max-w-6xl space-y-8">
         <section className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-white to-blue-50 shadow-xl shadow-slate-300/30">
           <div className="flex flex-col gap-6 border-b border-slate-200 px-6 py-8 md:flex-row md:items-center md:justify-between">

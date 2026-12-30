@@ -21,7 +21,7 @@ export default function GroupCard({ group, canDelete, onDelete }: GroupCardProps
   const totalMembers = group.user_groups?.length || 0;
 
   return (
-    <article className={styles.groupCard}>
+    <article className={styles.groupCard} data-transition={`group-${group.id}`}>
       <Link href={`/groups/${group.id}`} className={styles.groupCardLink}>
         <div className={styles.cardHeader}>
           <span className={styles.groupCardIcon}><Users size={19} /></span>

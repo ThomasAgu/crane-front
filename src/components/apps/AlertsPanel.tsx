@@ -165,7 +165,7 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
       )}
 
       <div className={styles.alertsContainer}>
-        {loading && <LoadingState label="Cargando las alertas…" />}
+        {loading && <LoadingState label="Cargando las alertas…" shape="list" />}
 
         {!loading && loadError && (
           <ErrorState title="No se pudieron cargar las alertas." detail={loadError} onRetry={fetchAlerts} />
