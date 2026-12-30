@@ -15,8 +15,8 @@ test("un profesor crea un grupo, suma a un alumno y le asigna una tarea", async 
   await groupForm.getByLabel("Descripción").fill("Primer cuatrimestre");
   await groupForm.getByLabel("Agregar usuarios").fill(student.email);
   await groupForm.getByRole("button", { name: student.email }).click();
-  // La lista de sugerencias queda abierta y al cerrarse mueve el botón: sin esto se pierde el primer clic.
-  await groupForm.getByLabel("Descripción").click();
+  // Con la lista de sugerencias abierta, el primer clic en el botón también tiene que funcionar.
+  await groupForm.getByLabel("Agregar usuarios").fill("a");
   await groupForm.getByRole("button", { name: "Crear grupo" }).click();
   await expect(page.getByRole("link", { name: group })).toBeVisible();
 
