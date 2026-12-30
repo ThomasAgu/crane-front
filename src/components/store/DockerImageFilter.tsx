@@ -36,7 +36,7 @@ const DockerImageFilter: React.FC<DockerImageFilterProps> = ({
     <div className={styles.dockerFilterDropdown}>
       {/* Header del Dropdown */}
       <div className={styles.dropdownHeader}>
-        <h5 className={styles.filterTitle}>Imágenes de Docker</h5>
+        <h5 className={styles.filterTitle}>Tecnologías</h5>
         <Button variant="ghost" size="sm" iconOnly onClick={onClose} aria-label="Cerrar">
           <X size={16} />
         </Button>
@@ -47,8 +47,8 @@ const DockerImageFilter: React.FC<DockerImageFilterProps> = ({
         <Search size={14} className={styles.searchInlineIcon} />
         <input 
           type="text" 
-          placeholder="Buscar imagen..."
-          aria-label="Buscar imagen"
+          placeholder="Buscar tecnología"
+          aria-label="Buscar tecnología"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className={styles.miniSearchInput}
@@ -76,7 +76,7 @@ const DockerImageFilter: React.FC<DockerImageFilterProps> = ({
             );
           })
         ) : (
-          <div className={styles.noImagesFound}>No se encontraron imágenes</div>
+          <div className={styles.noImagesFound}>No se encontraron tecnologías</div>
         )}
       </div>
 

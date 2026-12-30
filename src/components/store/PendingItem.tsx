@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Check, X, Calendar, LayoutTemplate, AppWindow, ArrowRight } from 'lucide-react';
+import { Check, X, LayoutTemplate, AppWindow, ArrowRight } from 'lucide-react';
 import type { onHoldRepositoryDto } from '@/lib/dto/RepositoryDto';
-import styles from './store.module.css';
+import Technologies from './Technologies';
+import styles from './StoreCard.module.css';
 import Button from "@/components/ui/Button";
 import RepositoryRejectionForm from './RepositoryRejectionForm';
 import Badge, { PublicationBadge } from "@/components/ui/Badge";
@@ -30,41 +31,33 @@ export const PendingItem: React.FC<PendingItemProps> = ({ item, onApprove, onRej
   };
   
   return (
-    <div className={`${styles.modernCard} ${styles.cardPendingBorder}`}>
-      <div className={styles.cardBody}>
-        <div className={styles.pendingCardHeader}>
-          <div className={styles.pendingCardHeading}>
-            <p className={styles.pendingCardEyebrow}>Solicitud de publicación</p>
-            <h3 className={styles.cardTitle}>{item.name}</h3>
-          </div>
-          <PublicationBadge state="pending" />
+    <article className={`${styles.card} ${styles.pending}`} data-transition={`repository-${item.id}`}>
+      <div className={styles.header}>
+        <span className={`${styles.icon} ${isTemplate ? styles.template : ''}`} aria-hidden="true">
+          {isTemplate ? <LayoutTemplate size={20} /> : <AppWindow size={20} />}
+        </span>
+        <div className={styles.heading}>
+          <h3>{item.name}</h3>
+          <Badge tone={isTemplate ? "accent" : "info"}>{isTemplate ? 'Plantilla' : 'Aplicación'}</Badge>
         </div>
-
-        <p className={styles.cardDescription}>{item.description}</p>
-
-        <div className={styles.pendingMetadata}>
-          <span className={styles.metadataItem}>
-            <Calendar size={14} />
-            <span>Propuesto el {formatDate(item.created_at)}</span>
-          </span>
-          <Badge tone={isTemplate ? "accent" : "info"}>
-            {isTemplate ? <LayoutTemplate size={14} /> : <AppWindow size={14} />}
-            {isTemplate ? 'Plantilla' : 'Aplicación'}
-          </Badge>
-        </div>
+        <PublicationBadge state="pending" />
       </div>
 
-      <div className={styles.modernFooterPending}>
-        <Button variant="ghost" size="sm" className={styles.detailsButton} onClick={() => onViewDetails(item.id)}>
-          <span>Ver detalle</span>
-          <ArrowRight size={15} />
+      <Technologies services={item.services} />
+      <p className={styles.description}>{item.description || 'Sin descripción'}</p>
+      <p className={styles.meta}>Propuesta el {formatDate(item.created_at)}</p>
+
+      <div className={styles.footer}>
+        <Button variant="ghost" size="sm" onClick={() => onViewDetails(item.id)}>
+          Ver detalle
+          <ArrowRight size={15} aria-hidden="true" />
         </Button>
-        <div className={styles.pendingActions}>
-          <Button variant="dangerSubtle" size="sm" className="flex-1" onClick={() => setShowRejectionForm(true)}>
-            <X size={15} /> Rechazar
+        <div className={styles.actions}>
+          <Button variant="dangerSubtle" size="sm" onClick={() => setShowRejectionForm(true)}>
+            <X size={15} aria-hidden="true" /> Rechazar
           </Button>
-          <Button size="sm" className="flex-1" onClick={() => onApprove(item.id)}>
-            <Check size={15} /> Aprobar
+          <Button size="sm" onClick={() => onApprove(item.id)}>
+            <Check size={15} aria-hidden="true" /> Aprobar
           </Button>
         </div>
       </div>
@@ -76,6 +69,6 @@ export const PendingItem: React.FC<PendingItemProps> = ({ item, onApprove, onRej
           isLoading={rejecting}
         />
       )}
-    </div>
+    </article>
   );
 };

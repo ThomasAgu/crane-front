@@ -19,6 +19,8 @@
   --error: #E6362E;
   --success: #02E58F;
   --warning: orange;
+  --motion-fast: 150ms;
+  --motion: 220ms;
   font-family: var(--font-montserrat);
 }
 
@@ -78,55 +80,6 @@
 
 }
 
-@keyframes slideDown {
-  from { max-height: 0; opacity: 0; }
-  to   { max-height: 600px; opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { max-height: 600px; opacity: 1; }
-  to   { max-height: 0; opacity: 0; }
-}
-
-.slide-down {
-  overflow: hidden;
-  animation: slideDown 0.3s ease-out forwards;
-}
-
-.slide-up {
-  overflow: hidden;
-  animation: slideUp 0.3s ease-out forwards;
-}
-
-/* globals.css */
-@layer components {
-  .admin-table-container {
-    @apply w-full overflow-hidden rounded-xl border border-[var(--light-grey)] bg-white shadow-sm;
-  }
-
-  .admin-table {
-    @apply w-full text-left border-collapse;
-  }
-
-  .admin-table th {
-    @apply sticky top-0 bg-[var(--darkest)] text-white text-[10px] uppercase tracking-wider px-4 py-3 font-semibold z-10;
-  }
-
-  .admin-table td {
-    @apply px-4 py-3 border-b border-[var(--light-grey)] text-sm text-[var(--darker)] transition-colors;
-  }
-
-  .admin-table tr:hover td {
-    @apply bg-gray-50;
-  }
-
-  /* Altura máxima para los contenedores de tabla */
-  .table-scroll {
-    @apply overflow-auto;
-    max-height: 500px; /* Ajusta según prefieras */
-  }
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -150,6 +103,34 @@ html:has(dialog[open]) {
   --color-blue-700: #2747bd;
   --color-blue-800: #223c98;
   --color-blue-900: #1f3579;
+}
+
+/* Entrada del contenido que llega después de cargar o al cambiar de pestaña. */
+.enter {
+  animation: enter var(--motion) ease-out;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--motion);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {

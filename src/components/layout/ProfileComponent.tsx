@@ -64,7 +64,7 @@ const ProfileDropdown = ({ expanded, handleLogout }: ProfileDropdownProps) => {
 
       {open && (
         <div
-          className={`absolute z-50 min-w-[160px] rounded-lg border border-slate-700 bg-slate-800 p-1 shadow-xl ${expanded ? "bottom-20 left-0 w-full" : "bottom-0 left-16"}`}
+          className={`enter absolute z-50 min-w-[160px] rounded-lg border border-slate-700 bg-slate-800 p-1 shadow-xl ${expanded ? "bottom-20 left-0 w-full" : "bottom-0 left-16"}`}
         >
           <Link
             href={userId ? `/profile/${userId}` : '/profile'}

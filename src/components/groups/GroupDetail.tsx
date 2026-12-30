@@ -99,7 +99,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
   };
 
 
-  if (loading && String(group?.id) !== groupId) return <LoadingState label="Cargando el grupo…" />;
+  if (loading && String(group?.id) !== groupId) return <LoadingState label="Cargando el grupo…" shape="detail" />;
 
   if (!group) {
     return (
@@ -112,7 +112,7 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
   const canManage = canManageGroup(group);
 
   return (
-    <div className={styles.groupDetailContainer}>
+    <div className={`${styles.groupDetailContainer} enter`}>
       <div className={styles.detailHeader}>
         <Button
           variant="secondary" size="sm" className="mb-5"

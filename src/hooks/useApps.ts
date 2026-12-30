@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppService } from "@/lib/api/appService";
 import type { AppDto } from "@/lib/dto/AppDto";
+import { animateLayout } from "@/lib/animateLayout";
 
 export const APPS_QUERY_KEY = ["apps"] as const;
 
@@ -20,9 +21,9 @@ export function useApps() {
     await refetch();
   }, [refetch]);
   const removeApp = useCallback((appId: AppDto["id"]) => {
-    queryClient.setQueryData<AppDto[]>(APPS_QUERY_KEY, (currentApps = []) =>
+    void animateLayout(() => queryClient.setQueryData<AppDto[]>(APPS_QUERY_KEY, (currentApps = []) =>
       currentApps.filter((app) => app.id !== appId)
-    );
+    ));
   }, [queryClient]);
 
   return {

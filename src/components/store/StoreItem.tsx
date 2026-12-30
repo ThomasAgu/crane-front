@@ -1,144 +1,115 @@
 import React, { useState } from 'react';
-import styles from './store.module.css';
-import { ArrowUp, ArrowDown, Star, Download, LayoutTemplate, AppWindow, Calendar, RefreshCw, ArrowRight, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { AppWindow, ArrowDown, ArrowUp, Download, LayoutTemplate, MoreHorizontal, Star, Trash2 } from 'lucide-react';
 import type { RepositoryDto } from '@/lib/dto/RepositoryDto';
 import { useUserId } from '@/hooks/useUserId';
 import { usePermissions } from '@/hooks/usePermissions';
+import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import DeleteModal from '@/components/ui/DeleteModal';
-import Badge from "@/components/ui/Badge";
+import Menu from "@/components/ui/Menu";
 import { formatDate } from "@/lib/dates";
+import Technologies from './Technologies';
+import styles from './StoreCard.module.css';
 
 interface AppItemProps {
   item: RepositoryDto;
   onVote: (appId: number, type: 'up' | 'down') => void;
   onToggleFavorite: (appId: number) => void;
-  onDownload: (appId: number) => void;
-  onViewDetails: (repositoryId: number) => void;
+  onDownload: (appId: number) => Promise<void>;
   onDelete: (repositoryId: number) => Promise<void>;
 }
 
-export const AppItem: React.FC<AppItemProps> = ({
-  item,
-  onVote,
-  onToggleFavorite,
-  onDownload,
-  onViewDetails,
-  onDelete,
-}) => {
+export const AppItem: React.FC<AppItemProps> = ({ item, onVote, onToggleFavorite, onDownload, onDelete }) => {
   const userId = useUserId();
   const { roles, loading: rolesLoading } = usePermissions();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const isTemplate = item.is_template ?? false;
-  const isUp = item.is_voted_positive;
-  const isDown = item.is_voted_negative;
   const isOwner = userId !== '' && String(item.user_id) === userId;
-  const isPrivileged = roles.some((role) => {
-    const roleName = role.name.trim().toUpperCase();
-    return roleName === 'OPERATOR' || roleName === 'ADMIN';
-  });
+  const isPrivileged = roles.some((role) => ['OPERATOR', 'ADMIN'].includes(role.name.trim().toUpperCase()));
   const canDelete = !rolesLoading && (isOwner || isPrivileged);
 
-  const handleConfirmDelete: React.MouseEventHandler<HTMLButtonElement> = async (event) => {
-    event.stopPropagation();
-    setShowDeleteModal(false);
-    await onDelete(item.id);
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      await onDownload(item.id);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
-    <div className={styles.modernCard}>
-      {/* Contenido Principal */}
-      <div className={styles.cardBody}>
-        <div className="flex justify-between items-start gap-3 mb-2">
-          <h3 className={styles.cardTitle}>{item.name}</h3>
-          <Badge tone={isTemplate ? "accent" : "info"}>
-            {isTemplate ? <LayoutTemplate size={12} /> : <AppWindow size={12} />}
-            {isTemplate ? 'Plantilla' : 'Aplicación'}
-          </Badge>
+    <article className={styles.card} data-transition={`repository-${item.id}`}>
+      <div className={styles.header}>
+        <span className={`${styles.icon} ${isTemplate ? styles.template : ''}`} aria-hidden="true">
+          {isTemplate ? <LayoutTemplate size={20} /> : <AppWindow size={20} />}
+        </span>
+        <div className={styles.heading}>
+          <h3><Link href={`/store/${item.id}`}>{item.name}</Link></h3>
+          <Badge tone={isTemplate ? "accent" : "info"}>{isTemplate ? 'Plantilla' : 'Aplicación'}</Badge>
         </div>
-
-        <p className={styles.cardDescription}>{item.description}</p>
-
-        {/* Fechas de creación y actualización de forma muy sutil */}
-        <div className={styles.metadataContainer}>
-          <span className={styles.metadataItem}>
-            <Calendar size={12} /> Creado: {formatDate(item.created_at)}
-          </span>
-          {item.updated_at && (
-            <span className={styles.metadataItem}>
-              <RefreshCw size={12} /> Actualizado: {formatDate(item.updated_at)}
-            </span>
-          )}
-        </div>
-
-        {/* Lista de Servicios (Tags Rediseñados) */}
-        <div className="mt-4">
-          {item.services && item.services.trim().length > 0 ? (
-            <div className={styles.modernTagList}>
-              {item.services.split(',').map((service, index) => (
-                <span key={index} className={styles.modernTag}>
-                  {service.trim()}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <span className={styles.noServices}>Sin servicios configurados</span>
-          )}
-        </div>
+        {canDelete && (
+          <Menu
+            label={`Más acciones para ${item.name}`}
+            variant="ghost"
+            items={[{
+              label: 'Eliminar del repositorio', icon: <Trash2 size={16} aria-hidden="true" />, danger: true, onSelect: () => setShowDeleteModal(true),
+            }]}
+          >
+            <MoreHorizontal size={18} aria-hidden="true" />
+          </Menu>
+        )}
       </div>
 
-      {/* Footer Minimalista (Sin fondos pesados) */}
-      <div className={styles.modernFooter}>
-        <Button variant="ghost" size="sm" onClick={() => onViewDetails(item.id)}>
-          <span>Ver detalle</span>
-          <ArrowRight size={15} />
-        </Button>
-        <Button size="sm" title="Descargar" aria-label={`Descargar ${item.name}, ${item.downloads} descargas`} onClick={() => onDownload(item.id)}>
-          <Download size={15} />
-          <span>{item.downloads}</span>
-        </Button>
+      <Technologies services={item.services} />
+      <p className={styles.description}>{item.description || 'Sin descripción'}</p>
+      <p className={styles.meta}>
+        {item.downloads === 1 ? '1 descarga' : `${item.downloads} descargas`}
+        {' · '}
+        Actualizado el {formatDate(item.updated_at ?? item.created_at)}
+      </p>
 
-        <div className="flex items-center gap-3">
-          {/* Favoritos */}
-          <button 
-            onClick={() => onToggleFavorite(item.id)} 
-            className={`${styles.modernFavBtn} ${item.is_favourite ? styles.favActive : ''}`}
+      <div className={styles.footer}>
+        <Button size="sm" loading={downloading} aria-label={`Descargar ${item.name}`} onClick={() => void handleDownload()}>
+          {!downloading && <Download size={16} aria-hidden="true" />}
+          Descargar
+        </Button>
+        <div className={styles.reactions}>
+          <button
+            type="button"
+            className={styles.favorite}
+            aria-pressed={item.is_favourite}
+            aria-label={`Guardar ${item.name} en favoritos, ${item.favourites} en total`}
+            onClick={() => onToggleFavorite(item.id)}
           >
-            <Star size={16} fill={item.is_favourite ? "currentColor" : "none"} />
-            <span>{item.favourites}</span>
+            <Star size={17} fill={item.is_favourite ? "currentColor" : "none"} aria-hidden="true" />
+            {item.favourites}
           </button>
-
-          {/* Votación Compacta */}
-          <div className={styles.modernVoteGroup}>
-            <button onClick={() => onVote(item.id, "up")} className={isUp ? styles.activeUp : ""}>
-              <ArrowUp size={15} strokeWidth={2.5} />
+          <div className={styles.votes} role="group" aria-label={`Votos de ${item.name}`}>
+            <button type="button" aria-label="Votar a favor" aria-pressed={item.is_voted_positive} onClick={() => onVote(item.id, "up")}>
+              <ArrowUp size={16} strokeWidth={2.5} aria-hidden="true" />
             </button>
-            <span className={isUp ? styles.txtUp : isDown ? styles.txtDown : ""}>{item.votes}</span>
-            <button onClick={() => onVote(item.id, "down")} className={isDown ? styles.activeDown : ""}>
-              <ArrowDown size={15} strokeWidth={2.5} />
+            <span>{item.votes}</span>
+            <button type="button" aria-label="Votar en contra" aria-pressed={item.is_voted_negative} onClick={() => onVote(item.id, "down")}>
+              <ArrowDown size={16} strokeWidth={2.5} aria-hidden="true" />
             </button>
           </div>
-          {canDelete && (
-            <Button
-              variant="dangerSubtle" size="sm" iconOnly
-              onClick={() => setShowDeleteModal(true)}
-              aria-label={`Eliminar ${item.name} del repositorio`}
-              title="Eliminar del repositorio"
-            >
-              <Trash2 size={16} />
-            </Button>
-          )}
         </div>
       </div>
+
       {showDeleteModal && (
         <DeleteModal
           itemName={item.name}
           itemType="repositorio"
-          deleteFunction={handleConfirmDelete}
+          deleteFunction={() => {
+            setShowDeleteModal(false);
+            void onDelete(item.id);
+          }}
           setActive={setShowDeleteModal}
         />
       )}
-    </div>
+    </article>
   );
 };
 

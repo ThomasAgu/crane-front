@@ -249,7 +249,7 @@ export const AlertDashboard: FC<AlertDashboardProps> = ({
 
       {loading && alertData && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/60">
-          <Loader loading={loading} width={42} height={42} />
+          <Loader loading={loading} width={42} />
         </div>
       )}
     </section>

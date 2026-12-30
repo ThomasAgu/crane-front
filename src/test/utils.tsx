@@ -21,7 +21,7 @@ export function stubApi(routes: Record<string, unknown>): ApiCall[] {
       headers: init.headers as Record<string, string>,
     });
     if (!(request in routes)) throw new Error(`Petición sin simular: ${request}`);
-    const answer = routes[request];
+    const answer = await routes[request];
     if (answer instanceof Error) throw answer;
     return answer instanceof Response ? answer.clone() : Response.json(answer ?? null);
   }));

@@ -9,7 +9,7 @@ interface RoleLabelProps {
 }
 
 export const RoleLabel: React.FC<RoleLabelProps> = ({ id, roleName, onRemove, canRemove }) => (
-  <Badge tone="info" className="m-1">
+  <Badge tone="info">
     {roleName}
     {canRemove && (
       <button

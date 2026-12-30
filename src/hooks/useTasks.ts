@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { TaskService } from '@/lib/api/taskService';
 import type { TaskCreateDto, TaskDto } from '@/lib/dto/TaskDto';
+import { animateLayout } from "@/lib/animateLayout";
 
 export function useTasks() {
   const [tasks, setTasks] = useState<TaskDto[]>([]);
@@ -32,7 +33,7 @@ export function useTasks() {
   const deleteTask = useCallback(async (id: string) => {
     await TaskService.deleteTask(id);
     const taskId = Number(id);
-    setTasks((currentTasks) => currentTasks.filter((task) => task.id !== taskId));
+    await animateLayout(() => setTasks((currentTasks) => currentTasks.filter((task) => task.id !== taskId)));
   }, []);
 
   return { createTask, deleteTask, fetchTasks, tasks, tasksError, tasksLoading };

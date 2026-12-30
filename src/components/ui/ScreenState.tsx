@@ -4,8 +4,24 @@ import { useState, type ReactNode } from "react";
 import { AlertTriangle, LoaderCircle } from "lucide-react";
 import Button from "./Button";
 import styles from "./ScreenState.module.css";
+import Skeleton, { type SkeletonShape } from "./Skeleton";
 
-export function LoadingState({ label }: { label: string }) {
+interface LoadingStateProps {
+  label: string;
+  /** Silueta del contenido que se espera. Sin ella se muestra un círculo, para espacios chicos. */
+  shape?: SkeletonShape;
+}
+
+export function LoadingState({ label, shape }: LoadingStateProps) {
+  if (shape) {
+    return (
+      <div role="status">
+        <span className="sr-only">{label}</span>
+        <Skeleton shape={shape} />
+      </div>
+    );
+  }
+
   return (
     <div className={styles.state} role="status">
       <LoaderCircle className={styles.spinner} size={28} aria-hidden="true" />
