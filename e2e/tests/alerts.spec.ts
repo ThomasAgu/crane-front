@@ -34,3 +34,23 @@ test("una alerta propia vuelve a iniciar la app detenida", { tag: "@slow" }, asy
   await page.getByRole("button", { name: "Estadísticas" }).click();
   await expect(page.getByRole("article").filter({ hasText: alert })).toBeVisible({ timeout: 30_000 });
 });
+
+test("una app detenida sin alertas propias sigue detenida", { tag: "@slow" }, async ({ crane }) => {
+  test.setTimeout(180_000);
+  const user = await crane.createUser("Autor");
+  const app = await deployApp(user);
+  const page = await crane.open(user);
+
+  await page.getByRole("heading", { name: app.name }).click();
+  await page.getByRole("button", { name: "Detener" }).click();
+  await expect(page.getByText("La aplicación se detuvo.")).toBeVisible({ timeout: 30_000 });
+
+  // La regla global avisa igual; lo que no tiene que hacer es iniciarla.
+  const alerts = async () => {
+    const report = await user.api.call<{ alerts: Array<{ alert_name: string }> }>("GET", `/reports/${app.id}/alerts?time_range=1h`);
+    return report.alerts.map((alert) => alert.alert_name);
+  };
+  await expect.poll(alerts, { timeout: 120_000, intervals: [2_000] }).toContain("service_down");
+  await page.goto("/home");
+  await expect(page.getByText("Inactivo", { exact: true })).toBeVisible();
+});

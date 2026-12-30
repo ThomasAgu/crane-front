@@ -63,12 +63,6 @@ async function authenticate(request: APIRequestContext, path: string, data: obje
   return { id: id as number, api: new Api(request, token) };
 }
 
-/** La API reutiliza el id de la última app borrada, y la siguiente hereda sus alertas: esta plantilla lo ocupa. */
-const reserveAppId = (admin: Api) =>
-  admin.call("POST", "/apps/", {
-    name: unique("reserva"), is_template: true, services: [{ name: "web", image: IMAGE }],
-  });
-
 async function removeApps(admin: Api, user: User) {
   const published = await admin.call<Array<{ id: number; user_id: number }>>("GET", "/repository/");
   for (const item of published.filter((item) => item.user_id === user.id)) await admin.call("DELETE", `/repository/${item.id}`);
@@ -107,7 +101,6 @@ export const test = base.extend<{ crane: Crane }>({
     });
 
     for (const context of contexts) await context.close();
-    await reserveAppId(admin.api);
     for (const user of users) await removeApps(admin.api, user);
     await request.dispose();
   },
