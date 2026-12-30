@@ -88,8 +88,8 @@ export default function ProfileView({ userId }: ProfileViewProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 self-start rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300 md:self-auto">
-              <span className={`h-2.5 w-2.5 rounded-full ${user.is_active ? 'bg-emerald-400' : 'bg-red-400'}`} />
+            <div className="flex items-center gap-3 self-start rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 md:self-auto">
+              <span className={`h-2.5 w-2.5 rounded-full ${user.is_active ? 'bg-emerald-600' : 'bg-red-600'}`} />
               {user.is_active ? 'Activo' : 'Inactivo'}
             </div>
           </div>
@@ -105,11 +105,11 @@ export default function ProfileView({ userId }: ProfileViewProps) {
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white/80 p-5">
               <p className="text-sm text-slate-500">Aprobados</p>
-              <p className="mt-3 text-3xl font-bold text-emerald-300">{stats.approved}</p>
+              <p className="mt-3 text-3xl font-bold text-emerald-700">{stats.approved}</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white/80 p-5">
               <p className="text-sm text-slate-500">Pendientes</p>
-              <p className="mt-3 text-3xl font-bold text-amber-300">{stats.pending}</p>
+              <p className="mt-3 text-3xl font-bold text-amber-700">{stats.pending}</p>
             </div>
           </div>
         </section>
@@ -129,7 +129,7 @@ export default function ProfileView({ userId }: ProfileViewProps) {
                   <Link
                     key={group.id}
                     href={`/groups/${group.id}`}
-                    className="block rounded-2xl border border-slate-200 bg-slate-50/80 p-4 transition hover:border-cyan-400 hover:bg-white"
+                    className="block rounded-2xl border border-slate-200 bg-slate-50/80 p-4 transition hover:border-blue-400 hover:bg-white"
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div>
@@ -158,7 +158,7 @@ export default function ProfileView({ userId }: ProfileViewProps) {
                 user.roles.map((role) => (
                   <span
                     key={role.id}
-                    className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-sm text-cyan-200"
+                    className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm text-blue-700"
                   >
                     {role.name}
                   </span>
@@ -196,15 +196,15 @@ export default function ProfileView({ userId }: ProfileViewProps) {
                     <span
                       className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${
                         repository.state === 'approved'
-                          ? 'bg-emerald-500/15 text-emerald-300'
+                          ? 'bg-emerald-50 text-emerald-700'
                           : repository.state === 'pending'
-                            ? 'bg-amber-500/15 text-amber-300'
-                            : 'bg-red-500/15 text-red-300'
+                            ? 'bg-amber-50 text-amber-800'
+                            : 'bg-red-50 text-red-700'
                       }`}
                     >
                       {repository.state === 'approved'
                         ? 'Aprobado'
-                        : 'Pendiente'
+                        : repository.state === 'pending' ? 'Pendiente' : 'Rechazado'
                       }
                     </span>
                   </div>

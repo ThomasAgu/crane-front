@@ -15,10 +15,10 @@
 .severity { padding: 4px 8px; border-radius: 5px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
 .severity-critical { color: #b42318; background: #fee4e2; }
 .severity-warning { color: #a16207; background: #fef3c7; }
-.severity-info { color: #1769aa; background: #e0f2fe; }
+.severity-info { color: var(--color-blue-700); background: var(--color-blue-50); }
 .actions { display: flex; gap: 7px; flex-shrink: 0; }
 .editButton, .deleteButton { display: flex; padding: 6px; border: 0; border-radius: 5px; color: #64748b; background: #f1f5f9; cursor: pointer; }
-.editButton:hover:not(:disabled) { color: #2563eb; background: #dbeafe; }
+.editButton:hover:not(:disabled) { color: var(--color-blue-600); background: var(--color-blue-100); }
 .deleteButton:hover:not(:disabled) { color: #dc2626; background: #fee2e2; }
 .editButton:disabled, .deleteButton:disabled { opacity: .5; cursor: not-allowed; }
 .content { display: flex; flex-direction: column; gap: 14px; padding-top: 15px; }

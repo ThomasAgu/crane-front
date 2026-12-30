@@ -32,7 +32,7 @@
 
 .groupCard:hover {
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.08);
-  border-color: #3b82f6;
+  border-color: var(--color-blue-600);
   transform: translateY(-2px);
 }
 
@@ -226,8 +226,8 @@
 .formGroup input:focus,
 .formGroup textarea:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  border-color: var(--color-blue-600);
+  box-shadow: 0 0 0 3px rgba(50, 89, 230, 0.1);
 }
 
 .formGroup input:disabled,
@@ -269,7 +269,7 @@
 
 .submitButton {
   padding: 10px 20px;
-  background: #2563eb;
+  background: var(--color-blue-600);
   color: white;
   border: none;
   border-radius: 6px;
@@ -279,7 +279,7 @@
 }
 
 .submitButton:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--color-blue-700);
 }
 
 .submitButton:disabled {
@@ -315,8 +315,8 @@
 }
 
 .tab.active {
-  color: #1d4ed8;
-  border-bottom-color: #2563eb;
+  color: var(--color-blue-700);
+  border-bottom-color: var(--color-blue-600);
 }
 
 .tabContent {
@@ -326,7 +326,7 @@
 .createButton {
   min-height: 42px;
   padding: 0 16px;
-  background: #2563eb;
+  background: var(--color-blue-600);
   color: white;
   border: none;
   border-radius: 9px;
@@ -340,7 +340,7 @@
 }
 
 .createButton:hover {
-  background: #1d4ed8;
+  background: var(--color-blue-700);
   transform: translateY(-1px);
 }
 
@@ -382,7 +382,7 @@
 
 .tab:focus-visible,
 .createButton:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--color-blue-600);
   outline-offset: 3px;
 }
 
@@ -467,7 +467,7 @@
 }
 
 .groupCard:hover {
-  border-color: #bfdbfe;
+  border-color: var(--color-blue-200);
   box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
   transform: translateY(-3px);
 }
@@ -482,7 +482,7 @@
 }
 
 .groupCardLink:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--color-blue-600);
   outline-offset: 4px;
   border-radius: 8px;
 }
@@ -503,8 +503,8 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--color-blue-50);
+  color: var(--color-blue-600);
 }
 
 .cardTitle {
@@ -607,8 +607,8 @@
 }
 
 .tab.active {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
 }
 
 .tabCount {
@@ -627,8 +627,8 @@
 }
 
 .tab.active .tabCount {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--color-blue-100);
+  color: var(--color-blue-700);
 }
 
 .tabContent {
@@ -650,7 +650,7 @@
 
 .taskCard:hover {
   transform: translateY(-2px);
-  border-color: #bfdbfe;
+  border-color: var(--color-blue-200);
   box-shadow: 0 12px 26px rgba(15, 23, 42, 0.075);
 }
 
@@ -691,7 +691,7 @@
 
 .taskDeleteButton:focus-visible,
 .deleteButton:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--color-blue-600);
   outline-offset: 2px;
 }
 
@@ -751,7 +751,7 @@
 }
 
 .createButton {
-  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
+  box-shadow: 0 5px 12px rgba(50, 89, 230, 0.18);
 }
 
 @media (max-width: 768px) {

@@ -125,7 +125,7 @@ export default function StoreItemDetail() {
               <div>
                 <dt>Usuario</dt>
                 <dd>
-                  <Link href={`/profile/${app.user_id}`} className="text-blue-300 hover:text-blue-200 underline">
+                  <Link href={`/profile/${app.user_id}`} className="text-blue-600 hover:text-blue-700 underline">
                     #{app.user_id}
                   </Link>
                 </dd>

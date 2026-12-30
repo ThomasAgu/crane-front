@@ -41,7 +41,7 @@
 
 .addButton:hover:not(:disabled) {
   background: #2448c5;
-  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+  box-shadow: 0 2px 8px rgba(50, 89, 230, 0.3);
 }
 
 .addButton:disabled {
@@ -140,7 +140,7 @@
 
 .spinner {
   animation: spin 1s linear infinite;
-  color: #2196F3;
+  color: var(--color-blue-600);
 }
 
 @keyframes spin {
@@ -180,7 +180,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: #2196F3;
+  background: var(--color-blue-600);
   color: white;
   border: none;
   border-radius: 4px;
@@ -192,8 +192,8 @@
 }
 
 .emptyStateButton:hover {
-  background: #1976D2;
-  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+  background: var(--color-blue-700);
+  box-shadow: 0 2px 8px rgba(50, 89, 230, 0.3);
 }
 
 .alertsList {
@@ -280,8 +280,8 @@
 }
 
 .severity-info {
-  background: #e3f2fd;
-  color: #1976d2;
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
 }
 
 .actions {
@@ -305,8 +305,8 @@
 }
 
 .editButton:hover:not(:disabled) {
-  background: #e3f2fd;
-  color: #2196F3;
+  background: var(--color-blue-50);
+  color: var(--color-blue-600);
 }
 
 .deleteButton:hover:not(:disabled) {

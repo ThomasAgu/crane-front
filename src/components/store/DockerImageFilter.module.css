@@ -78,9 +78,9 @@
 }
 
 .miniSearchInput:focus {
-  border-color: #3b82f6;
+  border-color: var(--color-blue-600);
   background-color: #fff;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 2px rgba(50, 89, 230, 0.1);
 }
 
 /* Lista de elementos */
@@ -124,13 +124,13 @@
 }
 
 .labelChecked {
-  background-color: #eff6ff;
-  color: #1e40af;
+  background-color: var(--color-blue-50);
+  color: var(--color-blue-800);
   font-weight: 500;
 }
 
 .checkboxInput {
-  accent-color: #3b82f6; /* Obliga al checkbox nativo a ser azul moderno */
+  accent-color: var(--color-blue-600); /* Obliga al checkbox nativo a ser azul moderno */
   width: 15px;
   height: 15px;
   cursor: pointer;

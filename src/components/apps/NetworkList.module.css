@@ -3,7 +3,7 @@
 .network header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #e1eaf4; }
 .icon { color: #0ea5e9; font-size: 1.1rem; }
 .network strong { color: #2b405d; font-size: .85rem; overflow-wrap: anywhere; }
-.driver { margin-left: auto; padding: 3px 7px; border-radius: 4px; color: #1769aa; background: #e0f2fe; font-family: var(--font-geist-mono), monospace; font-size: .65rem; text-transform: uppercase; }
+.driver { margin-left: auto; padding: 3px 7px; border-radius: 4px; color: var(--color-blue-700); background: var(--color-blue-50); font-family: var(--font-geist-mono), monospace; font-size: .65rem; text-transform: uppercase; }
 .network dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 10px 12px; }
 .network dl div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .network dt { color: #8795a8; font-size: .63rem; font-weight: 700; text-transform: uppercase; }

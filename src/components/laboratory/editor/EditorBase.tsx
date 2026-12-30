@@ -96,7 +96,7 @@ const EditorBase: React.FC<EditorBaseProps> = ({
                     border: "1px solid #ccc",
                     borderRadius: "4px",
                     cursor: "pointer",
-                    backgroundColor: actualEditor === state ? "#0070f3" : "white",
+                    backgroundColor: actualEditor === state ? "var(--color-blue-600)" : "white",
                     color: actualEditor === state ? "white" : "black",
                     fontWeight: actualEditor === state ? "bold" : "normal",
                   }}

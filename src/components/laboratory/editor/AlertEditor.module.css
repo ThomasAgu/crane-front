@@ -130,7 +130,7 @@
   gap: 8px;
   padding: 10px 16px;
   border-radius: 9999px;
-  background: #2563eb;
+  background: var(--color-blue-600);
   color: white;
   border: none;
   cursor: pointer;
@@ -193,7 +193,7 @@
 }
 
 .severity-info {
-  background: #2563eb;
+  background: var(--color-blue-600);
 }
 
 .actions {
