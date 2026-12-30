@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { BellRing, Plus, Edit2, Trash2 } from 'lucide-react'
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import { ActionService } from '@/lib/api/actionService'
+import { actionLabel } from '@/lib/alertActions'
 import { AlertService } from '@/lib/api/alertService'
 import { editorService } from '@/lib/editor/EditorService'
 import AlertForm, { AlertFormData } from '@/components/apps/AlertForm'
@@ -239,11 +240,11 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
                     )}
                     <div className={styles.metaItem}>
                       <label className={styles.fieldLabel}>Acción al activarse</label>
-                      <span className={styles.metaValue}>{alert.firing_action || 'Ninguna'}</span>
+                      <span className={styles.metaValue}>{actionLabel(actions, alert.firing_action)}</span>
                     </div>
                     <div className={styles.metaItem}>
                       <label className={styles.fieldLabel}>Acción al resolverse</label>
-                      <span className={styles.metaValue}>{alert.resolved_action || 'Ninguna'}</span>
+                      <span className={styles.metaValue}>{actionLabel(actions, alert.resolved_action)}</span>
                     </div>
                   </div>
                 </div>

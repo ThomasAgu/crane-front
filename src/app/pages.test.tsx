@@ -100,7 +100,7 @@ const api = {
   "GET /apps/1": app,
   "POST /apps/1/logs": "linea uno\nlinea dos",
   "POST /apps/1/stats": [{ ...point, net_upload: 1, net_download: 1, block_read: 1, block_write: 1, memory_used: 1, memory_limit: 2 }],
-  "GET /action": [{ id: 1, name: "do_nothing", description: "No hacer nada" }],
+  "GET /action": [{ id: 2, name: "notify_owner", description: "Avisar al dueño" }, { id: 1, name: "do_nothing", description: "Solo registrar la alerta" }],
   "GET /alert/1": [alert],
   "GET /reports/1/stats?time_range=1h": {
     app_id: 1, time_range: "1h", generated_at: date, data_points: [point],
@@ -258,6 +258,7 @@ describe("páginas", () => {
     expect(await screen.findByRole("heading", { name: "tienda" })).toBeInTheDocument();
     expect(screen.getByText("Catálogo de ejemplo")).toBeInTheDocument();
     expect(screen.getAllByText("CaidaPropia").length).toBeGreaterThan(0);
+    expect(await screen.findAllByText("Solo registrar la alerta")).toHaveLength(2);
     await userEvent.click(await screen.findByRole("button", { name: "Rechazar" }));
     expect(screen.getAllByText(/catalogo/).length).toBeGreaterThan(0);
   });
@@ -565,8 +566,12 @@ describe("detalle de una aplicación", () => {
     open(<AppPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Alertas" }));
     expect((await screen.findAllByText("CaidaPropia")).length).toBeGreaterThan(0);
+    expect(await screen.findAllByText("Solo registrar la alerta")).toHaveLength(2);
     await userEvent.click(screen.getByRole("button", { name: /(nueva|crear|agregar).*alerta/i }));
-    expect(document.querySelector("form")).toBeInTheDocument();
+    const form = within(screen.getByRole("dialog"));
+    const options = (name: string) => within(form.getByRole("combobox", { name })).getAllByRole("option").map(({ textContent }) => textContent);
+    expect(options("Acción al activarse")).toEqual(["Seleccioná una acción", "Avisar al dueño", "Solo registrar la alerta"]);
+    expect(options("Acción al resolverse")).toEqual(["Ninguna", "Avisar al dueño"]);
   });
 
   it("al fallar una alerta deja el formulario abierto con el error", async () => {
@@ -633,6 +638,7 @@ describe("laboratorio", () => {
       expect((await screen.findAllByDisplayValue(value)).length).toBeGreaterThan(0);
     }
     await userEvent.click(screen.getByRole("button", { name: "Alertas" }));
+    expect(await screen.findAllByText("Solo registrar la alerta")).toHaveLength(2);
     await userEvent.click(screen.getByRole("button", { name: "Configuración" }));
 
     vi.spyOn(console, "error").mockImplementation(() => {});
