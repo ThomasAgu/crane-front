@@ -31,13 +31,27 @@ it("quita un rol y avisa si no se pudo", async () => {
 });
 
 it.each([
-  [true, "disable", "Activo", "El usuario quedó deshabilitado."],
-  [false, "enable", "Inactivo", "El usuario quedó habilitado."],
+  [true, "disable", "Activa", "El usuario quedó deshabilitado."],
+  [false, "enable", "Inactiva", "El usuario quedó habilitado."],
 ])("cambia el estado de la cuenta (activa: %s)", async (is_active, action, label, message) => {
   const calls = stubApi({ [`POST /users/${action}/7`]: {}, [`POST /users/7/${action}`]: {} });
   show({ ...user, is_active });
   expect(screen.getByText(label)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("checkbox", { name: "Cuenta de Ana activa" }));
+  await userEvent.click(screen.getByRole("switch", { name: "Cuenta de Ana activa" }));
   await waitFor(() => expect(showAlert).toHaveBeenCalledWith(message, expect.any(String), expect.any(String)));
   expect(calls).toHaveLength(1);
+});
+
+it("agrega un rol desde el menú, con el teclado", async () => {
+  const calls = stubApi({ "POST /roles/2/user/7": {} });
+  show({ ...user, roles: [roles[0]] });
+  expect(screen.queryByRole("button", { name: /Quitar el rol/ })).not.toBeInTheDocument();
+  const trigger = screen.getByRole("button", { name: "Agregar un rol a Ana" });
+  trigger.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(screen.getByRole("menuitem", { name: "PROFESSOR" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await waitFor(() => expect(showAlert).toHaveBeenCalledWith('Se asignó el rol "PROFESSOR" al usuario.', "success", "Rol asignado"));
+  expect(calls).toHaveLength(1);
+  expect(trigger).toHaveFocus();
 });
