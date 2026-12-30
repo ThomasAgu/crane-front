@@ -320,7 +320,7 @@ describe("detalle de una aplicación", () => {
   it("muestra los escenarios", async () => {
     open(<AppPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Escenarios" }));
-    expect(await screen.findByRole("option", { name: /Latencia/ })).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: "Latencia de red" })).toBeInTheDocument();
   });
 });
 
