@@ -229,17 +229,7 @@ class EditorStateService {
     const connectedNodes = this.getConnectedNodes(serviceNode);
     const volumes = connectedNodes
       .filter((node) => node.type === "volume")
-      .map((volumeNode) => {
-        const containerPath = volumeNode.data?.containerPath || "";
-        const localPath = volumeNode.data?.localPath || "";
-        const volumeType = volumeNode.data?.type || "volume";
-
-        return {
-          path: volumeType === "bind"
-            ? `${localPath}:${containerPath}`
-            : containerPath,
-        };
-      });
+      .map((volumeNode) => ({ path: volumeNode.data?.containerPath || "" }));
 
     const networks = connectedNodes
       .filter((node) => node.type === "network")

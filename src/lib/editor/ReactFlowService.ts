@@ -211,8 +211,8 @@ export class ReactFlowService {
           position: { x: 900, y: serviceIndex * 150 + volumeIndex * 50 },
           data: {
             name: `Volumen ${volumeIndex + 1}`,
-            containerPath: (typeof volume === "string" ? volume : volume?.path) || '',
-            localPath: `/data/${volumeIndex}`,
+            // Antes todos los volúmenes se guardaban como "/:/ruta".
+            containerPath: ((typeof volume === "string" ? volume : volume?.path) || '').replace(/^\/:/, ''),
           },
         });
 

@@ -11,6 +11,13 @@ test("publica una app, la aprueba un moderador y la descarga otro usuario", asyn
   await authorPage.getByRole("button", { name: "Subir aplicación" }).click();
   await expect(authorPage.getByText("Pendiente", { exact: true })).toBeVisible();
 
+  const tryToDelete = async () => {
+    await authorPage.getByRole("button", { name: "Borrar" }).click();
+    await authorPage.getByRole("dialog").getByRole("button", { name: "Eliminar" }).click();
+  };
+  await tryToDelete();
+  await expect(authorPage.getByText(/está esperando que la aprueben/)).toBeVisible();
+
   const readerPage = await crane.open(reader);
   await goTo(readerPage, "Repositorio");
   await expect(readerPage.getByRole("heading", { name: "Repositorio", exact: true })).toBeVisible();
@@ -21,6 +28,8 @@ test("publica una app, la aprueba un moderador y la descarga otro usuario", asyn
   await moderatorPage.getByRole("button", { name: "Pendientes" }).click();
   await moderatorPage.getByRole("article").filter({ hasText: app.name }).getByRole("button", { name: "Aprobar" }).click();
   await expect(moderatorPage.getByText("Publicación aprobada")).toBeVisible();
+  await tryToDelete();
+  await expect(authorPage.getByText(/está publicada en el repositorio/)).toBeVisible();
 
   await readerPage.reload();
   await readerPage.getByRole("button", { name: `Descargar ${app.name}` }).click();

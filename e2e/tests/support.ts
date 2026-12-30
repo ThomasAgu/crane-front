@@ -13,7 +13,7 @@ interface Named { id: number; name: string }
 export class Api {
   constructor(private request: APIRequestContext, private token: string) {}
 
-  status = async (method: string, path: string) => (await this.send(method, path)).status();
+  status = async (method: string, path: string, data?: unknown) => (await this.send(method, path, data)).status();
 
   async call<T>(method: string, path: string, data?: unknown): Promise<T> {
     const response = await this.send(method, path, data);
@@ -50,9 +50,9 @@ export const goTo = (page: Page, section: string) =>
   page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: section }).click();
 
 /** Crea y pone en marcha una app sin pasar por el laboratorio. */
-export const deployApp = (user: User, environment: Record<string, string> = {}) =>
+export const deployApp = (user: User, environment: Record<string, string> = {}, service: object = {}) =>
   user.api.call<Named>("POST", "/apps/", {
-    name: unique("app"), environment, services: [{ name: "web", image: IMAGE, environment }],
+    name: unique("app"), environment, services: [{ name: "web", image: IMAGE, environment, ...service }],
   });
 
 async function authenticate(request: APIRequestContext, path: string, data: object) {

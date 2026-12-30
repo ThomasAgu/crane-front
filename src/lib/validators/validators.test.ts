@@ -35,8 +35,8 @@ const cases = [
   },
   {
     name: "ruta", validator: PathValidator,
-    valid: ["/data", "/host:/container", "/a\b"],
-    invalid: ["", " ", "data", "/a:", "/a:b", "/a/../b", "/a/./b", "/a/..", "/a/.", "/a?", "/a*b"],
+    valid: ["/data", "/var/lib/my_sql-1.0"],
+    invalid: ["", " ", "/", "data", "/host:/container", "/:/data", "datos:/data", "~:/data", "/a\\b", "/a:", "/a:b", "/a/../b", "/a/./b", "/a/..", "/a/.", "/a?", "/a*b"],
   },
   {
     name: "PromQL", validator: prometheusExpressionValidator,
@@ -73,7 +73,7 @@ describe("configuración de la aplicación", () => {
 
   it("acepta una aplicación completa sin avisos", () => {
     const complete = service({
-      ports: ["8080:80"], environment: { DB_HOST: "db" }, volumes: ["/:/data", { path: "/:/a/b" }],
+      ports: ["8080:80"], environment: { DB_HOST: "db" }, volumes: ["/data", { path: "/a/b" }],
       networks: ["red", { name: "otra" }], startup_scripts: [{ name: "a.js", content: "", type: "js" }],
     });
     expect(validate({ services: [complete], environment: { MODO: "x" } }, [alert]))
@@ -100,6 +100,7 @@ describe("configuración de la aplicación", () => {
       { field: "service-environment-0-key", serviceIndex: 0, environmentIndex: 0 },
     ],
     ["puerto inválido", { services: [service({ ports: ["80:80"] })] }, { field: "service-ports", serviceIndex: 0 }],
+    ["una carpeta de la computadora", { services: [service({ volumes: ["/home:/data"] })] }, { field: "service-volume" }],
     ["volumen inválido", { services: [service({ volumes: ["data"] })] }, { field: "service-volume" }],
     ["red sin nombre", { services: [service({ networks: [{ name: " " }] })] }, { field: "network-name" }],
   ])("rechaza una aplicación con %s", (_name, values, issue) => {

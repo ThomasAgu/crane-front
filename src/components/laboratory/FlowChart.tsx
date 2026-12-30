@@ -230,9 +230,7 @@ const FlowChart: React.FC<FlowChartInterface> = ({selectedTemplate, selectedApp,
             data: {
               name: `vol_${newData.image}_data`,
               label: "volume nuevo",
-              type: "volume",
               containerPath: volumePath,
-              localPath: "",
             },
           };
 
