@@ -10,10 +10,10 @@ export default function GroupDetailPage() {
   const groupId = params.id as string;
 
   return (
-    <main className={styles.mainContent}>
-      <NavBar>
+    <NavBar>
+      <div className={styles.mainContent}>
         <GroupDetail groupId={groupId} />
-      </NavBar>
-    </main>
+      </div>
+    </NavBar>
   );
 }

@@ -22,7 +22,7 @@ function Laboratory() {
 
     return (
         <NavBar>
-            <main className="flex min-h-screen">
+            <main className="relative flex md:min-h-screen">
                 {popUp && (
                     <TemplateSelector 
                         setPopUp={setPopUp} 
