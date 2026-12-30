@@ -4,4 +4,5 @@
 .vercel
 node_modules
 pruebas
+e2e
 *.tsbuildinfo
