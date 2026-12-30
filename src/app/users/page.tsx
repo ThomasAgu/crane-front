@@ -6,6 +6,7 @@ import { RolesMiniTable } from "@/components/users/RolesMiniTable";
 import { RolePermissionsTable } from "@/components/users/RolePermissionTable";
 import { UserTable } from "@/components/users/UsersTable";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
+import Button from "@/components/ui/Button";
 import { useAdminPanel } from "@/hooks/useAdminPanel";
 
 export default function HomePage() {
@@ -53,9 +54,9 @@ export default function HomePage() {
                   className={styles.roleInput}
                   placeholder="Nuevo rol..."
                 />
-                <button onClick={handleCreateRole} className={styles.primaryButton}>
+                <Button onClick={handleCreateRole}>
                   Agregar
-                </button>
+                </Button>
               </div>
               <div className={styles.roleListWrap}>
                 <RolesMiniTable roles={roles} onDelete={handleDeleteRole} canDelete={canDeleteRole} onShowAlert={showAlert} />

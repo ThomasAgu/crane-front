@@ -10,6 +10,7 @@ import { AlertDto, AlertCreateDto } from '@/lib/dto/AlertDto'
 import { ActionDto } from '@/lib/dto/ActionDto'
 import DeleteModal from '@/components/ui/DeleteModal'
 import { useAlert, AlertSnackbar } from '@/components/ui/AlertSnackbar'
+import Button from "@/components/ui/Button";
 import styles from './AlertEditor.module.css'
 
 interface AlertEditorProps {
@@ -166,19 +167,19 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
             Define reglas de alerta antes de crear la aplicación. Las alertas se enviarán con la creación del app.
           </p>
         </div>
-        <button className={styles.addButton} onClick={handleCreateClick} disabled={isSubmitting}>
+        <Button onClick={handleCreateClick} disabled={isSubmitting}>
           <Plus size={18} />
           Añadir alerta
-        </button>
+        </Button>
       </div>
 
       {error && (
         <div className={styles.errorBanner}>
           <AlertCircle size={18} />
           <span>{error}</span>
-          <button className={styles.closeError} onClick={() => setError(null)}>
+          <Button variant="ghost" size="sm" iconOnly aria-label="Cerrar el error" className="ml-auto" onClick={() => setError(null)}>
             ×
-          </button>
+          </Button>
         </div>
       )}
 
@@ -208,10 +209,10 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
             <AlertCircle size={48} />
             <h3>No hay alertas definidas</h3>
             <p>Añade una alerta para que el backend la reciba cuando crees la aplicación.</p>
-            <button className={styles.emptyStateButton} onClick={handleCreateClick}>
+            <Button onClick={handleCreateClick}>
               <Plus size={16} />
               Crear alerta
-            </button>
+            </Button>
           </div>
         ) : (
           <div className={styles.alertsList}>
@@ -225,12 +226,12 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
                     </span>
                   </div>
                   <div className={styles.actions}>
-                    <button className={styles.editButton} onClick={() => handleEditClick(index)}>
+                    <Button variant="secondary" size="sm" iconOnly aria-label="Editar alerta" onClick={() => handleEditClick(index)}>
                       <Edit2 size={16} />
-                    </button>
-                    <button className={styles.deleteButton} onClick={() => handleDeleteClick(index)}>
+                    </Button>
+                    <Button variant="dangerSubtle" size="sm" iconOnly aria-label="Eliminar alerta" onClick={() => handleDeleteClick(index)}>
                       <Trash2 size={16} />
-                    </button>
+                    </Button>
                   </div>
                 </div>
 

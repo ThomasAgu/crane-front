@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { X } from 'lucide-react';
+import Button from "@/components/ui/Button";
 import styles from './RepositoryForm.module.css';
 
 export interface RepositoryFormData {
@@ -101,14 +102,13 @@ export default function RepositoryForm({
       <div className={styles.formModal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.formHeader}>
           <h2>{isEdit ? 'Actualizar Repositorio' : 'Subir al Repositorio'}</h2>
-          <button
-            type="button"
+          <Button
+            variant="ghost" size="sm" iconOnly
             onClick={onCancel}
-            className={styles.closeButton}
             aria-label="Cerrar"
           >
             <X size={24} />
-          </button>
+          </Button>
         </div>
 
         <form onSubmit={handleSubmit} className={styles.form}>
@@ -150,21 +150,19 @@ export default function RepositoryForm({
           </p>
 
           <div className={styles.formActions}>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={onCancel}
-              className={styles.cancelButton}
               disabled={isSubmitting || isLoading}
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button
+              loading={isSubmitting || isLoading}
               type="submit"
-              className={styles.submitButton}
-              disabled={isSubmitting || isLoading}
             >
               {isSubmitting || isLoading ? 'Guardando...' : isEdit ? 'Actualizar' : 'Subir Aplicación'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

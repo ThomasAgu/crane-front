@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import apiRequest, { API_URL } from "@/lib/api/apiClient";
+import Button from "@/components/ui/Button";
 import styles from "./BackendStatus.module.css";
 
 const BACKEND_REPOSITORY = "https://github.com/ThomasAgu/Crane-Back";
@@ -23,9 +24,9 @@ export default function BackendStatus() {
           <strong>No hay conexión con el backend de CRANE.</strong> CRANE usa el Docker de tu
           computadora, así que tenés que iniciarlo ahí para usar la aplicación.
         </p>
-        <button type="button" onClick={() => refetch()} disabled={isFetching}>
+        <Button size="sm" onClick={() => refetch()} disabled={isFetching}>
           Reintentar
-        </button>
+        </Button>
       </div>
       <details>
         <summary>Cómo iniciarlo</summary>

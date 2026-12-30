@@ -10,6 +10,7 @@ import styles from './AlertsPanel.module.css'
 import { Plus, AlertCircle, Loader } from 'lucide-react'
 import { ActionService } from '@/lib/api/actionService'
 import { AlertService } from '@/lib/api/alertService'
+import Button from "@/components/ui/Button";
 import AlertCard from './AlertCard'
 
 interface AlertsPanelProps {
@@ -142,22 +143,22 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
     <div className={styles.container}>
       <div className={styles.header}>
         <h2 className={styles.title}>Alertas</h2>
-        <button className={styles.addButton} onClick={handleCreateClick} disabled={isSubmitting}>
+        <Button onClick={handleCreateClick} disabled={isSubmitting}>
           <Plus size={18} />
           Nueva Alerta
-        </button>
+        </Button>
       </div>
 
       {error && (
         <div className={styles.errorBanner}>
           <AlertCircle size={18} />
           <span>{error}</span>
-          <button
-            className={styles.closeError}
+          <Button
+            variant="ghost" size="sm" iconOnly aria-label="Cerrar el error" className="ml-auto"
             onClick={() => setError(null)}
           >
             ×
-          </button>
+          </Button>
         </div>
       )}
 
@@ -202,10 +203,10 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
             <AlertCircle size={48} />
             <h3>No hay alertas</h3>
             <p>Crea tu primera alerta para monitorizar esta aplicación</p>
-            <button className={styles.emptyStateButton} onClick={handleCreateClick}>
+            <Button className="mt-2" onClick={handleCreateClick}>
               <Plus size={16} />
               Crear Alerta
-            </button>
+            </Button>
           </div>
         )}
 

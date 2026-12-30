@@ -19,6 +19,7 @@ import type { onHoldRepositoryDto, RepositoryDto } from "@/lib/dto/RepositoryDto
 import { useStore } from "@/hooks/useStore";
 import { RequirePermission } from "@/components/layout/RequirePermission";
 import { PendingItem } from "@/components/store/PendingItem";
+import Button from "@/components/ui/Button";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 
 const FilterBar: React.FC<{
@@ -170,9 +171,8 @@ export default function Store() {
           </div>
 
           <RequirePermission object="REPOSITORYMODERATOR" action="GET">
-            <button
-              type="button"
-              className={styles.pendingFilter}
+            <Button
+              variant="secondary"
               onClick={() => setShowPending((prev) => !prev)}
               aria-pressed={showPending}
             >
@@ -183,7 +183,7 @@ export default function Store() {
                   {pendingCount}
                 </span>
               )}
-            </button>
+            </Button>
           </RequirePermission>
         </div>
 

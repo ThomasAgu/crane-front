@@ -3,6 +3,7 @@
 import { GroupDto } from '@/lib/dto/GroupDto';
 import Link from 'next/link';
 import { Trash2, Users } from 'lucide-react';
+import Button from "@/components/ui/Button";
 import styles from './groups.module.css';
 
 interface GroupCardProps {
@@ -48,15 +49,14 @@ export default function GroupCard({ group, canDelete, onDelete }: GroupCardProps
         </div>
       </Link>
       {canDelete && (
-        <button
-          type="button"
-          className={styles.deleteButton}
+        <Button
+          variant="dangerSubtle" size="sm" iconOnly className="absolute right-4 top-4"
           onClick={handleDeleteClick}
           title="Eliminar grupo"
           aria-label={`Eliminar grupo ${group.name}`}
         >
           <Trash2 size={16} />
-        </button>
+        </Button>
       )}
     </article>
   );

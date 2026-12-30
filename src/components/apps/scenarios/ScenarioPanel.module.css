@@ -282,47 +282,6 @@
   font-weight: 600;
 }
 
-.primaryButton,
-.secondaryButton {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.primaryButton {
-  background: var(--primary-blue);
-  color: #fff;
-}
-
-.primaryButton:hover:not(:disabled) {
-  background: #2747bd;
-}
-
-.primaryButton:disabled {
-  background: #dfe5ef;
-  color: #5b6b82;
-  cursor: not-allowed;
-}
-
-.secondaryButton {
-  border-color: var(--border);
-  background: #fff;
-}
-
-.secondaryButton:hover {
-  border-color: var(--primary-blue);
-  color: var(--primary-blue);
-}
-
 .emptyState {
   display: flex;
   align-items: center;
@@ -660,4 +619,3 @@
     transition: none;
   }
 }
-

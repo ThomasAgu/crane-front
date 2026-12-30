@@ -19,6 +19,7 @@ import { GeneralPanel } from "@/components/apps/GeneralPanel";
 import DeleteModal from "@/components/ui/DeleteModal";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 import { useSseStream } from "@/hooks/useSseStream";
+import Button from "@/components/ui/Button";
 import type { SseMessage } from "@/lib/sseClient.mjs";
 
 const MAX_LOG_LINES = 1000;
@@ -161,8 +162,8 @@ const AppDetailView: FC = () => {
             <p className="font-semibold">No se pudo cargar la aplicación.</p>
             <p className="mt-1 text-sm">{loadError}</p>
             <div className="mt-4 flex gap-2">
-              <button type="button" className="cursor-pointer rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700" onClick={() => void loadApp()}>Reintentar</button>
-              <button type="button" className="cursor-pointer rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100" onClick={() => router.push("/home")}>Volver al inicio</button>
+              <Button size="sm" onClick={() => void loadApp()}>Reintentar</Button>
+              <Button variant="secondary" size="sm" onClick={() => router.push("/home")}>Volver al inicio</Button>
             </div>
           </div>
         </div>

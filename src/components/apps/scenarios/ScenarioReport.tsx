@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Copy, XCircle } from "lu
 import type { ScenarioAlertDto, ScenarioReportDto, StressMetricsDto } from "@/lib/dto/ScenarioDto";
 import { CATEGORY_LABELS } from "./scenarioCatalog";
 import { formatNumber } from "./scenarioParameters";
+import Button from "@/components/ui/Button";
 import styles from "./ScenarioPanel.module.css";
 
 const VERDICTS: Record<string, { label: string; Icon: typeof XCircle; className: string }> = {
@@ -122,9 +123,9 @@ export default function ScenarioReport({ report, title, onReset, headingRef }: S
     <section className={styles.report}>
       <header className={styles.reportHeader}>
         <h2 ref={headingRef} tabIndex={-1}>Reporte: {title}</h2>
-        <button type="button" className={styles.secondaryButton} onClick={onReset}>
+        <Button variant="secondary" onClick={onReset}>
           <ArrowLeft size={16} aria-hidden="true" /> Volver a configurar
-        </button>
+        </Button>
       </header>
 
       <div className={`${styles.verdict} ${verdict.className}`}>
@@ -189,10 +190,10 @@ export default function ScenarioReport({ report, title, onReset, headingRef }: S
           <div><dt>Destino</dt><dd>{metadata.app_host || "—"}</dd></div>
           <div><dt>Fecha</dt><dd>{Number.isNaN(generatedAt.getTime()) ? "—" : generatedAt.toLocaleString("es-AR", { hour12: false })}</dd></div>
         </dl>
-        <button type="button" className={styles.secondaryButton} onClick={() => void copyReport()}>
+        <Button variant="secondary" onClick={() => void copyReport()}>
           {copyStatus === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {copyStatus === "copied" ? "Copiado" : "Copiar JSON"}
-        </button>
+        </Button>
         {copyStatus === "error" && (
           <p className={styles.fieldError} role="alert">No se pudo copiar. Revisá el permiso del portapapeles en el navegador.</p>
         )}

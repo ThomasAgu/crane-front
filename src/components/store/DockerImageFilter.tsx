@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Search } from 'lucide-react';
+import Button from "@/components/ui/Button";
 import styles from './DockerImageFilter.module.css';
 
 interface DockerImageFilterProps {
@@ -36,9 +37,9 @@ const DockerImageFilter: React.FC<DockerImageFilterProps> = ({
       {/* Header del Dropdown */}
       <div className={styles.dropdownHeader}>
         <h5 className={styles.filterTitle}>Imágenes de Docker</h5>
-        <button onClick={onClose} className={styles.iconCloseButton} aria-label="Cerrar">
+        <Button variant="ghost" size="sm" iconOnly onClick={onClose} aria-label="Cerrar">
           <X size={16} />
-        </button>
+        </Button>
       </div>
 
       {/* Buscador interno interactivo */}
@@ -80,16 +81,16 @@ const DockerImageFilter: React.FC<DockerImageFilterProps> = ({
 
       {/* Acciones inferiores */}
       <div className={styles.filterActions}>
-        <button 
+        <Button
+          variant="ghost" size="sm"
           onClick={() => onSelectionChange([])} 
-          className={styles.clearButton} 
           disabled={selectedImages.length === 0}
         >
           Limpiar {selectedImages.length > 0 && `(${selectedImages.length})`}
-        </button>
-        <button onClick={onClose} className={styles.applyButton}>
+        </Button>
+        <Button size="sm" onClick={onClose}>
           Aplicar
-        </button>
+        </Button>
       </div>
     </div>
   );

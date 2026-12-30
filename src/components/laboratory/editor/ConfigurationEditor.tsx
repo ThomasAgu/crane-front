@@ -11,6 +11,7 @@ import { validateAppConfiguration } from "@/lib/validators/AppConfigurationValid
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import styles from "./ConfigurationEditor.module.css";
 import { FileText, Copy, Save, X } from "lucide-react";
+import Button from "@/components/ui/Button";
 import CreationModal from "@/components/laboratory/CreationModal";
 
 const ConfigurationEditor: React.FC<{
@@ -301,7 +302,7 @@ const ConfigurationEditor: React.FC<{
             </fieldset>
           )}
 
-          <button className={styles.mainButton} onClick={handleSave} disabled={isCreating}>
+          <Button loading={isCreating} className="w-full" onClick={handleSave}>
             <Save size={20} />
             <span>
               {isCreating
@@ -310,28 +311,28 @@ const ConfigurationEditor: React.FC<{
                   ? isTemplate ? "Crear plantilla" : "Crear aplicación"
                   : isTemplateSource && isTemplate ? "Actualizar plantilla" : "Guardar"}
             </span>
-          </button>
+          </Button>
         </div>
 
         <div className={styles.section}>
           <h3 className={styles.sectionTitle}>Makefile</h3>
 
           <div className={styles.makeFileButtons}>
-            <button
-              className={styles.secondaryButton}
+            <Button
+              variant="secondary" size="sm"
               onClick={handleSeeMakefile}
             >
               <FileText size={18} />
               Ver Makefile
-            </button>
+            </Button>
 
-            <button
-              className={styles.secondaryButtonBlue}
+            <Button
+              variant="secondary" size="sm"
               onClick={handleCopyMakefile}
             >
               <Copy size={18} />
               Copiar Makefile
-            </button>
+            </Button>
           </div>
         </div>
       </div>

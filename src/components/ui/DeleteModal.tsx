@@ -1,6 +1,7 @@
 import type { MouseEventHandler } from 'react';
 import { createPortal } from 'react-dom';
 import { Trash2 } from 'lucide-react';
+import Button from "@/components/ui/Button";
 import styles from './DeleteModal.module.css';
 
 interface DeleteModalProps {
@@ -48,12 +49,12 @@ export default function DeleteModal({
           </p>
         </div>
         <div className={styles.buttons}>
-          <button className={styles.cancelButton} onClick={deleteCancel} type="button">
+          <Button variant="secondary" onClick={deleteCancel}>
             Cancelar
-          </button>
-          <button className={styles.deleteButton} onClick={deleteFunction} type="button">
+          </Button>
+          <Button variant="danger" onClick={deleteFunction}>
             Eliminar
-          </button>
+          </Button>
         </div>
       </section>
     </div>
