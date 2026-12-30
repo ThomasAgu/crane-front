@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PermissionsContext } from "@/context/PermissionContext";
@@ -45,6 +45,27 @@ describe("detalle del grupo", () => {
     expect(screen.getByRole("button", { name: "Asignar tarea" })).toBeInTheDocument();
     expect(screen.getAllByTitle("Desasignar tarea")).toHaveLength(2);
     expect(screen.getByText("Programada")).toBeInTheDocument();
+  });
+
+  it("asigna una tarea con sus fechas", async () => {
+    logIn({ user_id: 7 });
+    const calls = stubApi({
+      "GET /groups/1": group, "GET /tasks": [{ id: 3, name: "tp-inicial" }], "GET /users": [], "POST /tasks/assign": {},
+    });
+    render(withRole("PROFESSOR", <GroupDetail groupId="1" />));
+    await userEvent.click(await screen.findByRole("button", { name: "Asignar tarea" }));
+    const assign = screen.getByRole("button", { name: "Asignar" });
+    expect(assign).toBeDisabled();
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Tarea" }), "tp-inicial");
+    fireEvent.change(screen.getByLabelText(/Publicación/), { target: { value: "2100-01-02" } });
+    fireEvent.change(screen.getByLabelText(/Entrega/), { target: { value: "2100-01-01" } });
+    fireEvent.submit(document.querySelector("form")!);
+    expect(await screen.findByRole("alert")).toHaveTextContent("no puede ser superior a la fecha de entrega");
+    fireEvent.change(screen.getByLabelText(/Entrega/), { target: { value: "2100-01-09" } });
+    await userEvent.click(assign);
+    await waitFor(() => expect(calls.find(({ request }) => request === "POST /tasks/assign")?.body).toMatchObject({ task_id: 3, group_id: 1 }));
+    expect(await screen.findByText("Se agrego la tarea al grupo")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Asignar" })).not.toBeInTheDocument();
   });
 
   it("solo deja consultarlo a los demás integrantes, aunque sean profesores", async () => {

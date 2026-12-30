@@ -7,6 +7,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import DeleteModal from '@/components/ui/DeleteModal';
 import styles from './GroupMemberManager.module.css';
 import Button from "@/components/ui/Button";
+import { controlClass } from "@/components/ui/Field";
 import { RequirePermission } from '@/components/layout/RequirePermission';
 
 interface GroupMemberManagerProps {
@@ -87,7 +88,7 @@ export default function GroupMemberManager({
         </div>
         <span className={styles.memberCountBadge}>{groupMembers.length}</span>
       </div>
-      {error && <div className={styles.errorMessage}>{error}</div>}
+      {error && <div className={styles.errorMessage} role="alert">{error}</div>}
 
       {canManage && (
         <RequirePermission object="GROUPS" action="POST">
@@ -97,7 +98,7 @@ export default function GroupMemberManager({
               value={selectedUserId}
               onChange={(e) => setSelectedUserId(e.target.value)}
               disabled={isBusy || availableUsers.length === 0}
-              className={styles.memberSelect}
+              className={controlClass}
             >
               <option value="">
                 {availableUsers.length === 0

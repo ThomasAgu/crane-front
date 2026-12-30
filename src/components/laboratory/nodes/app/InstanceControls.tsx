@@ -1,3 +1,4 @@
+import Button from "@/components/ui/Button";
 import React from "react";
 
 type InstanceVals = { actuales: number; minimas: number; maximas: number };
@@ -50,14 +51,14 @@ export default function InstanceControls({ actuales, minimas, maximas, onChange 
           <span className="font-medium text-gray-700">{label}</span>
 
           <div className="flex items-center gap-2">
-            <button
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-blue-500 text-white disabled:opacity-40"
+            <Button
+              variant="secondary" size="sm" iconOnly
+              aria-label={`Restar instancias ${label.toLowerCase()}`}
               onClick={() => dec(key)}
-              aria-label={`decrement-${key}`}
               disabled={value <= 1 || (key === "actuales" && value <= minimas) || (key === "minimas" && value <= 0)}
             >
               −
-            </button>
+            </Button>
 
             <div
               className="w-16 text-center font-semibold text-gray-800"
@@ -68,14 +69,14 @@ export default function InstanceControls({ actuales, minimas, maximas, onChange 
               {value}
             </div>
 
-            <button
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-blue-500 text-white disabled:opacity-40"
+            <Button
+              variant="secondary" size="sm" iconOnly
+              aria-label={`Sumar instancias ${label.toLowerCase()}`}
               onClick={() => inc(key)}
-              aria-label={`increment-${key}`}
               disabled={key === "actuales" && value >= maximas}
             >
               +
-            </button>
+            </Button>
           </div>
         </div>
       ))}

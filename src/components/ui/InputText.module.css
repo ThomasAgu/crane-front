@@ -1,121 +1,15 @@
-.label {
-  color: var(--darkest);
-  text-align: left;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.input {
-  color: var(--darker);
-  border: 1px solid var(--light-grey);
-  font-size: 16px;
-  width: 100%;
-  padding: 5px;
-  border-radius: 4px;
-  height: 40px;
-  margin-bottom: 10px;
-  outline: none;
-  transition: all ease 0.1s;
-  padding-left: 5px;
-}
-
-.inputWithIcon {
-  color: var(--darker);
-  border: 1px solid var(--light-grey);
-  font-size: 16px;
-  width: 100%;
-  padding: 5px;
-  border-radius: 4px;
-  height: 40px;
-  margin-bottom: 10px;
-  outline: none;
-  transition: all ease 0.1s;
-  padding-left: 40px;
-}
-
-.inputWithIcon:focus {
-  border-color: var(--primary-blue);
-}
-
-.invalidInput {
-    color: var(--darker);
-    font-size: 16px;
-    width: 100%;
-    padding: 5px;
-    border-radius: 4px;
-    height: 40px;
-    margin-bottom: 10px;
-    outline: none;
-    transition: all ease 0.1s;
-    padding-left: 12%;
-    border: 1px solid var(--error);
-}
-
-.errorInline {
-    font-size: 14px;
-    margin-top: -10px;
-    color: var(--error);
-}
-
-.input::placeholder,
-.inputWithIcon::placeholder {
-  color: #6b7280;
-}
-
-.input:focus{
-  border-color: var(--primary-blue);
-  outline: none;
-}
-
-
-.errorMessage {
-    color: #dc2626;
-    font-size: 0.75rem;
-    margin-top: -7px;
-    margin-left: 0.25rem;
-}
-
-.inputWrapper{    
+.inputWrapper {
   position: relative;
+}
+
+.inputWrapper .inputWithIcon {
+  padding-left: 44px;
 }
 
 .inputIcon {
   position: absolute;
-  top: 4px;
-  left: 5px;
-}
-
-.requiredMark{
-  color: var(--error);
-}
-
-.semilogo{
-  height: 100vh;
-}
-
-.errorInput {
-    border: 2px solid red; /* Change border color to red */
-    background-color: #ffe6e6; /* Light red background */
-}
-
-.disabledInput {
-  color: var(--greyest-blue);
-  background-color: var(--light-grey);
-  cursor: not-allowed;
-}
-
-@media screen and (max-width: 768px) {
-  .label{
-    font-size: 16px;
-  }
-
-  .inputWithIcon{
-    font-size: 20px;
-    height: 50px;
-
-  }
-
-  .inputIcon{
-    top: 10px;
-  }
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
 }

@@ -1,3 +1,4 @@
+import Field from "@/components/ui/Field";
 import { formatNumber, type ParameterDefinition } from "./scenarioParameters";
 import styles from "./ScenarioPanel.module.css";
 
@@ -23,20 +24,10 @@ function getHint({ kind, min, max, optional, defaultValue }: ParameterDefinition
 export default function ScenarioParameterField({
   definition, value, error, hint = getHint(definition), dependencies = [], onChange, onBlur,
 }: ScenarioParameterFieldProps) {
-  const id = `scenario-${definition.key}`;
-  const control = {
-    id,
-    value,
-    onBlur,
-    "aria-invalid": Boolean(error),
-    "aria-describedby": `${id}-hint`,
-  };
-
   return (
-    <div className={styles.field}>
-      <label htmlFor={id}>{definition.label}</label>
-      {definition.kind === "dependency" ? (
-        <select {...control} required disabled={dependencies.length === 0} onChange={(event) => onChange(event.target.value)}>
+    <Field label={definition.label} id={`scenario-${definition.key}`} hint={hint} error={error}>
+      {(control) => definition.kind === "dependency" ? (
+        <select {...control} value={value} onBlur={onBlur} required disabled={dependencies.length === 0} onChange={(event) => onChange(event.target.value)}>
           <option value="">Elegí un servicio</option>
           {dependencies.map((name) => <option key={name} value={name}>{name}</option>)}
         </select>
@@ -44,6 +35,8 @@ export default function ScenarioParameterField({
         <div className={styles.inputWithUnit}>
           <input
             {...control}
+            value={value}
+            onBlur={onBlur}
             type={definition.kind === "text" ? "text" : "number"}
             min={definition.min}
             max={definition.max}
@@ -54,9 +47,6 @@ export default function ScenarioParameterField({
           {definition.unit && <span>{definition.unit}</span>}
         </div>
       )}
-      <small id={`${id}-hint`} className={error ? styles.fieldError : undefined} role={error ? "alert" : undefined}>
-        {error ?? hint}
-      </small>
-    </div>
+    </Field>
   );
 }

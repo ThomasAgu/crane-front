@@ -7,6 +7,7 @@ import { RolePermissionsTable } from "@/components/users/RolePermissionTable";
 import { UserTable } from "@/components/users/UsersTable";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import Button from "@/components/ui/Button";
+import { controlClass } from "@/components/ui/Field";
 import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import { useAdminPanel } from "@/hooks/useAdminPanel";
 
@@ -60,7 +61,8 @@ export default function HomePage() {
                     type="text"
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value)}
-                    className={styles.roleInput}
+                    className={controlClass}
+                    aria-label="Nombre del nuevo rol"
                     placeholder="Nuevo rol..."
                   />
                   <Button onClick={handleCreateRole}>

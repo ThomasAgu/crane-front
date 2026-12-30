@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import Field from "@/components/ui/Field";
 import InputText from "@/components/ui/InputText";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
 import { PathValidator } from "@/lib/validators/PathValidator";
@@ -49,7 +50,7 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
 };
 
   return (
-    <div className="text-darkest space-y-5">
+    <div className="space-y-4 text-darkest">
       <div>
         <h2 className="text-lg font-bold">Volumen</h2>
         <p className="text-xs text-gray-500">Define el almacenamiento persistente para contenedores.</p>
@@ -67,27 +68,18 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
         setShowError={setShowErrors}
       />
 
-      <div>
-        <label className="block text-sm font-semibold text-gray-800 mb-1">Tipo de Montaje</label>
-        <div className="flex items-center">
+      <Field label="Tipo de Montaje" hint={volumeTypeInfo[form.type]}>
+        {(control) => (
           <select
-            className="w-full border border-gray-300 p-2 rounded bg-white text-sm"
+            {...control}
             value={form.type}
             onChange={(e) => updateField("type", e.target.value as "volume" | "bind")}
           >
             <option value="volume">Named Volume (Volumen Nominado)</option>
             <option value="bind">Bind Mount (Carpeta del Servidor/Host)</option>
           </select>
-          <div className="group relative ml-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 cursor-help hover:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <div className="invisible group-hover:visible absolute z-10 w-64 p-2.5 bg-gray-800 text-white text-xs rounded shadow-lg -right-2 top-6 leading-relaxed transition-all">
-              {volumeTypeInfo[form.type]}
-            </div>
-          </div>
-        </div>
-      </div>
+        )}
+      </Field>
 
       <div className="border border-gray-200 rounded-xl p-4 bg-white shadow-sm space-y-4">
         <h3 className="text-sm font-semibold text-gray-800 border-b pb-1.5">Puntos de Montaje</h3>
@@ -102,10 +94,8 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
           liveValidators={[PathValidator, requiredValidator]}
           showErrors={showErrors}
           setShowError={setShowErrors}
+          hint="Carpeta interna del contenedor donde se montarán los datos persistidos."
         />
-        <p className="text-[10px] text-gray-400 mt-1 italic">
-          * Carpeta interna del contenedor donde se montarán los datos persistidos.
-        </p>
 
         {form.type === "bind" && (
           <div className="animate-fadeIn">
@@ -118,10 +108,8 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
               liveValidators={[PathValidator, requiredValidator]}
               showErrors={showErrors}
               setShowError={setShowErrors}
+              hint="Ruta absoluta o relativa en la máquina host física."
             />
-            <p className="text-[10px] text-gray-400 mt-1 italic">
-              * Ruta absoluta o relativa en la máquina host física.
-            </p>
           </div>
         )}
       </div>

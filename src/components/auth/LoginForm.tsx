@@ -6,7 +6,6 @@ import { emailValidator } from '@/lib/validators/EmailValidator';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 import { setToken } from '@/lib/session/JWTService';
 import InputText from '@/components/ui/InputText';
-import Loader from '@/components/ui/Loader';
 import mail from '@/assets/mail.svg';
 import lock from '@/assets/lock.svg';
 import styles from './LoginForm.module.css';
@@ -50,15 +49,15 @@ export default function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full text-left">
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4 text-left">
       <InputText
         label="Email o usuario"
         type='text'
         placeholder="correousuario@gmail.com"
         value={data.email}
         setValue={(v) => updateField('email', v)}
+        autoComplete="username"
         imagesrc={mail}
-        imagealt="Correo o nombre de usuario"
         submitValidators={[requiredValidator, emailValidator]}
         showErrors={showErrors}
         onValidityChange={(valid) => updateValidity('email', valid)}
@@ -71,27 +70,23 @@ export default function LoginForm() {
         placeholder="*********"
         value={data.password}
         setValue={(v) => updateField('password', v)}
+        autoComplete="current-password"
         imagesrc={lock}
         submitValidators={[requiredValidator]}
         showErrors={showErrors}
-        imagealt="Contraseña"
         onValidityChange={(valid) => updateValidity('password', valid)}
         setShowError={setShowErrors}
       />
 
-      {apiError && <div className={styles.apiErrorMessage}>{apiError}</div>}
+      {apiError && <p className={styles.apiErrorMessage} role="alert">{apiError}</p>}
 
-      <div className="flex justify-center">
-        <Loader loading={loading} />
-      </div>
-
-      <Button size="lg" className="mt-2.5 w-full" type="submit" disabled={loading}>
+      <Button size="lg" className="w-full" type="submit" loading={loading}>
         Iniciar Sesión
       </Button>
 
-      <p className="text-xl lg:text-sm text-darkest text-center mt-4">
+      <p className="text-darkest text-center">
         ¿No tenés cuenta?{' '}
-        <a href="/auth/singup" className="text-blue-500 underline">
+        <a href="/auth/singup" className="font-semibold text-blue-600 underline">
           crear cuenta
         </a>
       </p>

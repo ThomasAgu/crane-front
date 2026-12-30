@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from "react";
+import { X } from "lucide-react";
+import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
 import InputText from "@/components/ui/InputText";
+import AdvancedSettings from "../AdvancedSettings";
 import { editorService } from "@/lib/editor/EditorService";
 import { dockerDefaults } from "@/lib/editor/DockerDefaults";
 import DockerImageSelector from "./DockerHubSelector";
@@ -66,7 +70,7 @@ export default function ServiceEditor({
   useEffect(() => {
     const handleFocusField = (event: Event) => {
       const field = (event as CustomEvent<{ field?: string }>).detail?.field;
-      if (field?.startsWith("service-environment-")) {
+      if (field === "service-ports" || field?.startsWith("service-environment-")) {
         setShowAdvanced(true);
       }
     };
@@ -149,10 +153,10 @@ export default function ServiceEditor({
   };
 
   return (
-    <div className="text-darkest space-y-2">
+    <div className="space-y-4 text-darkest">
       <div>
         <h2 className="text-lg font-bold">Servicio</h2>
-        <p className="text-xs text-gray-500">Define la imagen usada y su configuracion.</p>
+        <p className="text-xs text-gray-500">Define la imagen usada y su configuración.</p>
       </div>
 
       {/* CAMPO NOMBRE: Validado en vivo y al guardar */}
@@ -185,162 +189,130 @@ export default function ServiceEditor({
       />
 
       {/* CAMPO IMAGEN: DockerHub Selector + Buscador + Validador */}
-      <div className="relative">
-          <div className="mt-2">
-          <DockerImageSelector
-            value={form.image || ""}
-            onChange={(val) => updateField("image", val)}
-            onPickImage={handleImagePicked}
-          />
-        </div>
-      </div>
+      <DockerImageSelector
+        value={form.image || ""}
+        onChange={(val) => updateField("image", val)}
+        onPickImage={handleImagePicked}
+      />
 
       {/* ADVANCED OPTIONS */}
-      <div className="pt-4 border-t border-gray-200">
-        <button
-          type="button"
-          onClick={() => setShowAdvanced(!showAdvanced)}
-          className="flex items-center justify-between w-full text-sm font-semibold text-gray-600 hover:text-darkest py-2 transition-colors"
-        >
-          <span>{showAdvanced ? "▼" : "▶"} Ajustes Avanzados</span>
-        </button>
-        
-        <div 
-          className={`grid transition-all duration-300 ease-in-out ${
-            showAdvanced ? "grid-rows-[1fr] opacity-100 mt-1" : "grid-rows-[0fr] opacity-0 mt-0"
-          }`}
-        >
-          <div className="overflow-hidden">
-            <div className="space-y-2 pl-2 border-l-2 border-gray-100 animate-fadeIn">
-            
-            {/* INFORMACIÓN SOBRE LA RED POR DEFECTO */}
-            <div className="p-3 bg-blue-50/60 border border-blue-100 rounded-lg">
-              <p className="text-[11px] text-blue-700 leading-normal">
-                <strong>Nota:</strong> Si no se modifica las opciones avanzadas se usaran las opciones por default segun la imagen seleccionada
+      <AdvancedSettings open={showAdvanced} onToggle={() => setShowAdvanced(!showAdvanced)}>
+        {/* INFORMACIÓN SOBRE LA RED POR DEFECTO */}
+        <div className="p-3 bg-blue-50/60 border border-blue-100 rounded-lg">
+          <p className="text-xs text-blue-800 leading-normal">
+            <strong>Nota:</strong> Si no cambias estos ajustes, se usan los de la imagen elegida.
+          </p>
+        </div>
+        {/* CAMPO PUERTOS */}
+        <div>
+          <InputText
+            inputId="service-ports"
+            label="Puertos Expuestos"
+            type="text"
+            placeholder="ej: 8080:80, 3306:3306"
+            value={Array.isArray(form.ports) ? form.ports.join(", ") : form.ports || ""}
+            setValue={(val: string) => updateField("ports", val)}
+            liveValidators={[portsValidator]}
+            submitValidators={[portsValidator]}
+            showErrors={triggerErrors}
+            setShowError={setTriggerErrors}
+          />
+        </div>
+
+        {/* CAMPO COMMAND (CMD) */}
+        <div>
+          <InputText
+            label="Comando de Inicio (CMD)"
+            type="text"
+            placeholder="ej: npm install && node server.js"
+            value={form.command || ""}
+            setValue={(val: string) => updateField("command", val)}
+            setShowError={setTriggerErrors}
+          />
+        </div>
+
+        {/* RESTART POLICY */}
+        <Field label="Política de Reinicio" hint={restartPolicyInfo[(form.restartPolicy as keyof typeof restartPolicyInfo) || "unless-stopped"]}>
+          {(control) => (
+            <select
+              {...control}
+              value={form.restartPolicy || "unless-stopped"}
+              onChange={(e) => updateField("restartPolicy", e.target.value)}
+            >
+              <option value="unless-stopped">Unless Stopped (Recomendado)</option>
+              <option value="always">Always</option>
+              <option value="on-failure">On Failure</option>
+              <option value="no">No reiniciar (None)</option>
+            </select>
+          )}
+        </Field>
+
+        {/* VARIABLES DE ENTORNO */}
+        <div className="p-4 mt-4 mb-4 border border-gray-200 rounded-lg bg-white shadow-sm">
+          <EnvironmentVariablesEditor
+            variables={form.environment || {}}
+            onChange={(val) => updateField("environment", val)}
+            fieldPrefix="service-environment"
+          />
+        </div>
+
+        {/* SCRIPTS DE INICIO */}
+        <div>
+          <h3 className="text-sm font-semibold mb-2 text-gray-800">Scripts de Arranque (Entrypoints)</h3>
+          {(form.startupScripts || []).length === 0 && (
+            <p className="mb-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+              <strong>Advertencia:</strong> Este servicio no tiene scripts de arranque.
+            </p>
+          )}
+          <div className="border rounded-lg p-4 bg-gray-50 space-y-3">
+            <div>
+              <input
+                type="file"
+                aria-label="Agregar scripts de arranque"
+                multiple
+                accept=".json,.sql,.sh,.js,.py,.sql.gz"
+                onChange={handleStartupScriptUpload}
+                className="block w-full text-xs text-gray-500
+                  file:mr-4 file:py-1.5 file:px-3
+                  file:rounded-md file:border-0
+                  file:text-xs file:font-semibold
+                  file:bg-blue-50 file:text-blue-700
+                  hover:file:bg-blue-100 cursor-pointer"
+              />
+              <p className="text-[10px] text-gray-400 mt-1">
+                Extensiones válidas: .json, .sql, .sh, .js, .py, .sql.gz
               </p>
             </div>
-            {/* CAMPO PUERTOS */}
-            <div>
-              <InputText
-                inputId="service-ports"
-                label="Puertos Expuestos"
-                type="text"
-                placeholder="ej: 8080:80, 3306:3306"
-                value={Array.isArray(form.ports) ? form.ports.join(", ") : form.ports || ""}
-                setValue={(val: string) => updateField("ports", val)}
-                liveValidators={[portsValidator]}
-                submitValidators={[portsValidator]}
-                showErrors={triggerErrors}
-                setShowError={setTriggerErrors}
-              />
-            </div>
 
-            {/* CAMPO COMMAND (CMD) */}
-            <div>
-              <InputText
-                label="Comando de Inicio (CMD)"
-                type="text"
-                placeholder="ej: npm install && node server.js"
-                value={form.command || ""}
-                setValue={(val: string) => updateField("command", val)}
-                setShowError={setTriggerErrors}
-              />
-            </div>
-
-            {/* RESTART POLICY */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-800 mb-1">Política de Reinicio</label>
-              <div className="flex items-center">
-                <select
-                  className="w-full border border-gray-300 p-2 rounded bg-white text-sm"
-                  value={form.restartPolicy || "unless-stopped"}
-                  onChange={(e) => updateField("restartPolicy", e.target.value)}
-                >
-                  <option value="unless-stopped">Unless Stopped (Recomendado)</option>
-                  <option value="always">Always</option>
-                  <option value="on-failure">On Failure</option>
-                  <option value="no">No reiniciar (None)</option>
-                </select>
-                <div className="group relative ml-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 cursor-help hover:text-gray-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <div className="invisible group-hover:visible absolute z-10 w-64 p-2.5 bg-gray-800 text-white text-xs rounded shadow-lg -right-2 top-6 leading-relaxed transition-all">
-                    {restartPolicyInfo[(form.restartPolicy as keyof typeof restartPolicyInfo) || "unless-stopped"]}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* VARIABLES DE ENTORNO */}
-            <div className="p-4 mt-4 mb-4 border border-gray-200 rounded-lg bg-white shadow-sm">
-              <EnvironmentVariablesEditor
-                variables={form.environment || {}}
-                onChange={(val) => updateField("environment", val)}
-                fieldPrefix="service-environment"
-              />
-            </div>
-
-            {/* SCRIPTS DE INICIO */}
-            <div>
-              <h3 className="text-sm font-semibold mb-2 text-gray-800">Scripts de Arranque (Entrypoints)</h3>
-              {(form.startupScripts || []).length === 0 && (
-                <p className="mb-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
-                  <strong>Advertencia:</strong> Este servicio no tiene scripts de arranque.
-                </p>
-              )}
-              <div className="border rounded-lg p-4 bg-gray-50 space-y-3">
-                <div>
-                  <input
-                    type="file"
-                    multiple
-                    accept=".json,.sql,.sh,.js,.py,.sql.gz"
-                    onChange={handleStartupScriptUpload}
-                    className="block w-full text-xs text-gray-500
-                      file:mr-4 file:py-1.5 file:px-3
-                      file:rounded-md file:border-0
-                      file:text-xs file:font-semibold
-                      file:bg-blue-50 file:text-blue-700
-                      hover:file:bg-blue-100 cursor-pointer"
-                  />
-                  <p className="text-[10px] text-gray-400 mt-1">
-                    Extensiones válidas: .json, .sql, .sh, .js, .py, .sql.gz
-                  </p>
-                </div>
-
-                {(form.startupScripts || []).length > 0 && (
-                  <div className="space-y-2 pt-2 border-t border-gray-200">
-                    <p className="text-xs font-medium text-gray-600">Archivos Cargados:</p>
-                    <div className="space-y-1.5 max-h-32 overflow-y-auto">
-                      {(form.startupScripts || []).map((script, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center justify-between bg-white p-2 rounded border border-gray-200 shadow-xs"
-                        >
-                          <div className="overflow-hidden mr-2">
-                            <div className="text-xs font-medium text-gray-800 truncate">{script.name}</div>
-                            <div className="text-[10px] text-gray-400 font-mono">
-                              {script.type.toUpperCase()} • {Math.round(script.content.length / 1024) || 1} KB
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => removeStartupScript(index)}
-                            className="text-[11px] text-red-500 hover:bg-red-50 px-2 py-1 rounded transition-colors"
-                          >
-                            ✕
-                          </button>
+            {(form.startupScripts || []).length > 0 && (
+              <div className="space-y-2 pt-2 border-t border-gray-200">
+                <p className="text-xs font-medium text-gray-600">Archivos Cargados:</p>
+                <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                  {(form.startupScripts || []).map((script, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between bg-white p-2 rounded border border-gray-200 shadow-xs"
+                    >
+                      <div className="overflow-hidden mr-2">
+                        <div className="text-xs font-medium text-gray-800 truncate">{script.name}</div>
+                        <div className="text-[10px] text-gray-400 font-mono">
+                          {script.type.toUpperCase()} • {Math.round(script.content.length / 1024) || 1} KB
                         </div>
-                      ))}
+                      </div>
+                      <Button
+                        variant="dangerSubtle" size="sm" iconOnly aria-label={`Quitar ${script.name}`}
+                        onClick={() => removeStartupScript(index)}
+                      >
+                        <X size={16} aria-hidden="true" />
+                      </Button>
                     </div>
-                  </div>
-                  )}
+                  ))}
                 </div>
               </div>
+              )}
             </div>
           </div>
-        </div>
-      </div>
+      </AdvancedSettings>
 
       {/* SECCIÓN REDES (Calculada de forma reactiva por conexiones del grafo) */}
       <div>

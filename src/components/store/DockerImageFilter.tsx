@@ -47,7 +47,8 @@ const DockerImageFilter: React.FC<DockerImageFilterProps> = ({
         <Search size={14} className={styles.searchInlineIcon} />
         <input 
           type="text" 
-          placeholder="Buscar imagen..." 
+          placeholder="Buscar imagen..."
+          aria-label="Buscar imagen"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className={styles.miniSearchInput}

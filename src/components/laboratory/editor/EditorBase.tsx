@@ -8,9 +8,11 @@ import double_collapse from "@/assets/double_collapse.svg";
 
 import ConfigurationEditor from "./ConfigurationEditor";
 import AlertEditor from "./AlertEditor";
+import Button from "@/components/ui/Button";
 import type { SelectedAppMode } from "@/hooks/useLaboratory";
 
 type EditorState = "Edicion" | "Alertas" | "Configuracion";
+const STATE_LABELS: Record<EditorState, string> = { Edicion: "Edición", Alertas: "Alertas", Configuracion: "Configuración" };
 
 interface EditorBaseProps {
   appId?: number | null;
@@ -83,26 +85,20 @@ const EditorBase: React.FC<EditorBaseProps> = ({
       }
       id={styles.sidebar}
     >
-      <div className={active ? "flex items-center p-2 gap-8 border-b" : undefined}> 
+      <div className={active ? "flex items-center justify-between gap-3 border-b p-2" : undefined}> 
         <div className="flex items-center justify-start gap-2">
           {active && (
-            <div style={{ display: "flex", gap: "5px" }}>
+            <div className="flex flex-wrap gap-1.5">
               {editorStates.map((state) => (
-                <button
+                <Button
                   key={state}
+                  size="sm"
+                  variant={actualEditor === state ? "primary" : "secondary"}
+                  aria-pressed={actualEditor === state}
                   onClick={() => setActualEditor(state)}
-                  style={{
-                    padding: "8px 12px",
-                    border: "1px solid #ccc",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    backgroundColor: actualEditor === state ? "var(--color-blue-600)" : "white",
-                    color: actualEditor === state ? "white" : "black",
-                    fontWeight: actualEditor === state ? "bold" : "normal",
-                  }}
                 >
-                  {state}
-                </button>
+                  {STATE_LABELS[state]}
+                </Button>
               ))}
             </div>
           )}

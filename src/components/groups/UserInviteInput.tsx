@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react';
-import { UserDataDto } from '@/lib/dto/UserDto';
-import { UserService } from '@/lib/api/userService';
 import { X } from 'lucide-react';
+import { UserService } from '@/lib/api/userService';
+import { UserDataDto } from '@/lib/dto/UserDto';
+import Field from '@/components/ui/Field';
 import styles from './UserInviteInput.module.css';
 
 interface UserInviteInputProps {
@@ -18,95 +19,50 @@ export default function UserInviteInput({
   selectedUsers,
   onAddUser,
   onRemoveUser,
-  label = 'Agregar usuarios',
+  label = 'Invitar usuarios',
   placeholder = 'Busca por nombre o email...',
 }: UserInviteInputProps) {
-  const [inputValue, setInputValue] = useState('');
-  const [suggestions, setSuggestions] = useState<UserDataDto[]>([]);
+  const [query, setQuery] = useState('');
+  const [users, setUsers] = useState<UserDataDto[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Fetch all users on component mount
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        setIsLoading(true);
-        const users = await UserService.getAll();
-        // Filter out already selected users
-        const available = users.filter(
-          u => !selectedUsers.some(su => su.id === u.id)
-        );
-        setSuggestions(available);
-      } catch (err) {
-        setError('Error al cargar usuarios');
+    UserService.getAll()
+      .then(setUsers)
+      .catch((err) => {
         console.error('Error loading users:', err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+        setError('No se pudieron cargar los usuarios');
+      })
+      .finally(() => setIsLoading(false));
+  }, []);
 
-    fetchUsers();
-  }, [selectedUsers]);
-
-  // Filter suggestions based on input
-  useEffect(() => {
-    if (!inputValue.trim()) {
-      const available = suggestions.filter(
-        u => !selectedUsers.some(su => su.id === u.id)
-      );
-      setSuggestions(available);
-      return;
-    }
-
-    const filtered = suggestions.filter(
-      u =>
-        !selectedUsers.some(su => su.id === u.id) &&
-        (u.email.toLowerCase().includes(inputValue.toLowerCase()) ||
-          u.full_name?.toLowerCase().includes(inputValue.toLowerCase()) ||
-          u.username?.toLowerCase().includes(inputValue.toLowerCase()))
-    );
-    setSuggestions(filtered);
-  }, [inputValue, selectedUsers]);
-
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        wrapperRef.current &&
-        !wrapperRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
+      if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const search = query.trim().toLowerCase();
+  const suggestions = users.filter((user) =>
+    !selectedUsers.some((selected) => selected.id === user.id)
+    && [user.email, user.full_name, user.username].some((text) => text?.toLowerCase().includes(search))
+  );
+
   const handleAddUser = (user: UserDataDto) => {
     onAddUser(user);
-    setInputValue('');
+    setQuery('');
     setIsOpen(false);
     inputRef.current?.focus();
   };
 
-  const handleRemoveUser = (userId: number) => {
-    onRemoveUser(userId);
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputValue(e.target.value);
-    setIsOpen(true);
-  };
-
-  const handleInputFocus = () => {
-    setIsOpen(true);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape' && isOpen) {
       e.preventDefault();
       setIsOpen(false);
@@ -114,77 +70,55 @@ export default function UserInviteInput({
   };
 
   return (
-    <div className={styles.container} ref={wrapperRef}>
-      {label && <label className={styles.label}>{label}</label>}
-
-      <div className={styles.inputWrapper}>
-        {/* Selected Users Tags */}
-        <div className={styles.selectedTags}>
-          {selectedUsers.map(user => (
-            <div key={user.id} className={styles.tag}>
-              <span className={styles.tagText}>
+    <div ref={wrapperRef} onKeyDown={handleKeyDown}>
+      <Field label={label} error={error}>
+        {({ className, ...control }) => (
+          <div className={`${className} ${styles.inputWrapper}`}>
+            {selectedUsers.map((user) => (
+              <span key={user.id} className={styles.tag}>
                 {user.full_name || user.email}
+                <button
+                  type="button"
+                  onClick={() => onRemoveUser(user.id)}
+                  aria-label={`Quitar a ${user.full_name || user.email}`}
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
               </span>
-              <button
-                type="button"
-                onClick={() => handleRemoveUser(user.id)}
-                className={styles.tagRemove}
-                aria-label={`Remover ${user.email}`}
-              >
-                <X size={16} />
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+            <input
+              {...control}
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setIsOpen(true);
+              }}
+              onFocus={() => setIsOpen(true)}
+              placeholder={placeholder}
+              autoComplete="off"
+            />
+          </div>
+        )}
+      </Field>
 
-        {/* Input Field */}
-        <input
-          ref={inputRef}
-          type="text"
-          value={inputValue}
-          onChange={handleInputChange}
-          onFocus={handleInputFocus}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          className={styles.input}
-          disabled={isLoading}
-        />
-      </div>
-
-      {/* Error Message */}
-      {error && <span className={styles.errorText}>{error}</span>}
-
-      {/* Suggestions Dropdown */}
-      {isOpen && (
-        <div className={styles.suggestionsContainer}>
-          {isLoading ? (
-            <div className={styles.loading}>Cargando usuarios...</div>
-          ) : suggestions.length === 0 ? (
-            <div className={styles.noResults}>
-              {inputValue.trim() === ''
-                ? 'No hay más usuarios disponibles'
-                : 'No se encontraron usuarios'}
-            </div>
-          ) : (
-            <ul className={styles.suggestionsList}>
-              {suggestions.map(user => (
-                <li key={user.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleAddUser(user)}
-                    className={styles.suggestionItem}
-                  >
-                    <div className={styles.userInfo}>
-                      <div className={styles.userName}>
-                        {user.full_name || user.username}
-                      </div>
-                      <div className={styles.userEmail}>{user.email}</div>
-                    </div>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+      {isOpen && !error && (
+        <div className={styles.suggestions}>
+          {isLoading ? <p>Cargando usuarios…</p>
+            : suggestions.length === 0 ? <p>{search ? 'No se encontraron usuarios' : 'No hay más usuarios disponibles'}</p>
+              : (
+                <ul>
+                  {suggestions.map((user) => (
+                    <li key={user.id}>
+                      <button type="button" onClick={() => handleAddUser(user)}>
+                        <strong>{user.full_name || user.username}</strong>
+                        <span>{user.email}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
         </div>
       )}
     </div>
