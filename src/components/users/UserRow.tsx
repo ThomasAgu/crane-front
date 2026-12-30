@@ -1,12 +1,14 @@
+import { useState } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import Menu from "@/components/ui/Menu";
 import { UserDataDto } from "@/lib/dto/UserDto";
 import { RoleLabel } from "./RoleLabel";
-import { RoleSelector } from "./RoleSelector";
 import { RoleService } from "@/lib/api/roleService";
 import { RolesDto } from "@/lib/dto/RolesDto";
 import { UserService } from "@/lib/api/userService";
 import type { AlertSeverity } from "@/components/ui/AlertSnackbar";
 import styles from "./users.module.css";
-import { ActiveBadge } from "@/components/ui/Badge";
 
 interface UserRowProps {
   user: UserDataDto;
@@ -16,6 +18,8 @@ interface UserRowProps {
 }
 
 export const UserRow: React.FC<UserRowProps> = ({ user, onUserUpdated, roles, onShowAlert }) => {
+  const [saving, setSaving] = useState(false);
+
   const handleRemoveRole = async (roleId: string) => {
     try {
       await RoleService.removeToUser(Number(user.id), Number(roleId));
@@ -62,44 +66,61 @@ export const UserRow: React.FC<UserRowProps> = ({ user, onUserUpdated, roles, on
     }
   };
 
-  return (
-    <tr key={user.id}>
-      <td className={styles.td}>{user.full_name}</td>
-      <td className={styles.td}>{user.email}</td>
+  const toggleAccount = async () => {
+    setSaving(true);
+    await (user.is_active ? handleDisableUser() : handleEnableUser());
+    setSaving(false);
+  };
 
-      <td className={`${styles.td} ${styles.statusCell}`}>
-        <div className={styles.statusLabelWrap}>
-          <ActiveBadge active={user.is_active} />
-          <label className={styles.switch}>
-            <input
-              type="checkbox"
-              aria-label={`Cuenta de ${user.full_name || user.email} activa`}
-              checked={user.is_active}
-              onChange={() => (user.is_active ? handleDisableUser() : handleEnableUser())}
-              className={styles.switchInput}
-            />
-            <span className={`${styles.switchTrack} ${user.is_active ? styles.switchTrackActive : ""}`} />
-          </label>
+  const name = user.full_name || user.email;
+  const availableRoles = roles.filter((role) => !user.roles.some((userRole) => userRole.id === role.id));
+
+  return (
+    <tr className={user.is_active ? undefined : styles.inactive}>
+      <td>
+        <div className={styles.user}>
+          <span className={styles.avatar} aria-hidden="true">{name.charAt(0)}</span>
+          <div className={styles.identity}>
+            <Link href={`/profile/${user.id}`}>{name}</Link>
+            <span>{user.email}</span>
+          </div>
         </div>
       </td>
-
-      <td className={styles.tdRole}>
-        <div className={styles.roleStack}>
-          {user.roles.map((r) => (
+      <td>
+        <div className={styles.userRoles}>
+          {user.roles.map((role) => (
             <RoleLabel
-              key={r.id}
-              id={r.id.toString()}
-              roleName={r.name}
+              key={role.id}
+              id={role.id.toString()}
+              roleName={role.name}
               onRemove={handleRemoveRole}
               canRemove={user.roles.length > 1}
             />
           ))}
-          <RoleSelector
-            availableRoles={roles.filter((role) => !user.roles.some((userRole) => userRole.id === role.id))}
-            onAddRole={handleAddRole}
-            canAdd={user.roles.length < roles.length}
-          />
+          {availableRoles.length > 0 && (
+            <Menu
+              label={`Agregar un rol a ${name}`}
+              variant="ghost"
+              items={availableRoles.map((role) => ({ label: role.name, onSelect: () => void handleAddRole(role.id.toString()) }))}
+            >
+              <Plus size={16} aria-hidden="true" />
+            </Menu>
+          )}
         </div>
+      </td>
+      <td>
+        <label className={styles.account}>
+          <input
+            type="checkbox"
+            role="switch"
+            className={styles.switch}
+            aria-label={`Cuenta de ${name} activa`}
+            checked={user.is_active}
+            disabled={saving}
+            onChange={() => void toggleAccount()}
+          />
+          <span>{user.is_active ? "Activa" : "Inactiva"}</span>
+        </label>
       </td>
     </tr>
   );

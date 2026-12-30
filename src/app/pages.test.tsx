@@ -288,14 +288,60 @@ describe("páginas", () => {
     for (const label of ["Publicado", "Pendiente", "Rechazado"]) expect(await screen.findByText(label)).toBeInTheDocument();
   });
 
-  it("administración de usuarios, roles y permisos", async () => {
-    open(<UsersPage />);
+  it("administración: busca usuarios y filtra por rol", async () => {
+    open(<UsersPage />, { "GET /users": [user, { ...user, id: 8, full_name: "Beto", email: "beto@example.com", roles: [{ id: 2, name: "LECTOR", built_in: false }] }] });
     expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
-    expect(screen.getAllByText("LECTOR").length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByText("Seleccioná un rol para editar"));
-    await userEvent.click(screen.getAllByText("LECTOR").at(-1)!);
-    expect(await screen.findByText("Asignados")).toBeInTheDocument();
-    expect(await screen.findAllByRole("button", { name: "Quitar permiso" })).toHaveLength(1);
+    await userEvent.type(screen.getByRole("searchbox", { name: "Buscar usuarios" }), "BET");
+    expect(screen.queryByText("ana@example.com")).not.toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Filtrar por rol" }), "ADMIN");
+    expect(screen.getByText("Ningún usuario coincide con la búsqueda")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Quitar los filtros" }));
+    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(screen.getByText("beto@example.com")).toBeInTheDocument();
+  });
+
+  it("administración: crea y elimina roles", async () => {
+    const calls = open(<UsersPage />, { "POST /roles": {}, "DELETE /roles/2": {} });
+    await userEvent.click(await screen.findByRole("tab", { name: /^Roles/ }));
+    expect(screen.getByRole("button", { name: "Crear rol" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Eliminar el rol ADMIN" })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByRole("textbox", { name: "Nombre del nuevo rol" }), "Tutor{Enter}");
+    expect(await screen.findByText("El rol se creó correctamente.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Eliminar el rol LECTOR" }));
+    expect(calls.some(({ request }) => request === "DELETE /roles/2")).toBe(false);
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }));
+    expect(await screen.findByText("El rol se eliminó.")).toBeInTheDocument();
+    expect(screen.queryByText("LECTOR")).not.toBeInTheDocument();
+  });
+
+  it("administración: cambia permisos y avisa que falta aplicarlos", async () => {
+    const calls = open(<UsersPage />, { "POST /roles/2/permissions/1": {}, "POST /permissions": {} });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await userEvent.click(await screen.findByRole("tab", { name: /^Roles/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Ver permisos de LECTOR" }));
+    const view = await screen.findByRole("checkbox", { name: /^Aplicaciones, ver/ });
+    const create = screen.getByRole("checkbox", { name: /^Aplicaciones, crear/ });
+    expect(view).toBeChecked();
+    expect(create).not.toBeChecked();
+    await userEvent.click(create);
+    expect(await screen.findByText("Guardaste cambios que todavía no se aplican.")).toBeInTheDocument();
+    expect(create).toBeChecked();
+    await userEvent.click(view);
+    expect(await screen.findByText("No se pudo quitar el permiso")).toBeInTheDocument();
+    expect(view).toBeChecked();
+    await userEvent.click(screen.getByRole("tab", { name: /^Usuarios/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Ir a Permisos" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Aplicar cambios" }));
+    expect(await screen.findByText("Los permisos ya están en uso.")).toBeInTheDocument();
+    expect(screen.queryByText(/todavía no se aplican/)).not.toBeInTheDocument();
+    expect(calls.filter(({ request }) => request === "POST /permissions")).toHaveLength(1);
+  });
+
+  it("administración: a ADMIN no se le quitan permisos", async () => {
+    open(<UsersPage />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Permisos" }));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Rol" }), "ADMIN");
+    for (const box of await screen.findAllByRole("checkbox")) expect(box).toBeDisabled();
   });
 });
 
@@ -331,15 +377,13 @@ describe("si falla la API, lo dice y permite reintentar", () => {
 
   it("permisos de un rol, sin dejar los del rol anterior", async () => {
     open(<UsersPage />, { "GET /roles/2/permissions": failed() });
-    const choose = async (current: string, next: string) => {
-      await userEvent.click(await screen.findByRole("button", { name: new RegExp(current) }));
-      await userEvent.click(screen.getByRole("option", { name: next }));
-    };
-    await choose("Seleccioná un rol", "ADMIN");
-    expect(await screen.findByText("Asignados")).toBeInTheDocument();
-    await choose("ADMIN", "LECTOR");
+    await userEvent.click(await screen.findByRole("tab", { name: "Permisos" }));
+    const role = screen.getByRole("combobox", { name: "Rol" });
+    await userEvent.selectOptions(role, "ADMIN");
+    expect((await screen.findAllByRole("checkbox")).length).toBeGreaterThan(0);
+    await userEvent.selectOptions(role, "LECTOR");
     expect(await screen.findByText("No se pudieron cargar los permisos.")).toBeInTheDocument();
-    expect(screen.queryByText("Asignados")).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
 
   it("aprobar una publicación desde la lista y desde su detalle", async () => {
