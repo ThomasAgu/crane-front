@@ -150,7 +150,6 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
     try {
       await AppService.delete(String(app.id));
       onDelete(app.id);
-      showAlert("La aplicación se eliminó.", "success", "Aplicación eliminada");
     } catch {
       showAlert(
         "La aplicación no puede eliminarse porque está subida al repositorio.",

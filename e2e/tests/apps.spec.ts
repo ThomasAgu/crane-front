@@ -34,7 +34,8 @@ test("crea una app en el laboratorio, la detiene y la borra", async ({ crane }) 
 
   await page.getByRole("button", { name: "Borrar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Eliminar" }).click();
-  await expect(page.getByRole("heading", { name })).toBeHidden({ timeout: 30_000 });
+  await expect(page.getByText("La aplicación se eliminó.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name })).toBeHidden();
   expect(await user.api.call("GET", "/apps/")).toEqual([]);
 });
 

@@ -192,6 +192,15 @@ describe("páginas", () => {
     await waitFor(() => expect(calls.some(({ request }) => request === "POST /repository")).toBe(true));
   });
 
+  it("inicio: confirma que se eliminó una aplicación", async () => {
+    open(<HomePage />, { "GET /apps": [app], "DELETE /apps/1": {} });
+    await userEvent.click(await screen.findByRole("button", { name: "Borrar" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }));
+    expect(await screen.findByText("La aplicación se eliminó.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "tienda" })).not.toBeInTheDocument());
+    expect(screen.getByText("La aplicación se eliminó.")).toBeInTheDocument();
+  });
+
   it("inicio sin aplicaciones", async () => {
     open(<HomePage />, { "GET /apps": [] });
     await waitFor(() => expect(screen.queryByLabelText("Cargando")).not.toBeInTheDocument());
