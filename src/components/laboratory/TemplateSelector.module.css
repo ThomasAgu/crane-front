@@ -1,30 +1,8 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  background: rgba(15, 23, 42, 0.58);
-  backdrop-filter: blur(5px);
-}
-
-.popup {
-  width: min(100%, 68rem);
-  height: min(90vh, 54rem);
-  overflow-y: auto;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 1.25rem;
-  background: #fff;
-  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.24);
-}
-
 .content {
   display: flex;
   min-height: 100%;
   flex-direction: column;
-  padding: 2rem;
+  padding: 1.5rem 0 0;
 }
 
 .header {
@@ -106,7 +84,7 @@
 
 .buttonActive {
   background: #fff;
-  color: #1d4ed8;
+  color: var(--color-blue-700);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
@@ -123,11 +101,11 @@
   justify-content: center;
   gap: 0.75rem;
   margin-bottom: 1rem;
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--color-blue-100);
   border-radius: 0.75rem;
-  background: #eff6ff;
+  background: var(--color-blue-50);
   padding: 0.75rem 1rem;
-  color: #1e40af;
+  color: var(--color-blue-800);
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -163,13 +141,13 @@
 .emptyState button {
   border: 0;
   background: none;
-  color: #1d4ed8;
+  color: var(--color-blue-700);
   cursor: pointer;
   font-weight: 600;
 }
 
 .emptyState button:hover {
-  color: #1e40af;
+  color: var(--color-blue-800);
   text-decoration: underline;
 }
 
@@ -180,19 +158,6 @@
 }
 
 @media (max-width: 600px) {
-  .overlay {
-    padding: 0.75rem;
-  }
-
-  .popup {
-    max-height: 94vh;
-    border-radius: 1rem;
-  }
-
-  .content {
-    padding: 1.25rem;
-  }
-
   .header {
     gap: 1rem;
     padding: 0 2.5rem;

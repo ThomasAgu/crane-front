@@ -271,7 +271,7 @@ const FlowChart: React.FC<FlowChartInterface> = ({selectedTemplate, selectedApp,
   return (
     <div className="flex w-full h-full">
       {/* Lienzo */}
-      <div style={{marginLeft: "70px", width: "95vw", height: "100vh" }}>
+      <div className="h-[calc(100dvh-3.5rem)] w-full md:h-screen">
         <ReactFlow
           nodes={nodes}
           nodeTypes={nodeTypes}

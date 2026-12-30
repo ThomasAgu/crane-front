@@ -37,8 +37,8 @@
 
 .memberSelect:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+  border-color: var(--color-blue-600);
+  box-shadow: 0 0 0 4px rgba(50, 89, 230, 0.1);
 }
 
 .memberSelect:disabled {
@@ -46,34 +46,6 @@
   color: #94a3b8;
   cursor: not-allowed;
   border-color: #e2e8f0;
-}
-
-.addMemberButton {
-  padding: 10px 18px;
-  background: #2563eb;
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  box-shadow: 0 1px 2px 0 rgba(37, 99, 235, 0.05);
-}
-
-.addMemberButton:hover:not(:disabled) {
-  background: #1d4ed8;
-}
-
-.addMemberButton:disabled {
-  background: #cbd5e1;
-  color: #94a3b8;
-  cursor: not-allowed;
-  box-shadow: none;
 }
 
 .membersList {
@@ -120,7 +92,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #e0f2fe;
+  background: var(--color-blue-50);
   color: #0369a1;
   display: flex;
   align-items: center;
@@ -134,36 +106,6 @@
   color: #334155;
   font-size: 0.9rem;
   font-weight: 500;
-}
-
-.removeMemberButton {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 6px;
-  cursor: pointer;
-  color: #94a3b8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-}
-
-.memberItem:hover .removeMemberButton {
-  color: #64748b;
-  border-color: #e2e8f0;
-  background: #ffffff;
-}
-
-.memberItem .removeMemberButton:hover {
-  color: #dc2626;
-  background: #fee2e2;
-  border-color: #fca5a5;
-}
-
-.removeMemberButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .emptyMembers {
@@ -229,10 +171,10 @@
   align-items: center;
   justify-content: center;
   padding: 0 8px;
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--color-blue-100);
   border-radius: 999px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -247,13 +189,6 @@
   min-height: 42px;
   border-color: #cbd5e1;
   border-radius: 9px;
-}
-
-.addMemberButton {
-  min-height: 42px;
-  border-radius: 9px;
-  background: #2563eb;
-  font-weight: 600;
 }
 
 .membersList {
@@ -281,9 +216,9 @@
   width: 36px;
   height: 36px;
   flex: 0 0 auto;
-  border: 1px solid #dbeafe;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border: 1px solid var(--color-blue-100);
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
 }
 
 .memberIdentity {
@@ -311,18 +246,6 @@
   color: #64748b;
   font-size: 0.76rem;
   font-weight: 400;
-}
-
-.removeMemberButton {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 auto;
-}
-
-.removeMemberButton:focus-visible,
-.addMemberButton:focus-visible {
-  outline: 2px solid #3b82f6;
-  outline-offset: 2px;
 }
 
 .emptyMembers {

@@ -1,10 +1,13 @@
 import apiRequest from "./apiClient";
+import type { PublishedAppDto } from "@/lib/dto/AppDto";
 import { RepositoryDto, CreateRepositoryDto } from "@/lib/dto/RepositoryDto";
 
 //GET
 const getRepositories = () => apiRequest<RepositoryDto[]>("/repository");
 
 const getRepository = (id: string) => apiRequest<RepositoryDto>(`/repository/${id}`);
+
+const getRepositoryApp = (id: string) => apiRequest<PublishedAppDto>(`/repository/${id}/app`);
 
 //POST
 const createRepository = (data: CreateRepositoryDto) =>
@@ -38,6 +41,7 @@ const deleteRepository = (id: string) =>
 export const RepositoryService = {
   getRepositories,
   getRepository,
+  getRepositoryApp,
   createRepository,
   updateRepository,
   voteUpRepository,

@@ -20,6 +20,7 @@ import { RepositoryService } from '@/lib/api/repositoryService'
 import DeleteModal from '@/components/ui/DeleteModal'
 import RepositoryForm, {RepositoryFormData} from '@/components/store/RepositoryForm'
 import Loader from '@/components/ui/Loader'
+import Button from "@/components/ui/Button";
 import style from './DashboardItem.module.css'
 
 interface DashboardItemProps {
@@ -40,6 +41,9 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
   const [uploadModal, setUploadModal] = useState(false);
   const isTemplate = app.is_template ?? false;
   const repositoryPending = app.repository_state === 'pending';
+  const uploadLabel = repositoryPending
+    ? "Solicitud pendiente de aprobación"
+    : app.is_uploaded ? "Actualizar datos en repositorio" : "Subir al repositorio";
   const operationFeedback = app.operation_feedback ?? [];
 
   const REPOSITORY_STATUS_MAP = {
@@ -61,44 +65,42 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
   
   const stopClick = (e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()
 
-  const handleStart = async (e: React.MouseEvent<HTMLButtonElement>) => {
+  const runAction = async (
+    e: React.MouseEvent<HTMLButtonElement>,
+    action: (id: string) => Promise<unknown>,
+    isActive: boolean,
+    message: string,
+    title: string
+  ) => {
     stopClick(e)
     setLoading(true)
-    await AppService.start(String(app.id))
-    setActive(true)
-    onUpdate()
-    showAlert("La aplicación ha sido iniciada.", "success", "Aplicación Iniciada");
-    setLoading(false)
+    try {
+      await action(String(app.id))
+      setActive(isActive)
+      onUpdate()
+      showAlert(message, "success", title);
+    } catch (error) {
+      showAlert(
+        error instanceof Error ? error.message : "Ocurrió un error al procesar la acción.",
+        "error",
+        "No se pudo completar la acción"
+      );
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleStop = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    stopClick(e)
-    setLoading(true);
-    await AppService.stop(String(app.id))
-    setActive(false)
-    onUpdate()
-    showAlert("La aplicación ha sido detenida.", "success", "Aplicación Detenida");
-    setLoading(false);
-  }
+  const handleStart = (e: React.MouseEvent<HTMLButtonElement>) =>
+    runAction(e, AppService.start, true, "La aplicación ha sido iniciada.", "Aplicación Iniciada");
 
-  const handleRestart = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    stopClick(e)
-    setLoading(true);
-    await AppService.restart(String(app.id))
-    setActive(true)
-    onUpdate();
-    showAlert("La aplicación ha sido reiniciada.", "success", "Aplicación Reiniciada");
-    setLoading(false);
-  }
+  const handleStop = (e: React.MouseEvent<HTMLButtonElement>) =>
+    runAction(e, AppService.stop, false, "La aplicación ha sido detenida.", "Aplicación Detenida");
 
-  const handleScale = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    stopClick(e)
-    setLoading(true)
-    await AppService.scale(String(app.id))
-    onUpdate()
-    showAlert("La aplicación ha sido escalada.", "success", "Aplicación Escalada");
-    setLoading(false)
-  }
+  const handleRestart = (e: React.MouseEvent<HTMLButtonElement>) =>
+    runAction(e, AppService.restart, true, "La aplicación ha sido reiniciada.", "Aplicación Reiniciada");
+
+  const handleScale = (e: React.MouseEvent<HTMLButtonElement>) =>
+    runAction(e, AppService.scale, active, "La aplicación ha sido escalada.", "Aplicación Escalada");
 
   const handleDelete = (e: React.MouseEvent<HTMLButtonElement>) => {
     stopClick(e)
@@ -250,69 +252,72 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
         {!isTemplate && (
           active ? (
             <>
-              <button
+              <Button
+                variant="secondary" iconOnly
                 onClick={handleStop}
-                className="p-2 rounded-lg bg-orange-100 text-orange-700 hover:bg-orange-200 cursor-pointer transition"
+                title="Detener"
+                aria-label="Detener"
               >
                 <Pause size={20} />
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="secondary" iconOnly
                 onClick={handleRestart}
-                className="p-2 rounded-lg bg-green-100  text-green-700 hover:bg-green-200 cursor-pointer transition"
+                title="Reiniciar"
+                aria-label="Reiniciar"
               >
                 <RefreshCcw size={20} />
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="secondary" iconOnly
                 onClick={handleScale}
-                className="p-2 rounded-lg bg-yellow-100 text-yellow-700 hover:bg-yellow-200 cursor-pointer transition"
+                title="Escalar"
+                aria-label="Escalar"
               >
                 <Layers2 size={20} />
-              </button>
+              </Button>
             </>
           ) : (
-            <button
+            <Button
+              variant="secondary" iconOnly
               onClick={handleStart}
-              className="p-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 cursor-pointer transition"
+              title="Iniciar"
+              aria-label="Iniciar"
             >
               <Play size={20} />
-            </button>
+            </Button>
           )
         )}
 
-        <button
+        <Button
+          variant="secondary" iconOnly
           onClick={handleLaboratoryClick}
-          className="p-2 rounded-lg bg-indigo-100 text-indigo-700 hover:bg-indigo-200 cursor-pointer transition"
           title="Abrir en el laboratorio"
           aria-label="Abrir en el laboratorio"
         >
           <FlaskConical size={20} />
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="secondary" iconOnly
           onClick={handleUploadClick}
           disabled={repositoryPending || loading}
-          className={`p-2 rounded-lg transition ${
-            repositoryPending
-              ? 'bg-gray-100 text-gray-700 cursor-not-allowed'
-              : app.is_uploaded 
-              ? 'bg-blue-100 text-blue-700 hover:bg-blue-200 cursor-pointer'
-              : 'bg-blue-100 text-gray-700 hover:bg-blue-200 cursor-pointer' 
-          }`}
-          title={repositoryPending
-            ? "Solicitud pendiente de aprobación"
-            : app.is_uploaded ? "Actualizar datos en repositorio" : "Subir al repositorio"}
+          title={uploadLabel}
+          aria-label={uploadLabel}
         >
           <UploadCloud size={20} />
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="dangerSubtle" iconOnly className="ml-auto"
           onClick={handleDelete}
-          className="p-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 cursor-pointer transition ml-auto"
+          title="Borrar"
+          aria-label="Borrar"
         >
           <Trash size={20} />
-        </button>
+        </Button>
       </div>
       
       {loading && (
@@ -330,7 +335,6 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
           itemType="aplicación"
           deleteFunction={handleConfirmDelete}
           setActive={setDeleteModal}
-          placement="item"
         />
       )}
 
@@ -344,7 +348,6 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
           onSubmit={handleUploadSubmit}
           onCancel={() => setUploadModal(false)}
           isLoading={loading}
-          placement="item"
         />
       )}
 

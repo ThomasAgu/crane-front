@@ -8,7 +8,9 @@ import InputText from '@/components/ui/InputText';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 import { prometheusExpressionValidator } from '@/lib/validators/PrometheusExpressionValidator';
 import styles from './AlertForm.module.css';
-import { Info, X } from 'lucide-react';
+import Button from "@/components/ui/Button";
+import Modal, { ModalActions } from "@/components/ui/Modal";
+import { Info } from 'lucide-react';
 
 export interface AlertFormData {
   alert: string;
@@ -92,6 +94,7 @@ interface AlertFormProps {
   isLoading?: boolean;
   isEditing?: boolean;
   actions: ActionDto[]
+  error?: string | null;
 }
 
 const SEVERITY_OPTIONS = [
@@ -129,7 +132,8 @@ export default function AlertForm({
   onCancel,
   isLoading = false,
   isEditing = false,
-  actions
+  actions,
+  error,
 }: AlertFormProps) {
   const [formController] = useState(() => {
     const data = initialData ? AlertFormController.fromAlertDto(initialData) : undefined;
@@ -194,204 +198,191 @@ export default function AlertForm({
   const isForTimeCustom = !FOR_TIME_OPTIONS.some((opt) => opt.value === state.for_time);
 
   return (
-    <form onSubmit={handleSubmit} className={styles.formContainer}>
-      <div className={styles.formHeader}>
-        <h3 className={styles.formTitle}>
-          {isEditing ? 'Editar Alerta' : 'Crear Nueva Alerta'}
-        </h3>
-        <button
-          type="button"
-          onClick={onCancel}
-          className={styles.closeButton}
-          disabled={isSubmitting}
-        >
-          <X size={20} />
-        </button>
-      </div>
+    <Modal title={isEditing ? 'Editar alerta' : 'Crear nueva alerta'} size="lg" onClose={onCancel} busy={isSubmitting || isLoading}>
+      <form onSubmit={handleSubmit}>
+        <div className={styles.formContent}>
+          {/* Alert Name */}
+          <div className={styles.fieldGroup}>
+            <InputText
+              label="Nombre de la Alerta"
+              type="text"
+              placeholder="ej: stop_app, high_cpu_usage"
+              value={state.alert}
+              setValue={(v) => update('alert', v)}
+              submitValidators={[requiredValidator]}
+              setShowError={() => {}}
+            />
+            {errors.alert && <span className={styles.errorText}>{errors.alert}</span>}
+          </div>
 
-      <div className={styles.formContent}>
-        {/* Alert Name */}
-        <div className={styles.fieldGroup}>
-          <InputText
-            label="Nombre de la Alerta"
-            type="text"
-            placeholder="ej: stop_app, high_cpu_usage"
-            value={state.alert}
-            setValue={(v) => update('alert', v)}
-            submitValidators={[requiredValidator]}
-            setShowError={() => {}}
-          />
-          {errors.alert && <span className={styles.errorText}>{errors.alert}</span>}
-        </div>
+          {/* Prometheus Expression */}
+          <div className={styles.fieldGroup}>
+            <PrometheusExpressionEditor
+              value={state.expr}
+              onChange={(v) => update('expr', v)}
+              placeholder="ej: up == 0 o rate(requests_total[5m]) > 100"
+            />
+            {errors.expr && <span className={styles.errorText}>{errors.expr}</span>}
+          </div>
 
-        {/* Prometheus Expression */}
-        <div className={styles.fieldGroup}>
-          <PrometheusExpressionEditor
-            value={state.expr}
-            onChange={(v) => update('expr', v)}
-            placeholder="ej: up == 0 o rate(requests_total[5m]) > 100"
-          />
-          {errors.expr && <span className={styles.errorText}>{errors.expr}</span>}
-        </div>
+          {/* For Time */}
+          <div className={styles.fieldGroup}>
+            <label className={styles.label}>Duración (For Time)</label>
+            <div className={styles.forTimeWrapper}>
+              <select
+                value={isForTimeCustom ? 'custom' : state.for_time}
+                onChange={handleForTimeChange}
+                className={styles.select}
+              >
+                {FOR_TIME_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+                <option value="custom">Personalizado</option>
+              </select>
 
-        {/* For Time */}
-        <div className={styles.fieldGroup}>
-          <label className={styles.label}>Duración (For Time)</label>
-          <div className={styles.forTimeWrapper}>
+              {isForTimeCustom && (
+                <input
+                  type="text"
+                  value={customForTime}
+                  onChange={(e) => handleCustomForTimeChange(e.target.value)}
+                  placeholder="ej: 2m, 30s, 1h"
+                  className={styles.customInput}
+                />
+              )}
+            </div>
+            {errors.for_time && <span className={styles.errorText}>{errors.for_time}</span>}
+          </div>
+
+          {/* Severity */}
+          <div className={styles.fieldGroup}>
+            <label className={styles.label}>Severidad</label>
             <select
-              value={isForTimeCustom ? 'custom' : state.for_time}
-              onChange={handleForTimeChange}
+              value={state.severity}
+              onChange={(e) => update('severity', e.target.value)}
               className={styles.select}
             >
-              {FOR_TIME_OPTIONS.map((opt) => (
+              {SEVERITY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
-              <option value="custom">Personalizado</option>
             </select>
-
-            {isForTimeCustom && (
-              <input
-                type="text"
-                value={customForTime}
-                onChange={(e) => handleCustomForTimeChange(e.target.value)}
-                placeholder="ej: 2m, 30s, 1h"
-                className={styles.customInput}
-              />
-            )}
           </div>
-          {errors.for_time && <span className={styles.errorText}>{errors.for_time}</span>}
+
+          {/* Summary */}
+          <div className={styles.fieldGroup}>
+            <InputText
+              label="Resumen"
+              type="text"
+              placeholder="ej: La aplicación no está disponible"
+              value={state.summary}
+              setValue={(v) => update('summary', v)}
+              submitValidators={[requiredValidator]}
+              setShowError={() => {}}
+            />
+            {errors.summary && <span className={styles.errorText}>{errors.summary}</span>}
+          </div>
+
+          {/* Description */}
+          <div className={styles.fieldGroup}>
+            <label className={styles.label}>Descripción</label>
+            <textarea
+              value={state.description}
+              onChange={(e) => update('description', e.target.value)}
+              placeholder="Descripción detallada de la alerta (opcional)"
+              className={styles.textarea}
+              rows={3}
+              maxLength={500}
+            />
+            <span className={styles.charCount}>
+              {state.description.length}/500
+            </span>
+          </div>
+
+          {/* Global Alert Override */}
+          <div className={styles.fieldGroup}>
+            <label className={styles.label} htmlFor="overrides-global-alert">
+              Reemplazar alerta global
+            </label>
+            <select
+              id="overrides-global-alert"
+              value={state.overrides_global_alert}
+              onChange={(e) => update('overrides_global_alert', e.target.value)}
+              className={styles.select}
+            >
+              <option value="">Ninguna</option>
+              {GLOBAL_ALERT_OVERRIDES.map((alertName) => (
+                <option key={alertName} value={alertName}>
+                  {alertName}
+                </option>
+              ))}
+            </select>
+            <small className={styles.fieldHelper}>
+              <Info />
+              Selecciona la alerta global que esta regla debe reemplazar, si corresponde.
+            </small>
+          </div>
+
+          {/* Firing Action */}
+          <div className={styles.fieldGroup}>
+            <label className={styles.label}>Acción al Activarse</label>
+            <select
+              value={state.firing_action}
+              onChange={(e) => update('firing_action', e.target.value)}
+              className={styles.select}
+            >
+              <option value="">Selecciona una acción</option>
+              {availableActions.map((opt) => (
+                <option key={opt.name} value={opt.name}>
+                  {opt.description}
+                </option>
+              ))}
+            </select>
+            {errors.firing_action && <span className={styles.errorText}>{errors.firing_action}</span>}
+            <small className={styles.fieldHelper}><Info />Acción ejecutada cuando la alerta se activa</small>
+          </div>
+
+          {/* Resolved Action */}
+          <div className={styles.fieldGroup}>
+            <label className={styles.label}>Acción al Resolverse</label>
+            <select
+              value={state.resolved_action}
+              onChange={(e) => update('resolved_action', e.target.value)}
+              className={styles.select}
+            >
+              <option value="">Ninguna</option>
+              {availableActions.map((opt) => (
+                <option key={opt.name} value={opt.name}>
+                  {opt.description}
+                </option>
+              ))}
+            </select>
+            <small className={styles.fieldHelper}>
+              <Info />
+              Acción ejecutada cuando la alerta se resuelve
+            </small>
+          </div>
         </div>
 
-        {/* Severity */}
-        <div className={styles.fieldGroup}>
-          <label className={styles.label}>Severidad</label>
-          <select
-            value={state.severity}
-            onChange={(e) => update('severity', e.target.value)}
-            className={styles.select}
+        {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        <ModalActions>
+          <Button
+            variant="secondary"
+            onClick={onCancel}
+            disabled={isSubmitting}
           >
-            {SEVERITY_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Summary */}
-        <div className={styles.fieldGroup}>
-          <InputText
-            label="Resumen"
-            type="text"
-            placeholder="ej: La aplicación no está disponible"
-            value={state.summary}
-            setValue={(v) => update('summary', v)}
-            submitValidators={[requiredValidator]}
-            setShowError={() => {}}
-          />
-          {errors.summary && <span className={styles.errorText}>{errors.summary}</span>}
-        </div>
-
-        {/* Description */}
-        <div className={styles.fieldGroup}>
-          <label className={styles.label}>Descripción</label>
-          <textarea
-            value={state.description}
-            onChange={(e) => update('description', e.target.value)}
-            placeholder="Descripción detallada de la alerta (opcional)"
-            className={styles.textarea}
-            rows={3}
-            maxLength={500}
-          />
-          <span className={styles.charCount}>
-            {state.description.length}/500
-          </span>
-        </div>
-
-        {/* Global Alert Override */}
-        <div className={styles.fieldGroup}>
-          <label className={styles.label} htmlFor="overrides-global-alert">
-            Reemplazar alerta global
-          </label>
-          <select
-            id="overrides-global-alert"
-            value={state.overrides_global_alert}
-            onChange={(e) => update('overrides_global_alert', e.target.value)}
-            className={styles.select}
+            Cancelar
+          </Button>
+          <Button
+            loading={isSubmitting || isLoading}
+            type="submit"
           >
-            <option value="">Ninguna</option>
-            {GLOBAL_ALERT_OVERRIDES.map((alertName) => (
-              <option key={alertName} value={alertName}>
-                {alertName}
-              </option>
-            ))}
-          </select>
-          <small className={styles.fieldHelper}>
-            <Info />
-            Selecciona la alerta global que esta regla debe reemplazar, si corresponde.
-          </small>
-        </div>
-
-        {/* Firing Action */}
-        <div className={styles.fieldGroup}>
-          <label className={styles.label}>Acción al Activarse</label>
-          <select
-            value={state.firing_action}
-            onChange={(e) => update('firing_action', e.target.value)}
-            className={styles.select}
-          >
-            <option value="">Selecciona una acción</option>
-            {availableActions.map((opt) => (
-              <option key={opt.name} value={opt.name}>
-                {opt.description}
-              </option>
-            ))}
-          </select>
-          {errors.firing_action && <span className={styles.errorText}>{errors.firing_action}</span>}
-          <small className={styles.fieldHelper}><Info />Acción ejecutada cuando la alerta se activa</small>
-        </div>
-
-        {/* Resolved Action */}
-        <div className={styles.fieldGroup}>
-          <label className={styles.label}>Acción al Resolverse</label>
-          <select
-            value={state.resolved_action}
-            onChange={(e) => update('resolved_action', e.target.value)}
-            className={styles.select}
-          >
-            <option value="">Ninguna</option>
-            {availableActions.map((opt) => (
-              <option key={opt.name} value={opt.name}>
-                {opt.description}
-              </option>
-            ))}
-          </select>
-          <small className={styles.fieldHelper}>
-            <Info />
-            Acción ejecutada cuando la alerta se resuelve
-          </small>
-        </div>
-      </div>
-
-      <div className={styles.formFooter}>
-        <button
-          type="button"
-          onClick={onCancel}
-          className={styles.cancelButton}
-          disabled={isSubmitting}
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          className={styles.submitButton}
-          disabled={isSubmitting || isLoading}
-        >
-          {isSubmitting || isLoading ? 'Guardando...' : isEditing ? 'Actualizar' : 'Crear'}
-        </button>
-      </div>
-    </form>
+            {isSubmitting || isLoading ? 'Guardando...' : isEditing ? 'Actualizar' : 'Crear'}
+          </Button>
+        </ModalActions>
+      </form>
+    </Modal>
   );
 }

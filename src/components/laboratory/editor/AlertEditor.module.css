@@ -30,30 +30,6 @@
   max-width: 640px;
 }
 
-.addButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border: none;
-  border-radius: 8px;
-  background: var(--primary-blue);
-  color: var(--white);
-  cursor: pointer;
-  font-weight: 600;
-  transition: background 0.2s ease;
-  width: 50%
-}
-
-.addButton:hover:not(:disabled) {
-  background: var(--primary-blue);
-}
-
-.addButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .errorBanner {
   display: flex;
   align-items: center;
@@ -62,34 +38,6 @@
   border-radius: 12px;
   background: #fee2e2;
   color: #991b1b;
-}
-
-.closeError {
-  margin-left: auto;
-  border: none;
-  background: transparent;
-  font-size: 1.1rem;
-  cursor: pointer;
-  color: inherit;
-}
-
-.formOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-}
-
-.formWrapper {
-  width: min(96%, 700px);
-  max-height: 90vh;
-  overflow-y: auto;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.15);
 }
 
 .alertsContainer {
@@ -122,18 +70,6 @@
   color: #6b7280;
   max-width: 520px;
   text-align: center;
-}
-
-.emptyStateButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 9999px;
-  background: #2563eb;
-  color: white;
-  border: none;
-  cursor: pointer;
 }
 
 .alertsList {
@@ -193,27 +129,12 @@
 }
 
 .severity-info {
-  background: #2563eb;
+  background: var(--color-blue-600);
 }
 
 .actions {
   display: flex;
   gap: 8px;
-}
-
-.editButton,
-.deleteButton {
-  border: none;
-  background: #f3f4f6;
-  color: #111827;
-  padding: 10px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.editButton:hover,
-.deleteButton:hover {
-  background: #e5e7eb;
 }
 
 .cardContent {

@@ -31,37 +31,6 @@
   line-height: 1.45;
 }
 
-.addButton {
-  display: inline-flex;
-  min-height: 36px;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 1px solid #bfdbfe;
-  border-radius: 9px;
-  color: var(--primary-blue);
-  background: #eff6ff;
-  font-size: 0.8rem;
-  font-weight: 600;
-  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
-}
-
-.addButton:hover:not(:disabled) {
-  border-color: #93c5fd;
-  color: #1e40af;
-  background: #dbeafe;
-  cursor: pointer;
-}
-
-.addButton:disabled {
-  border-color: #e2e8f0;
-  color: #94a3b8;
-  background: #f1f5f9;
-  cursor: not-allowed;
-}
-
 .validationSummary {
   display: flex;
   flex-wrap: wrap;
@@ -119,7 +88,7 @@
 }
 
 .variableRow:focus-within {
-  border-color: #bfdbfe;
+  border-color: var(--color-blue-200);
   background: #fff;
 }
 
@@ -162,7 +131,7 @@
 }
 
 .input:focus {
-  border-color: #3b82f6;
+  border-color: var(--color-blue-600);
   box-shadow: 0 0 0 3px rgb(59 130 246 / 14%);
 }
 
@@ -173,31 +142,6 @@
 .invalidInput:focus {
   border-color: #ef4444;
   box-shadow: 0 0 0 3px rgb(239 68 68 / 12%);
-}
-
-.removeButton {
-  display: grid;
-  width: 36px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  color: #64748b;
-  background: #fff;
-  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
-}
-
-.removeButton:hover {
-  border-color: #fecaca;
-  color: #dc2626;
-  background: #fff1f2;
-  cursor: pointer;
-}
-
-.removeButton:focus-visible,
-.addButton:focus-visible {
-  outline: 2px solid #3b82f6;
-  outline-offset: 2px;
 }
 
 .fieldMessage {

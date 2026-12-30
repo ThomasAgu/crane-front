@@ -112,6 +112,7 @@ const api = {
   "GET /scenario/": [{ id: 1, name: "Latencia", description: "Agrega demora", category: "chaos", function_name: "induce_latency" }],
   "GET /repository": [repository, { ...repository, id: 6, name: "en-revision", state: "pending" }],
   "GET /repository/5": repository,
+  "GET /repository/5/app": { ...app, environment: { MODO: "••••••" } },
   "GET /groups": [group],
   "GET /groups/4": group,
   "GET /tasks": [task],
@@ -164,6 +165,33 @@ describe("páginas", () => {
     expect(screen.getByRole("heading", { name: "Aplicaciones" })).toBeInTheDocument();
   });
 
+  it("inicio: ejecuta las acciones de una aplicación y explica los errores", async () => {
+    const failed = Response.json({ detail: "Container 'web' is exited." }, { status: 422 });
+    const calls = open(<HomePage />, {
+      "GET /apps": [app],
+      "POST /apps/1/scale": {}, "POST /apps/1/restart": {}, "POST /apps/1/stop": {}, "POST /apps/1/start": failed,
+    });
+    for (const [name, message] of [
+      ["Escalar", "ha sido escalada"], ["Reiniciar", "ha sido reiniciada"], ["Detener", "ha sido detenida"],
+      ["Iniciar", "is exited"],
+    ]) {
+      await userEvent.click(await screen.findByRole("button", { name }));
+      expect(await screen.findByText(new RegExp(message))).toBeInTheDocument();
+    }
+    expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Iniciar" })).toBeInTheDocument();
+    expect(calls.filter(({ request }) => request.startsWith("POST /apps/1/"))).toHaveLength(4);
+    expect(navigation.push).not.toHaveBeenCalled();
+  });
+
+  it("inicio: publicar avisa qué se comparte", async () => {
+    const calls = open(<HomePage />, { "GET /apps": [app], "POST /repository": repository });
+    await userEvent.click(await screen.findByTitle("Subir al repositorio"));
+    expect(screen.getByText(/revisa que no tengan contraseñas/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Subir Aplicación" }));
+    await waitFor(() => expect(calls.some(({ request }) => request === "POST /repository")).toBe(true));
+  });
+
   it("inicio sin aplicaciones", async () => {
     open(<HomePage />, { "GET /apps": [] });
     await waitFor(() => expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument());
@@ -187,6 +215,15 @@ describe("páginas", () => {
     expect(screen.getAllByText("CaidaPropia").length).toBeGreaterThan(0);
     await userEvent.click(await screen.findByRole("button", { name: "Rechazar" }));
     expect(screen.getAllByText(/catalogo/).length).toBeGreaterThan(0);
+  });
+
+  it("detalle de una publicación ajena, sin los valores del entorno", async () => {
+    navigation.params = { id: "5" };
+    const calls = open(<StoreItemPage />, { "GET /apps/1": Response.json({ detail: "App not found" }, { status: 404 }) });
+    expect(await screen.findByRole("heading", { name: "tienda" })).toBeInTheDocument();
+    expect(screen.getByText("MODO")).toBeInTheDocument();
+    expect(screen.getByText(/valores.*ocultos/i)).toBeInTheDocument();
+    expect(calls.some(({ request }) => request === "GET /apps/1")).toBe(false);
   });
 
   it("detalle de una publicación mientras carga", () => {
@@ -217,6 +254,16 @@ describe("páginas", () => {
     navigation.params = { id: "7" };
     open(<UserProfilePage />);
     await waitFor(() => expect(screen.getAllByText("ana@example.com").length).toBeGreaterThan(1));
+  });
+
+  it("perfil con el estado de cada publicación", async () => {
+    open(<ProfilePage />, {
+      "GET /users/7": {
+        ...user, groups: [],
+        repositories: ["approved", "pending", "rejected"].map((state, id) => ({ ...repository, id, state })),
+      },
+    });
+    for (const label of ["Aprobado", "Pendiente", "Rechazado"]) expect(await screen.findByText(label)).toBeInTheDocument();
   });
 
   it("administración de usuarios, roles y permisos", async () => {
@@ -255,6 +302,17 @@ describe("detalle de una aplicación", () => {
     expect(await screen.findByText("Estadísticas en tiempo real")).toBeInTheDocument();
   });
 
+  it("avisa si no se pudo cargar y permite reintentar", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    open(<AppPage />, { "GET /apps/1": Response.json({ detail: "App not found" }, { status: 404 }) });
+    expect(await screen.findByRole("alert")).toHaveTextContent("App not found");
+    expect(screen.queryByLabelText("oval-loading")).not.toBeInTheDocument();
+    stubApi(api);
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByRole("heading", { name: "tienda" })).toBeInTheDocument();
+    expect(screen.queryByText("App not found")).not.toBeInTheDocument();
+  });
+
   it("muestra los logs", async () => {
     open(<AppPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Logs" }));
@@ -269,10 +327,39 @@ describe("detalle de una aplicación", () => {
     expect(document.querySelector("form")).toBeInTheDocument();
   });
 
+  it("al fallar una alerta deja el formulario abierto con el error", async () => {
+    open(<AppPage />, { "PATCH /alert/1/alert/1": Response.json({ detail: "Expresión rechazada" }, { status: 422 }) });
+    await userEvent.click(await screen.findByRole("button", { name: "Alertas" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Editar la alerta CaidaPropia" }));
+    const dialog = screen.getByRole("dialog", { name: "Editar alerta" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Actualizar" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Expresión rechazada");
+    expect(screen.queryByText(/exitosamente/)).not.toBeInTheDocument();
+    stubApi({ ...api, "PATCH /alert/1/alert/1": alert });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Actualizar" }));
+    expect(await screen.findByText(/actualizada exitosamente/)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("muestra los escenarios", async () => {
     open(<AppPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Escenarios" }));
-    expect(await screen.findByRole("option", { name: /Latencia/ })).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: "Latencia de red" })).toBeInTheDocument();
+  });
+});
+
+describe("menú", () => {
+  it("se abre desde el botón y se cierra con Escape", async () => {
+    open(<HomePage />);
+    const button = await screen.findByRole("button", { name: "Abrir el menú" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Contraer el menú" })).toBeInTheDocument();
+    await userEvent.keyboard("a{Escape}");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(screen.getByRole("button", { name: "Expandir el menú" }));
+    expect(button).toHaveAttribute("aria-expanded", "true");
   });
 });
 
@@ -305,6 +392,18 @@ describe("laboratorio", () => {
     }
     await userEvent.click(screen.getByRole("button", { name: "Alertas" }));
     await userEvent.click(screen.getByRole("button", { name: "Configuracion" }));
+
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const copy = vi.fn(async () => {}).mockRejectedValueOnce(new Error("sin permiso"));
+    vi.stubGlobal("navigator", { userAgent: "", clipboard: { writeText: copy } });
+    await userEvent.click(screen.getByRole("button", { name: "Ver Makefile" }));
+    const makefile = screen.getByRole("dialog", { name: "Makefile" });
+    await userEvent.click(within(makefile).getByRole("button", { name: "Copiar" }));
+    expect(within(makefile).getByRole("alert")).toHaveTextContent("No se pudo copiar");
+    await userEvent.click(within(makefile).getByRole("button", { name: "Copiar" }));
+    expect(within(makefile).getByRole("button", { name: "Copiado" })).toBeInTheDocument();
+    await userEvent.click(within(makefile).getAllByRole("button", { name: "Cerrar" })[1]);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.contextMenu(document.querySelector('.react-flow__node[data-id="service-0"]')!);
   });
 });

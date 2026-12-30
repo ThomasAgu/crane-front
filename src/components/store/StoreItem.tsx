@@ -4,6 +4,7 @@ import { ArrowUp, ArrowDown, Star, Download, LayoutTemplate, AppWindow, Calendar
 import type { RepositoryDto } from '@/lib/dto/RepositoryDto';
 import { useUserId } from '@/hooks/useUserId';
 import { usePermissions } from '@/hooks/usePermissions';
+import Button from "@/components/ui/Button";
 import DeleteModal from '@/components/ui/DeleteModal';
 
 interface AppItemProps {
@@ -89,14 +90,14 @@ export const AppItem: React.FC<AppItemProps> = ({
 
       {/* Footer Minimalista (Sin fondos pesados) */}
       <div className={styles.modernFooter}>
-        <button onClick={() => onViewDetails(item.id)} className={styles.detailsButton}>
+        <Button variant="ghost" size="sm" onClick={() => onViewDetails(item.id)}>
           <span>Ver detalle</span>
           <ArrowRight size={15} />
-        </button>
-        <button onClick={() => onDownload(item.id)} className={styles.modernDownloadBtn}>
+        </Button>
+        <Button size="sm" title="Descargar" aria-label={`Descargar ${item.name}, ${item.downloads} descargas`} onClick={() => onDownload(item.id)}>
           <Download size={15} />
           <span>{item.downloads}</span>
-        </button>
+        </Button>
 
         <div className="flex items-center gap-3">
           {/* Favoritos */}
@@ -119,15 +120,14 @@ export const AppItem: React.FC<AppItemProps> = ({
             </button>
           </div>
           {canDelete && (
-            <button
-              type="button"
+            <Button
+              variant="dangerSubtle" size="sm" iconOnly
               onClick={() => setShowDeleteModal(true)}
-              className={styles.repositoryDeleteBtn}
               aria-label={`Eliminar ${item.name} del repositorio`}
               title="Eliminar del repositorio"
             >
               <Trash2 size={16} />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -137,7 +137,6 @@ export const AppItem: React.FC<AppItemProps> = ({
           itemType="repositorio"
           deleteFunction={handleConfirmDelete}
           setActive={setShowDeleteModal}
-          portal
         />
       )}
     </div>

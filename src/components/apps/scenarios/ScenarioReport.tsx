@@ -1,70 +1,115 @@
-import { useState } from "react";
-import { Activity, AlertTriangle, Check, CheckCircle2, Clock3, Copy, Server, XCircle } from "lucide-react";
-import type { ScenarioReportDto } from "@/lib/dto/ScenarioDto";
+import { useState, type Ref } from "react";
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Copy, XCircle } from "lucide-react";
+import type { ScenarioAlertDto, ScenarioReportDto, StressMetricsDto } from "@/lib/dto/ScenarioDto";
+import { CATEGORY_LABELS } from "./scenarioCatalog";
+import { formatNumber } from "./scenarioParameters";
+import Button from "@/components/ui/Button";
 import styles from "./ScenarioPanel.module.css";
 
-function displayLabel(value: string): string {
-  return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
+const VERDICTS: Record<string, { label: string; Icon: typeof XCircle; className: string }> = {
+  PASSED: { label: "Aprobado", Icon: CheckCircle2, className: styles.passed },
+  DEGRADED: { label: "Degradado", Icon: AlertTriangle, className: styles.degraded },
+  FAILED: { label: "Falló", Icon: XCircle, className: styles.failed },
+};
+const SEVERITIES: Record<string, string> = { critical: "Crítica", warning: "Advertencia", info: "Informativa" };
 
-function displayValue(value: unknown): string {
-  if (value === null || value === undefined) return "—";
-  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-    return String(value);
-  }
-  return JSON.stringify(value);
-}
+/** Los mismos límites que usa ReportGenerator en la API para el veredicto. */
+const LIMITS = { errorRate: 5, p95: 2000, max: 10000 };
 
-function formatEventTimestamp(timestamp: number): string {
+const formatMs = (value: number) => `${formatNumber(value)} ms`;
+
+function formatTime(timestamp: number): string {
   const date = new Date(timestamp * 1000);
-  return Number.isNaN(date.getTime())
-    ? "—"
-    : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleTimeString("es-AR", { hour12: false });
 }
 
-function MetricValue({ value }: { value: unknown }) {
-  if (Array.isArray(value)) {
-    if (value.length === 0) return <span className={styles.muted}>Sin datos</span>;
-    return (
-      <ul className={styles.metricList}>
-        {value.map((item, index) => (
-          <li key={index}><MetricValue value={item} /></li>
-        ))}
-      </ul>
-    );
+/** La API informa cada cambio de estado; se conserva el último de cada alerta. */
+function getLatestAlerts(alerts: ScenarioAlertDto[]): ScenarioAlertDto[] {
+  const latest = new Map<string, ScenarioAlertDto>();
+  for (const alert of alerts) {
+    const key = alert.fingerprint || `${alert.name}:${JSON.stringify(alert.labels ?? {})}`;
+    const current = latest.get(key);
+    const difference = (alert.captured_at ?? 0) - (current?.captured_at ?? 0);
+    if (!current || difference > 0 || (difference === 0 && alert.status === "resolved")) latest.set(key, alert);
   }
+  return [...latest.values()];
+}
 
-  if (value && typeof value === "object") {
-    return (
-      <dl className={styles.nestedMetrics}>
-        {Object.entries(value as Record<string, unknown>).map(([key, item]) => (
-          <div key={key}>
-            <dt>{displayLabel(key)}</dt>
-            <dd><MetricValue value={item} /></dd>
+function StressMetrics({ metrics }: { metrics: StressMetricsDto }) {
+  const highlights = [
+    {
+      label: "Pedidos con error", value: `${formatNumber(metrics.error_rate_pct)} %`,
+      detail: `Límite: ${LIMITS.errorRate} %`, exceeded: metrics.error_rate_pct > LIMITS.errorRate,
+    },
+    {
+      label: "Respuesta P95", value: formatMs(metrics.p95_response_time_ms),
+      detail: `Límite: ${formatMs(LIMITS.p95)}`, exceeded: metrics.p95_response_time_ms > LIMITS.p95,
+    },
+    { label: "Pedidos por segundo", value: formatNumber(metrics.requests_per_second) },
+    {
+      label: "Pedidos totales", value: formatNumber(metrics.total_requests),
+      detail: `${formatNumber(metrics.failed_requests)} con error`,
+    },
+  ];
+
+  return (
+    <section className={styles.reportSection}>
+      <h3>Resultado de la carga</h3>
+      <dl className={styles.highlights}>
+        {highlights.map(({ label, value, detail, exceeded }) => (
+          <div key={label} className={exceeded ? styles.exceeded : undefined}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+            {detail && <dd className={styles.hint}>{exceeded ? `Superado. ${detail}` : detail}</dd>}
           </div>
         ))}
       </dl>
-    );
-  }
-
-  return <span>{displayValue(value)}</span>;
+      <dl className={styles.facts}>
+        <div><dt>Respuesta promedio</dt><dd>{formatMs(metrics.avg_response_time_ms)}</dd></div>
+        <div><dt>Respuesta P99</dt><dd>{formatMs(metrics.p99_response_time_ms)}</dd></div>
+        <div className={metrics.max_response_time_ms > LIMITS.max ? styles.exceeded : undefined}>
+          <dt>Respuesta máxima</dt><dd>{formatMs(metrics.max_response_time_ms)}</dd>
+        </div>
+      </dl>
+      {metrics.per_endpoint_stats.length > 0 && (
+        <div className={styles.tableScroll} role="region" aria-label="Resultado por ruta" tabIndex={0}>
+          <table className={styles.table}>
+            <thead><tr><th scope="col">Ruta</th><th scope="col">Pedidos</th><th scope="col">Con error</th><th scope="col">Promedio</th><th scope="col">P95</th></tr></thead>
+            <tbody>
+              {metrics.per_endpoint_stats.map((item, index) => (
+                <tr key={`${item.endpoint}-${index}`}>
+                  <th scope="row">{item.endpoint}</th>
+                  <td>{formatNumber(item.requests)}</td>
+                  <td>{formatNumber(item.failures)}</td>
+                  <td>{formatMs(item.avg_ms)}</td>
+                  <td>{formatMs(item.p95_ms)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
 }
 
-export default function ScenarioReport({ report }: { report: ScenarioReportDto }) {
-  const [copyStatus, setCopyStatus] = useState<"idle" | "copying" | "copied" | "error">("idle");
-  const verdictClass = report.verdict.result.toLowerCase();
-  const VerdictIcon = verdictClass === "passed"
-    ? CheckCircle2
-    : verdictClass === "failed"
-      ? XCircle
-      : AlertTriangle;
-  const reasons = report.verdict.reasons.filter(
-    (reason) => !report.execution.error || !reason.includes(report.execution.error)
-  );
-  const generatedAt = new Date(report.metadata.generated_at);
+interface ScenarioReportProps {
+  report: ScenarioReportDto;
+  title: string;
+  onReset: () => void;
+  headingRef: Ref<HTMLHeadingElement>;
+}
+
+export default function ScenarioReport({ report, title, onReset, headingRef }: ScenarioReportProps) {
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const { metadata, execution, alert_summary: alertSummary, stress_metrics: metrics } = report;
+  const verdict = VERDICTS[report.verdict.result] ?? { label: report.verdict.result, Icon: AlertTriangle, className: styles.degraded };
+  const reasons = report.verdict.reasons.filter((reason) => !execution.error || !reason.includes(execution.error));
+  const alerts = getLatestAlerts(alertSummary.alerts);
+  const expectedAlerts = alertSummary.reporter_wait?.expected_alert_names ?? [];
+  const generatedAt = new Date(metadata.generated_at);
 
   const copyReport = async () => {
-    setCopyStatus("copying");
     try {
       await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
       setCopyStatus("copied");
@@ -75,140 +120,84 @@ export default function ScenarioReport({ report }: { report: ScenarioReportDto }
   };
 
   return (
-    <section className={styles.report} aria-live="polite">
+    <section className={styles.report}>
       <header className={styles.reportHeader}>
-        <div>
-          <p className={styles.eyebrow}>Reporte de ejecución</p>
-          <h2>{report.metadata.scenario_name}</h2>
-        </div>
-        <div className={styles.reportActions}>
-          <span className={styles.reportDate}>
-            <Clock3 size={15} aria-hidden="true" />
-            {Number.isNaN(generatedAt.getTime()) ? "Fecha no disponible" : generatedAt.toLocaleString()}
-          </span>
-          <button
-            type="button"
-            className={styles.copyButton}
-            onClick={() => void copyReport()}
-            disabled={copyStatus === "copying"}
-          >
-            {copyStatus === "copied"
-              ? <Check size={16} aria-hidden="true" />
-              : <Copy size={16} aria-hidden="true" />}
-            {copyStatus === "copying" ? "Copiando…" : copyStatus === "copied" ? "Copiado" : "Copiar JSON"}
-          </button>
-        </div>
+        <h2 ref={headingRef} tabIndex={-1}>Reporte: {title}</h2>
+        <Button variant="secondary" onClick={onReset}>
+          <ArrowLeft size={16} aria-hidden="true" /> Volver a configurar
+        </Button>
       </header>
-      {copyStatus === "error" && (
-        <p className={styles.copyFeedback} role="alert">
-          No se pudo copiar el reporte. Revisa los permisos del portapapeles del navegador e inténtalo de nuevo.
-        </p>
-      )}
 
-    <div className={`${styles.verdict} ${styles[verdictClass] ?? ""}`}>
-      <div className={styles.verdictIcon}><VerdictIcon aria-hidden="true" size={21} /></div>
-      <div className={styles.verdictContent}>
-        <p className={styles.eyebrow}>Veredicto</p>
-        <h3>{report.verdict.result}</h3>
-        {reasons.length > 0 && (
-          <ul>{reasons.map((reason, index) => <li key={`${reason}-${index}`}>{reason}</li>)}</ul>
-        )}
+      <div className={`${styles.verdict} ${verdict.className}`}>
+        <verdict.Icon aria-hidden="true" size={26} />
+        <div>
+          <h3>{verdict.label}</h3>
+          {reasons.length > 0 && <ul>{reasons.map((reason, index) => <li key={`${reason}-${index}`}>{reason}</li>)}</ul>}
+          {execution.error && (
+            <details>
+              <summary>Ver el error de ejecución</summary>
+              <pre>{execution.error}</pre>
+            </details>
+          )}
         </div>
       </div>
 
-      <section className={styles.reportSection}>
-        <div className={styles.sectionHeading}>
-          <Activity aria-hidden="true" size={18} />
-          <h3>Detalles de ejecución</h3>
-        </div>
-        <dl className={styles.summaryGrid}>
-        <div><dt>Aplicación</dt><dd><Server size={14} aria-hidden="true" />{report.metadata.app_name}</dd></div>
-        <div><dt>Categoría</dt><dd><span className={`${styles.category} ${report.metadata.scenario_category === "chaos" ? styles.chaos : styles.stress}`}>{report.metadata.scenario_category === "chaos" ? "Caos" : "Carga"}</span></dd></div>
-        <div><dt>Duración</dt><dd>{report.execution.duration_seconds} s</dd></div>
-        <div className={styles.hostItem}><dt>Host</dt><dd>{report.metadata.app_host || "—"}</dd></div>
-        </dl>
-      {report.execution.error && (
-        <details className={styles.executionError}>
-          <summary><XCircle size={16} aria-hidden="true" /> Error de ejecución <span>Ver detalle</span></summary>
-          <pre>{report.execution.error}</pre>
-        </details>
-      )}
-      </section>
+      {metrics && <StressMetrics metrics={metrics} />}
 
-    <div className={styles.reportColumns}>
-      <section className={styles.reportSection}>
-        <div className={styles.sectionHeading}>
-          <Activity aria-hidden="true" size={18} />
-          <h3>Línea de tiempo</h3>
-          <span className={styles.sectionCount}>{report.execution.events.length}</span>
-        </div>
-        {report.execution.events.length ? (
-          <ol className={styles.events}>
-            {report.execution.events.map((event, index) => (
-              <li key={`${event.ts}-${index}`}>
-                <time>{formatEventTimestamp(event.ts)}</time>
-                <span>{event.msg}</span>
-              </li>
-            ))}
-          </ol>
-        ) : <p className={styles.muted}>El escenario no devolvió eventos.</p>}
-      </section>
-
-      <section className={styles.reportSection}>
-        <div className={styles.sectionHeading}>
-          <AlertTriangle aria-hidden="true" size={18} />
-          <h3>Alertas capturadas</h3>
-        </div>
-        <dl className={styles.alertSummary}>
-          <div><dt>Total</dt><dd>{report.alert_summary.total_captured}</dd></div>
-          <div><dt>Activas</dt><dd>{report.alert_summary.total_firing}</dd></div>
-          <div><dt>Resueltas</dt><dd>{report.alert_summary.total_resolved}</dd></div>
-        </dl>
-        {report.alert_summary.unique_alert_names.length > 0 && (
-          <p className={styles.alertNames}>
-            Alertas únicas: {report.alert_summary.unique_alert_names.join(", ")}
-          </p>
-        )}
-        {report.alert_summary.alerts.length > 0 ? (
-          <ul className={styles.alertList}>
-            {report.alert_summary.alerts.map((alert, index) => {
-              const name = displayValue(alert.alert_name ?? alert.name ?? alert.alert ?? `Alerta ${index + 1}`);
-              const status = displayValue(alert.status);
-              const summary = alert.summary ?? alert.description
-                ?? (alert.annotations as Record<string, unknown> | undefined)?.summary;
-              return (
-                <li key={`${name}-${index}`}>
-                  <div className={styles.alertTitle}>
-                    <strong>{name}</strong>
-                    {status !== "—" && <span className={styles.alertStatus}>{status}</span>}
-                  </div>
-                  {summary !== undefined && <p>{displayValue(summary)}</p>}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className={styles.emptyAlerts}>No se capturaron alertas durante la ejecución.</p>
-        )}
-      </section>
-    </div>
-
-      {report.stress_metrics && (
+      <div className={styles.reportColumns}>
         <section className={styles.reportSection}>
-        <div className={styles.sectionHeading}>
-          <Activity aria-hidden="true" size={18} />
-          <h3>Métricas de carga</h3>
-        </div>
-          <dl className={styles.metricsGrid}>
-            {Object.entries(report.stress_metrics).map(([key, value]) => (
-              <div key={key}>
-                <dt>{displayLabel(key)}</dt>
-                <dd><MetricValue value={value} /></dd>
-              </div>
-            ))}
-          </dl>
+          <h3>Línea de tiempo</h3>
+          {execution.events.length ? (
+            <ol className={styles.events}>
+              {execution.events.map((event, index) => (
+                <li key={`${event.ts}-${index}`}><time>{formatTime(event.ts)}</time><span>{event.msg}</span></li>
+              ))}
+            </ol>
+          ) : <p className={styles.hint}>El escenario no registró eventos.</p>}
         </section>
-      )}
+
+        <section className={styles.reportSection}>
+          <h3>Alertas</h3>
+          {alerts.length ? (
+            <ul className={styles.alerts}>
+              {alerts.map((alert, index) => {
+                const resolved = alert.status === "resolved";
+                const description = alert.annotations?.summary || alert.annotations?.description;
+                const details = [
+                  alert.severity && (SEVERITIES[alert.severity] ?? alert.severity),
+                  expectedAlerts.includes(alert.name) && "Esperada en esta prueba",
+                ].filter(Boolean).join(" · ");
+                return (
+                  <li key={`${alert.name}-${index}`}>
+                    <div>
+                      <strong>{alert.name}</strong>
+                      <span className={`${styles.tag} ${resolved ? styles.passed : styles.degraded}`}>{resolved ? "Resuelta" : "Activa"}</span>
+                    </div>
+                    {description && <p>{description}</p>}
+                    {details && <p className={styles.hint}>{details}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <p className={styles.hint}>No hubo alertas durante la prueba.</p>}
+        </section>
+      </div>
+
+      <footer className={styles.reportFooter}>
+        <dl className={styles.facts}>
+          <div><dt>Tipo</dt><dd>{CATEGORY_LABELS[metadata.scenario_category]}</dd></div>
+          <div><dt>Duración real</dt><dd>{formatNumber(execution.duration_seconds)} s</dd></div>
+          <div><dt>Destino</dt><dd>{metadata.app_host || "—"}</dd></div>
+          <div><dt>Fecha</dt><dd>{Number.isNaN(generatedAt.getTime()) ? "—" : generatedAt.toLocaleString("es-AR", { hour12: false })}</dd></div>
+        </dl>
+        <Button variant="secondary" onClick={() => void copyReport()}>
+          {copyStatus === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+          {copyStatus === "copied" ? "Copiado" : "Copiar JSON"}
+        </Button>
+        {copyStatus === "error" && (
+          <p className={styles.fieldError} role="alert">No se pudo copiar. Revisá el permiso del portapapeles en el navegador.</p>
+        )}
+      </footer>
     </section>
   );
 }

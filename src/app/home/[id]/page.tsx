@@ -19,6 +19,7 @@ import { GeneralPanel } from "@/components/apps/GeneralPanel";
 import DeleteModal from "@/components/ui/DeleteModal";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 import { useSseStream } from "@/hooks/useSseStream";
+import Button from "@/components/ui/Button";
 import type { SseMessage } from "@/lib/sseClient.mjs";
 
 const MAX_LOG_LINES = 1000;
@@ -40,6 +41,7 @@ const AppDetailView: FC = () => {
   const [logs, setLogs] = useState<string>("");
   const [logsLoadedAppId, setLogsLoadedAppId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"general" | "stats" | "logs" | "alertas" | "scenarios">("general");
   const [isTemplate, setIsTemplate] = useState<boolean>(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -78,14 +80,22 @@ const AppDetailView: FC = () => {
     }
   }, [appId]);
 
-  useEffect(() => {
-    if (!appId) return;
+  const loadApp = useCallback(async () => {
     setLoading(true);
-    (async () => {
+    setLoadError(null);
+    try {
       await fetchApp();
+    } catch (error) {
+      console.error("Error fetching app:", error);
+      setLoadError(error instanceof Error ? error.message : "Error desconocido.");
+    } finally {
       setLoading(false);
-    })();
-  }, [appId, fetchApp]);
+    }
+  }, [fetchApp]);
+
+  useEffect(() => {
+    if (appId) void loadApp();
+  }, [appId, loadApp]);
 
   useEffect(() => {
     if (activeTab === "logs") {
@@ -143,6 +153,23 @@ const AppDetailView: FC = () => {
       <Loader loading={loading} width={50} height={50} />
     </div>
   );
+
+  if (loadError) {
+    return (
+      <NavBar>
+        <div className={styles.homeDetailPage}>
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-900">
+            <p className="font-semibold">No se pudo cargar la aplicación.</p>
+            <p className="mt-1 text-sm">{loadError}</p>
+            <div className="mt-4 flex gap-2">
+              <Button size="sm" onClick={() => void loadApp()}>Reintentar</Button>
+              <Button variant="secondary" size="sm" onClick={() => router.push("/home")}>Volver al inicio</Button>
+            </div>
+          </div>
+        </div>
+      </NavBar>
+    );
+  }
 
   return (
     <NavBar>

@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import Button from "@/components/ui/Button";
+import Modal, { ModalActions } from "@/components/ui/Modal";
 import styles from './RepositoryForm.module.css';
 
 export interface RepositoryFormData {
@@ -47,7 +48,6 @@ interface RepositoryFormProps {
   onCancel: () => void;
   isLoading?: boolean;
   isEdit?: boolean;
-  placement?: 'viewport' | 'item';
 }
 
 export default function RepositoryForm({ 
@@ -56,7 +56,6 @@ export default function RepositoryForm({
   onCancel, 
   isLoading = false,
   isEdit = false,
-  placement = 'viewport',
 }: RepositoryFormProps) {
   
   const [formController] = useState(() => new RepositoryFormController(initialData));
@@ -86,83 +85,62 @@ export default function RepositoryForm({
     }
   };
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (e.target === e.currentTarget) {
-      onCancel();
-    }
-  };
-
   return (
-    <div
-      className={`${styles.formOverlay} ${placement === 'item' ? styles.itemOverlay : ''}`}
-      onClick={handleBackdropClick}
-    >
-      <div className={styles.formModal} onClick={(e) => e.stopPropagation()}>
-        <div className={styles.formHeader}>
-          <h2>{isEdit ? 'Actualizar Repositorio' : 'Subir al Repositorio'}</h2>
-          <button
-            type="button"
-            onClick={onCancel}
-            className={styles.closeButton}
-            aria-label="Cerrar"
-          >
-            <X size={24} />
-          </button>
+    <Modal title={isEdit ? 'Actualizar repositorio' : 'Subir al repositorio'} onClose={onCancel} busy={isSubmitting || isLoading}>
+      <form onSubmit={handleSubmit}>
+        <div className={styles.formGroup}>
+          <label htmlFor="repo-name">Nombre del repositorio</label>
+          <input 
+            id="repo-name"
+            type="text"
+            placeholder="Ej. mi-app-produccion"
+            value={state.name}
+            className='text-darkest'
+            onChange={(e) => update('name', e.target.value)}
+            disabled={isSubmitting || isLoading}
+          />
+          {errors.name && (
+            <span className={styles.error}>{errors.name}</span>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label htmlFor="repo-name">Nombre del repositorio</label>
-            <input 
-              id="repo-name"
-              type="text"
-              placeholder="Ej. mi-app-produccion"
-              value={state.name}
-              className='text-darkest'
-              onChange={(e) => update('name', e.target.value)}
-              disabled={isSubmitting || isLoading}
-            />
-            {errors.name && (
-              <span className={styles.error}>{errors.name}</span>
-            )}
-          </div>
+        <div className={styles.formGroup}>
+          <label htmlFor="repo-description">Descripción</label>
+          <textarea
+            id="repo-description"
+            value={state.description}
+            onChange={(e) => update('description', e.target.value)}
+            placeholder="Describe qué hace esta aplicación..."
+            rows={4}
+            className='text-darkest'
+            disabled={isSubmitting || isLoading}
+          />
+          {errors.description && (
+            <span className={styles.error}>{errors.description}</span>
+          )}
+        </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="repo-description">Descripción</label>
-            <textarea
-              id="repo-description"
-              value={state.description}
-              onChange={(e) => update('description', e.target.value)}
-              placeholder="Describe qué hace esta aplicación..."
-              rows={4}
-              className='text-darkest'
-              disabled={isSubmitting || isLoading}
-            />
-            {errors.description && (
-              <span className={styles.error}>{errors.description}</span>
-            )}
-          </div>
+        <p className={styles.notice}>
+          Los valores de las variables de entorno no se comparten. Los comandos y scripts de arranque se
+          publican tal como están: revisa que no tengan contraseñas.
+        </p>
 
-          <div className={styles.formActions}>
-            <button
-              type="button"
-              onClick={onCancel}
-              className={styles.cancelButton}
-              disabled={isSubmitting || isLoading}
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={isSubmitting || isLoading}
-            >
-              {isSubmitting || isLoading ? 'Guardando...' : isEdit ? 'Actualizar' : 'Subir Aplicación'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <ModalActions>
+          <Button
+            variant="secondary"
+            onClick={onCancel}
+            disabled={isSubmitting || isLoading}
+          >
+            Cancelar
+          </Button>
+          <Button
+            loading={isSubmitting || isLoading}
+            type="submit"
+          >
+            {isSubmitting || isLoading ? 'Guardando...' : isEdit ? 'Actualizar' : 'Subir Aplicación'}
+          </Button>
+        </ModalActions>
+      </form>
+    </Modal>
   );
 }

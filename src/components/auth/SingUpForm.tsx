@@ -14,6 +14,7 @@ import styles from './LoginForm.module.css';
 import person from '@/assets/person.svg';
 import lock from '@/assets/lock.svg';
 import mail from '@/assets/mail.svg';
+import Button from "@/components/ui/Button";
 import { usePermissions } from "@/hooks/usePermissions";
 
 export default function SingUpForm() {
@@ -116,9 +117,9 @@ export default function SingUpForm() {
         <Loader loading={loading} />
       </div>
 
-      <button type="submit" className="btn-primary" disabled={loading}>
+      <Button size="lg" className="mt-2.5 w-full" type="submit" disabled={loading}>
         Crear cuenta
-      </button>
+      </Button>
 
       <p className="text-xl lg:text-sm text-darkest text-center mt-4">
         ¿Ya tenés cuenta?{' '}

@@ -1,190 +1,174 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
-import { LoaderCircle, Play, Server } from "lucide-react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { LoaderCircle, Play } from "lucide-react";
 import { useScenarioCatalog, useScenarioExecution } from "@/hooks/useScenarios";
 import type { AppDto } from "@/lib/dto/AppDto";
-import { getParameterDefinitions, serializeParameters, validateNumber, validateParameters } from "./scenarioParameters";
+import type { ScenarioDto } from "@/lib/dto/ScenarioDto";
+import { getScenarioLabel, KILL_CONTAINER_MAX_SECONDS } from "./scenarioCatalog";
+import {
+  DURATION, getDefaultParameters, getParameterDefinitions, serializeParameters, validateNumber, validateParameters,
+} from "./scenarioParameters";
 import ScenarioParameterField from "./ScenarioParameterField";
+import ScenarioPicker from "./ScenarioPicker";
+import ScenarioProgress from "./ScenarioProgress";
 import ScenarioReport from "./ScenarioReport";
+import Button from "@/components/ui/Button";
 import styles from "./ScenarioPanel.module.css";
 
 export default function ScenarioPanel({ app }: { app: AppDto }) {
-  const { scenarios, loading: scenariosLoading, error: scenariosError } = useScenarioCatalog();
-  const { report, error: executionError, running: submitting, elapsedSeconds, clear, execute } = useScenarioExecution(app.id);
-  const [selectedScenarioId, setSelectedScenarioId] = useState("");
-  const [targetScope, setTargetScope] = useState<"service" | "application">("service");
+  const { scenarios, loading, error: catalogError, reload } = useScenarioCatalog();
+  const { report, error: executionError, running, elapsedSeconds, clear, execute } = useScenarioExecution(app.id);
+  const [scenario, setScenario] = useState<ScenarioDto>();
+  const [wholeApp, setWholeApp] = useState(false);
   const [selectedService, setSelectedService] = useState("");
-  const [duration, setDuration] = useState("30");
+  const [duration, setDuration] = useState(DURATION.defaultValue ?? "");
   const [parameters, setParameters] = useState<Record<string, string>>({});
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const selectedScenario = scenarios.find((item) => String(item.id) === selectedScenarioId);
   const serviceNames = useMemo(
     () => Array.from(new Set((app.services ?? []).map((service) => service.name).filter(Boolean))),
     [app.services]
   );
-  const effectiveService = selectedService || serviceNames[0] || "";
-  const functionName = selectedScenario?.function_name;
-  const parameterDefinitions = getParameterDefinitions(functionName);
-  const canTargetApplication = functionName !== "dependency_latency";
-  const durationError = validateNumber(duration, "Duración", 5, 300);
-  const parameterErrors = validateParameters(functionName, parameters, serviceNames, effectiveService);
-
-  const markFieldTouched = (field: string) => {
-    setTouchedFields((current) => ({ ...current, [field]: true }));
+  const service = selectedService || serviceNames[0] || "";
+  const functionName = scenario?.function_name;
+  const definitions = getParameterDefinitions(functionName);
+  const durationError = validateNumber(duration, DURATION);
+  const errors: Record<string, string> = {
+    ...(durationError ? { [DURATION.key]: durationError } : {}),
+    ...validateParameters(functionName, parameters, serviceNames, service),
   };
-  const shouldShowFieldError = (field: string, value: string) =>
-    Boolean(parameterErrors[field] && (touchedFields[field] || value.trim()));
-  const showDurationError = Boolean(durationError && (touchedFields.duration || duration.trim()));
-  const scenarioFormReady = Boolean(app.id && selectedScenario)
-    && (targetScope === "application" || serviceNames.length > 0)
-    && !durationError
-    && Object.keys(parameterErrors).length === 0;
-  const progress = Math.min(95, Math.round((elapsedSeconds / Math.max(5, Number(duration) || 30)) * 100));
+  const invalidLabels = [DURATION, ...definitions].filter(({ key }) => errors[key]).map(({ label }) => label);
+  const ready = Boolean(scenario) && serviceNames.length > 0 && invalidLabels.length === 0;
+  const summary = scenario
+    ? `${getScenarioLabel(scenario)} sobre ${wholeApp ? "toda la app" : service} durante ${duration} s`
+    : "";
+  const status = !scenario
+    ? "Elegí un escenario para empezar."
+    : !serviceNames.length
+      ? "Esta app no tiene servicios para probar."
+      : invalidLabels.length
+        ? `Revisá: ${invalidLabels.join(", ")}.`
+        : summary;
 
-  const changeScenario = (nextScenarioId: string) => {
-    setSelectedScenarioId(nextScenarioId);
-    setTargetScope("service");
-    setParameters({});
+  const view = running ? "running" : report ? "report" : "form";
+  const previousView = useRef(view);
+  useEffect(() => {
+    if (previousView.current !== view) headingRef.current?.focus();
+    previousView.current = view;
+  }, [view]);
+
+  const changeScenario = (next: ScenarioDto) => {
+    setScenario(next);
+    setWholeApp(false);
+    setParameters(getDefaultParameters(next.function_name));
     setTouchedFields({});
     clear();
   };
-
-  const setParameter = (key: string, value: string) => {
-    setParameters((current) => ({ ...current, [key]: value }));
-    clear();
-  };
+  const setParameter = (key: string, value: string) => setParameters((current) => ({ ...current, [key]: value }));
+  const touch = (key: string) => setTouchedFields((current) => ({ ...current, [key]: true }));
+  const visibleError = (key: string, value: string) => (touchedFields[key] || value.trim() ? errors[key] : undefined);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!scenarioFormReady || !selectedScenario) return;
-
+    if (!ready || !scenario) return;
     void execute({
-      scenario_id: selectedScenario.id,
-      target_scope: targetScope,
-      ...(targetScope === "service" && selectedService ? { service_name: selectedService } : {}),
+      scenario_id: scenario.id,
+      ...(wholeApp ? { target_scope: "application" } : { target_scope: "service", service_name: service }),
       duration_seconds: Number(duration),
-      parameters: serializeParameters(selectedScenario.function_name, parameters),
+      parameters: serializeParameters(scenario.function_name, parameters),
     });
   };
+
+  if (scenario && view === "running") {
+    return (
+      <div className={styles.container}>
+        <ScenarioProgress
+          functionName={scenario.function_name}
+          duration={Number(duration)}
+          elapsedSeconds={elapsedSeconds}
+          summary={summary}
+          headingRef={headingRef}
+        />
+      </div>
+    );
+  }
+  if (scenario && report) {
+    return (
+      <div className={styles.container}>
+        <ScenarioReport report={report} title={getScenarioLabel(scenario)} onReset={clear} headingRef={headingRef} />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>Pruebas controladas</p>
-          <h2>Escenarios</h2>
-          <p>Ejecuta escenarios de caos y carga en una aplicación desplegada.</p>
-        </div>
-        <span className={styles.appContext}><Server size={15} aria-hidden="true" />{app.name}</span>
+        <h2 ref={headingRef} tabIndex={-1}>Escenarios</h2>
+        <p>Probá cómo responde la app ante fallas y picos de tráfico.</p>
       </header>
 
-      {scenariosError && <div className={styles.errorBanner} role="alert"><strong>No se pudo cargar el catálogo de escenarios:</strong> {scenariosError}</div>}
-
-      {scenariosLoading ? (
-        <div className={styles.loadingState}><LoaderCircle className={styles.spinner} size={24} /> Cargando escenarios...</div>
+      {loading ? (
+        <p className={styles.emptyState} role="status"><LoaderCircle className={styles.spinner} size={20} aria-hidden="true" /> Cargando escenarios…</p>
+      ) : catalogError ? (
+        <div className={styles.errorBanner} role="alert">
+          <p><strong>No se pudieron cargar los escenarios.</strong> {catalogError}</p>
+          <Button variant="secondary" onClick={reload}>Reintentar</Button>
+        </div>
       ) : scenarios.length === 0 ? (
-        <div className={styles.emptyState}>El catálogo no contiene escenarios disponibles.</div>
+        <p className={styles.emptyState}>No hay escenarios disponibles.</p>
       ) : (
         <form className={styles.form} noValidate onSubmit={handleSubmit}>
-          <div className={styles.formGrid}>
-            <label className={styles.field}>
-              <span>Escenario</span>
-              <select value={selectedScenarioId} onChange={(event) => changeScenario(event.target.value)} disabled={submitting} required>
-                <option value="">Selecciona un escenario</option>
-                {scenarios.map((scenario) => (
-                  <option key={scenario.id} value={scenario.id}>
-                    {scenario.name} · {scenario.category === "chaos" ? "Caos" : "Carga"}
-                  </option>
+          <ScenarioPicker scenarios={scenarios} selectedId={scenario?.id} onSelect={changeScenario} />
+
+          {scenario && serviceNames.length > 0 && (
+            <section className={styles.step} aria-labelledby="scenario-settings">
+              <h3 id="scenario-settings" className={styles.stepTitle}>2. Configuralo</h3>
+              <fieldset className={styles.targets}>
+                <legend>Aplicar a</legend>
+                {serviceNames.map((name) => (
+                  <label key={name}>
+                    <input
+                      type="radio"
+                      name="target"
+                      checked={!wholeApp && name === service}
+                      onChange={() => {
+                        setWholeApp(false);
+                        setSelectedService(name);
+                        if (parameters.dependency_name === name) setParameter("dependency_name", "");
+                      }}
+                    />
+                    <span>{name}</span>
+                  </label>
                 ))}
-              </select>
-            </label>
-            {canTargetApplication && (
-              <label className={styles.field}>
-                <span>Destino del escenario</span>
-                <select
-                  value={targetScope}
-                  onChange={(event) => setTargetScope(
-                    event.target.value === "application" ? "application" : "service"
-                  )}
-                  disabled={submitting}
-                >
-                  <option value="service">Servicio específico</option>
-                  <option value="application">Aplicación completa</option>
-                </select>
-                <small>
-                  {targetScope === "application"
-                    ? "El backend resolverá el contenedor correspondiente a toda la aplicación."
-                    : "Elige un servicio o deja el primero configurado como destino."}
-                </small>
-              </label>
-            )}
-            {targetScope === "service" && (
-              <label className={styles.field}>
-                <span>Servicio objetivo (opcional)</span>
-                <select
-                  value={selectedService}
-                  onChange={(event) => {
-                    setSelectedService(event.target.value);
-                    setParameter("dependency_name", "");
-                  }}
-                  disabled={submitting || serviceNames.length === 0}
-                >
-                  <option value="">Primer servicio configurado ({serviceNames[0] ?? "no disponible"})</option>
-                  {serviceNames.map((name) => <option key={name} value={name}>{name}</option>)}
-                </select>
-                <small>Si no lo seleccionas, se usará el primer servicio de la aplicación.</small>
-              </label>
-            )}
-            <label className={styles.field}>
-              <span>Duración (segundos)</span>
-              <input
-                id="scenario-duration"
-                type="number"
-                min={5}
-                max={300}
-                step={1}
-                aria-invalid={showDurationError}
-                aria-describedby={showDurationError ? "scenario-duration-error" : "scenario-duration-help"}
-                value={duration}
-                onChange={(event) => setDuration(event.target.value)}
-                onBlur={() => markFieldTouched("duration")}
-                disabled={submitting}
-              />
-              {showDurationError ? (
-                <small id="scenario-duration-error" className={styles.fieldError} role="alert">{durationError}</small>
-              ) : (
-                <small id="scenario-duration-help">Ingresa un número entero entre 5 y 300 segundos.</small>
-              )}
-            </label>
-          </div>
-
-          {selectedScenario && (
-            <div className={styles.scenarioInfo}>
-              <span className={`${styles.category} ${selectedScenario.category === "chaos" ? styles.chaos : styles.stress}`}>
-                {selectedScenario.category === "chaos" ? "Caos" : "Carga"}
-              </span>
-              <div><h3>{selectedScenario.name}</h3><p>{selectedScenario.description}</p></div>
-            </div>
-          )}
-
-          {parameterDefinitions.length > 0 && (
-            <section className={styles.parameters}>
-              <h3>Parámetros del escenario</h3>
-              <div className={styles.formGrid}>
-                {parameterDefinitions.map((definition) => {
+                {functionName !== "dependency_latency" && (
+                  <label>
+                    <input type="radio" name="target" checked={wholeApp} onChange={() => setWholeApp(true)} />
+                    <span>Toda la app</span>
+                  </label>
+                )}
+              </fieldset>
+              <div className={styles.fields}>
+                <ScenarioParameterField
+                  definition={DURATION}
+                  value={duration}
+                  error={visibleError(DURATION.key, duration)}
+                  hint={functionName === "kill_container" ? `De 5 a 300. Más de ${KILL_CONTAINER_MAX_SECONDS} s no cambia la prueba.` : undefined}
+                  onChange={setDuration}
+                  onBlur={() => touch(DURATION.key)}
+                />
+                {definitions.map((definition) => {
                   const value = parameters[definition.key] ?? "";
                   return (
                     <ScenarioParameterField
                       key={definition.key}
                       definition={definition}
                       value={value}
-                      error={shouldShowFieldError(definition.key, value) ? parameterErrors[definition.key] : undefined}
-                      dependencies={serviceNames.filter((name) => name !== effectiveService)}
-                      disabled={submitting}
+                      error={visibleError(definition.key, value)}
+                      dependencies={serviceNames.filter((name) => name !== service)}
                       onChange={(nextValue) => setParameter(definition.key, nextValue)}
-                      onBlur={() => markFieldTouched(definition.key)}
+                      onBlur={() => touch(definition.key)}
                     />
                   );
                 })}
@@ -192,33 +176,20 @@ export default function ScenarioPanel({ app }: { app: AppDto }) {
             </section>
           )}
 
-          {targetScope === "service" && serviceNames.length === 0 && (
-            <p className={styles.inlineError}>Esta aplicación no tiene servicios configurados.</p>
-          )}
-
-          {executionError && <div className={styles.errorBanner} role="alert">{executionError}</div>}
-
-          {submitting && (
-            <div className={styles.progress} role="status" aria-live="polite">
-              <div className={styles.progressHeading}>
-                <LoaderCircle className={styles.spinner} size={20} />
-                <span>Escenario en ejecución… {elapsedSeconds}s transcurridos</span>
-                <span>Aprox. {duration}s</span>
-              </div>
-              <div className={styles.progressTrack}><span style={{ width: `${progress}%` }} /></div>
-              <p>La respuesta se mostrará cuando el backend termine la ejecución.</p>
+          {executionError && (
+            <div className={styles.errorBanner} role="alert">
+              <p><strong>No se pudo ejecutar el escenario.</strong> {executionError}</p>
             </div>
           )}
 
-          <button className={styles.submitButton} type="submit" disabled={!scenarioFormReady || submitting}>
-            {submitting
-              ? <><LoaderCircle className={styles.spinner} size={18} /> Ejecutando…</>
-              : <><Play aria-hidden="true" size={17} /> Ejecutar escenario</>}
-          </button>
+          <div className={styles.submitBar}>
+            <p id="scenario-status" className={ready ? styles.ready : undefined}>{status}</p>
+            <Button type="submit" disabled={!ready} aria-describedby="scenario-status">
+              <Play aria-hidden="true" size={17} /> Ejecutar escenario
+            </Button>
+          </div>
         </form>
       )}
-
-      {report && <ScenarioReport report={report} />}
     </div>
   );
 }

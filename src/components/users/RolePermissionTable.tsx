@@ -8,6 +8,7 @@ import { PermissionService } from '@/lib/api/permissionService';
 import { PlusIcon, TrashIcon } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { CustomSelect } from './CustomSelect';
+import Button from "@/components/ui/Button";
 import styles from './users.module.css';
 
 interface Props {
@@ -112,13 +113,13 @@ export const RolePermissionsTable = ({ roles }: Props) => {
                   <span className={styles.permissionText}>
                     {perm.object} <b className={styles.permissionMeta}>({perm.action})</b> | <i>{perm.description}</i>
                   </span>
-                  <button
+                  <Button
+                    variant="secondary" size="sm" iconOnly
                     onClick={() => addPermission(perm.id)}
-                    className={styles.permissionActionButton}
                     aria-label="Agregar permiso"
                   >
                     <PlusIcon size={18} />
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -132,25 +133,25 @@ export const RolePermissionsTable = ({ roles }: Props) => {
                   <span className={styles.permissionText}>
                     {perm.object} <b className={styles.permissionMeta}>({perm.action})</b> | <i>{perm.description}</i>
                   </span>
-                  <button
+                  <Button
+                    variant="dangerSubtle" size="sm" iconOnly
                     onClick={() => removePermission(perm.id)}
-                    className={styles.permissionRemoveButton}
                     disabled={isAdminRole}
                     aria-label="Quitar permiso"
                   >
                     <TrashIcon size={18} />
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
           </div>
 
-          <button
-            className={styles.updateButton}
+          <Button
+            className="self-end"
             onClick={handleClickActualizarPermisos}
           >
             Actualizar
-          </button>
+          </Button>
         </div>
       )}
 

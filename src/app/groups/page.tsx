@@ -13,6 +13,7 @@ import TaskGrid from "@/components/groups/TaskGrid";
 import type { TaskCreateDto } from "@/lib/dto/TaskDto";
 import type { GroupCreateDto } from "@/lib/dto/GroupDto";
 import DeleteModal from "@/components/ui/DeleteModal";
+import Button from "@/components/ui/Button";
 import styles from "@/components/groups/groups.module.css";
 
 export default function GroupsPage() {
@@ -149,8 +150,8 @@ export default function GroupsPage() {
   }
 
   return (
-    <main className={styles.mainContent}>
-      <NavBar>
+    <NavBar>
+      <div className={styles.mainContent}>
         <div className={styles.headerActions}>
           <header className={styles.pageHeader}>
             <p className={styles.pageEyebrow}>CRANE · COLABORACIÓN</p>
@@ -163,17 +164,14 @@ export default function GroupsPage() {
                 : "Coordina el trabajo y da seguimiento a las tareas de tus grupos."}
             </p>
           </header>
-          <button
-            type="button"
-            className={styles.createButton}
+          <Button
             onClick={activeTab === "groups" ? () => setShowCreateForm(true) : () => setShowCreateTask(true)}
           >
             <Plus size={20} />
             {activeTab === "groups" ? "Crear Grupo" : "Crear Tarea"}
-          </button>
+          </Button>
         </div>
-      </NavBar>
-      
+
       <div className={styles.tabsContainer}>
         <button
           type="button"
@@ -234,6 +232,7 @@ export default function GroupsPage() {
       )}
 
       <AlertSnackbar alertState={alertState} handleCloseAlert={handleCloseAlert} />
-    </main>
+      </div>
+    </NavBar>
   );
 }

@@ -1,5 +1,6 @@
 import { Edit2, Trash2 } from "lucide-react";
 import type { AlertDto } from "@/lib/dto/AlertDto";
+import Button from "@/components/ui/Button";
 import styles from "./AlertCard.module.css";
 
 interface AlertCardProps {
@@ -23,8 +24,8 @@ export default function AlertCard({ alert, onEdit, onDelete, disabled = false }:
         </div>
         {hasActions && (
           <div className={styles.actions}>
-            {onEdit && <button className={styles.editButton} onClick={() => onEdit(alert)} title="Editar alerta" disabled={disabled}><Edit2 size={16} /></button>}
-            {onDelete && <button className={styles.deleteButton} onClick={() => onDelete(alert)} title="Eliminar alerta" disabled={disabled}><Trash2 size={16} /></button>}
+            {onEdit && <Button variant="secondary" size="sm" iconOnly aria-label={`Editar la alerta ${alert.alert}`} onClick={() => onEdit(alert)} title="Editar alerta" disabled={disabled}><Edit2 size={16} /></Button>}
+            {onDelete && <Button variant="dangerSubtle" size="sm" iconOnly aria-label={`Eliminar la alerta ${alert.alert}`} onClick={() => onDelete(alert)} title="Eliminar alerta" disabled={disabled}><Trash2 size={16} /></Button>}
           </div>
         )}
       </header>

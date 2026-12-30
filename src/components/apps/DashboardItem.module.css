@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 4px;
-  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  background: linear-gradient(90deg, var(--color-blue-600), #38bdf8);
   content: '';
 }
 
@@ -28,7 +28,7 @@
 
 .card:hover {
   transform: translateY(-3px);
-  border-color: #bfdbfe;
+  border-color: var(--color-blue-200);
   box-shadow: 0 14px 30px rgb(15 23 42 / 10%);
 }
 
@@ -65,8 +65,8 @@
 }
 
 .applicationIcon {
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--color-blue-700);
+  background: var(--color-blue-50);
 }
 
 .templateIcon {
@@ -101,8 +101,8 @@
 }
 
 .applicationBadge {
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--color-blue-700);
+  background: var(--color-blue-50);
 }
 
 .templateBadge {
@@ -229,23 +229,6 @@
   gap: 10px;
   margin-top: auto;
   padding-top: 2px;
-}
-
-.actions button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid transparent;
-  transition: background-color 160ms ease, transform 160ms ease;
-}
-
-.actions button:hover {
-  transform: translateY(-1px);
-}
-
-.actions button:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
 }
 
 .customLoader {

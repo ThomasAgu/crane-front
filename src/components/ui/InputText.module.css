@@ -57,12 +57,13 @@
     color: var(--error);
 }
 
-.input::placeholder {
-  color: var(--light-grey);
+.input::placeholder,
+.inputWithIcon::placeholder {
+  color: #6b7280;
 }
 
 .input:focus{
-  border-color: var(--darker-blue);
+  border-color: var(--primary-blue);
   outline: none;
 }
 

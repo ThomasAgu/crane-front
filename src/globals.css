@@ -4,6 +4,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
   --background: #eef3fb;
   --surface: #ffffff;
   --foreground: #171717;
@@ -17,9 +18,14 @@
   --white: #FFFFFF;
   --error: #E6362E;
   --success: #02E58F;
-  --error: #E6362E;
   --warning: orange;
   font-family: var(--font-montserrat);
+}
+
+@layer base {
+  *, ::before, ::after {
+    border-color: #e5e7eb;
+  }
 }
 
 @layer utilities {
@@ -33,25 +39,6 @@
   .text-darkest {
     color: var(--darkest)
   }
-
-
-  .btn-primary {
-    margin-top: 10px;
-    background-color: var(--primary-blue);
-    color: var(--white);
-    font-size: 20px;
-    font-weight: bold;
-    width: 100%;
-    border-radius: 4px;
-    height: 40px;
-    transition: all ease 0.1s;
-  }
-
-.btn-primary:hover {
-  cursor: pointer;
-  box-shadow: 0 4px 8px rgba(50, 89, 230, 0.2);
-  transform: translateY(-1px);
-}
 
 .navBar {
   background-color: var(--primary-blue);
@@ -145,14 +132,24 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --primary-blue: var(--primary)
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #eef3fb;
-    --foreground: #ededed;
-  }
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Los azules de CRANE: también cambian las clases blue-* de Tailwind. */
+@theme static {
+  --color-blue-50: #eef2ff;
+  --color-blue-100: #dfe6fd;
+  --color-blue-200: #c3cffb;
+  --color-blue-300: #9badf6;
+  --color-blue-400: #6f88ee;
+  --color-blue-500: #4a6beb;
+  --color-blue-600: #3259e6;
+  --color-blue-700: #2747bd;
+  --color-blue-800: #223c98;
+  --color-blue-900: #1f3579;
 }
 
 body {
@@ -160,18 +157,4 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-}
-
-
-@media screen and (max-width: 768px) {
-  .btn-primary {
-    font-size: 25px;
-    font-weight: bold;
-    width: 100%;
-    border-radius: 4px;
-    height: 60px;
-    transition: all ease 0.1s;
-  }
-
-
 }

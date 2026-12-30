@@ -206,7 +206,7 @@
 }
 
 .switchInput:focus-visible + .switchTrack {
-  outline: 3px solid rgba(59, 130, 246, 0.25);
+  outline: 3px solid rgba(50, 89, 230, 0.25);
   outline-offset: 2px;
 }
 
@@ -232,6 +232,7 @@
 
 .roleInput {
   flex: 1;
+  min-width: 0;
   border: 1px solid rgba(148, 163, 184, 0.5);
   border-radius: 12px;
   background: #f8fafc;
@@ -243,24 +244,8 @@
 
 .roleInput:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
-}
-
-.primaryButton {
-  border: none;
-  border-radius: 12px;
-  padding: 10px 18px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.primaryButton:hover {
-  opacity: 0.96;
-  transform: translateY(-1px);
+  border-color: var(--color-blue-600);
+  box-shadow: 0 0 0 4px rgba(50, 89, 230, 0.12);
 }
 
 .roleListWrap {
@@ -302,34 +287,9 @@
   font-weight: 600;
 }
 
-.roleActionButton {
-  border-radius: 10px;
-  padding: 7px 10px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  border: 1px solid transparent;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.roleActionButtonEnabled {
-  color: #dc2626;
-  background: rgba(254, 242, 242, 0.9);
-  border-color: rgba(220, 38, 38, 0.2);
-}
-
-.roleActionButtonDisabled {
-  color: #94a3b8;
-  background: rgba(241, 245, 249, 0.8);
-  cursor: not-allowed;
-}
-
-.roleActionButtonEnabled:hover {
-  transform: translateY(-1px);
-}
-
-
 .permissionsHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
@@ -339,7 +299,7 @@
 }
 
 .permissionsSelect {
-  border: 1px solid rgba(59, 130, 246, 0.35);
+  border: 1px solid rgba(50, 89, 230, 0.35);
   border-radius: 12px;
   background: #fff;
   color: var(--white);
@@ -415,57 +375,6 @@
   color: #64748b;
 }
 
-.permissionActionButton,
-.permissionRemoveButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 10px;
-  width: 34px;
-  height: 34px;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-
-.permissionActionButton {
-  background: rgba(239, 246, 255, 0.9);
-  color: #2563eb;
-}
-
-.permissionRemoveButton {
-  background: rgba(254, 242, 242, 0.9);
-  color: #dc2626;
-}
-
-.permissionActionButton:hover,
-.permissionRemoveButton:hover {
-  opacity: 0.9;
-}
-
-.permissionActionButton:disabled,
-.permissionRemoveButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.updateButton {
-  align-self: end;
-  border: none;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #fff;
-  border-radius: 12px;
-  padding: 12px 22px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.updateButton:hover {
-  opacity: 0.96;
-  transform: translateY(-1px);
-}
-
 .emptyPermissionsState {
   padding: 28px 22px 32px;
   color: #64748b;
@@ -483,7 +392,7 @@
   }
 
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .permissionsGrid {

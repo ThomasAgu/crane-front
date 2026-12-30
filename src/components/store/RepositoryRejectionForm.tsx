@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, type FormEvent } from 'react';
-import { X } from 'lucide-react';
-import { createPortal } from 'react-dom';
+import Button from "@/components/ui/Button";
+import Modal, { ModalActions } from "@/components/ui/Modal";
 import styles from './RepositoryRejectionForm.module.css';
 
 interface RepositoryRejectionFormProps {
@@ -40,71 +40,39 @@ export default function RepositoryRejectionForm({
     }
   };
 
-  const form = (
-    <div
-      className={styles.overlay}
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !submitting && !isLoading) onCancel();
-      }}
-    >
-      <section
-        className={styles.modal}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="rejection-title"
-        aria-describedby="rejection-description"
-      >
-        <header className={styles.header}>
-          <div>
-            <h2 id="rejection-title">Rechazar repositorio</h2>
-            <p id="rejection-description">{repositoryName}</p>
-          </div>
-          <button
-            type="button"
-            className={styles.closeButton}
+  return (
+    <Modal title="Rechazar repositorio" description={repositoryName} onClose={onCancel} busy={submitting || isLoading}>
+      <form onSubmit={handleSubmit} className={styles.form}>
+        <label htmlFor="rejection-reason">Motivo del rechazo</label>
+        <textarea
+          id="rejection-reason"
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          placeholder="Explica qué debe corregirse antes de aprobar la publicación."
+          rows={4}
+          required
+          minLength={1}
+          maxLength={2000}
+          disabled={submitting || isLoading}
+        />
+        {submitError && <p className={styles.error} role="alert">{submitError}</p>}
+        <ModalActions>
+          <Button
+            variant="secondary"
             onClick={onCancel}
             disabled={submitting || isLoading}
-            aria-label="Cerrar"
           >
-            <X size={20} />
-          </button>
-        </header>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <label htmlFor="rejection-reason">Motivo del rechazo</label>
-          <textarea
-            id="rejection-reason"
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-            placeholder="Explica qué debe corregirse antes de aprobar la publicación."
-            rows={4}
-            required
-            minLength={1}
-            maxLength={2000}
-            disabled={submitting || isLoading}
-            autoFocus
-          />
-          {submitError && <p className={styles.error} role="alert">{submitError}</p>}
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.cancelButton}
-              onClick={onCancel}
-              disabled={submitting || isLoading}
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={!message.trim() || submitting || isLoading}
-            >
-              {submitting || isLoading ? 'Enviando...' : 'Rechazar'}
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
+            Cancelar
+          </Button>
+          <Button
+            variant="danger" loading={submitting || isLoading}
+            type="submit"
+            disabled={!message.trim()}
+          >
+            {submitting || isLoading ? 'Enviando...' : 'Rechazar'}
+          </Button>
+        </ModalActions>
+      </form>
+    </Modal>
   );
-
-  return typeof document === 'undefined' ? null : createPortal(form, document.body);
 }

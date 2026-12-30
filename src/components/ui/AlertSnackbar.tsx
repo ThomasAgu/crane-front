@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Alert from '@mui/material/Alert';
 import Snackbar from '@mui/material/Snackbar';
@@ -67,8 +67,20 @@ export const AlertSnackbar: React.FC<AlertSnackbarProps> = ({
   horizontal = 'center',
   global = false,
 }) => {
+  const snackbarRef = useRef<HTMLDivElement>(null);
+
+  // Como popover queda por encima de una ventana emergente abierta.
+  useEffect(() => {
+    if (!alertState.open) return;
+    snackbarRef.current?.hidePopover?.();
+    snackbarRef.current?.showPopover?.();
+  }, [alertState]);
+
   const snackbar = (
     <Snackbar
+      ref={snackbarRef}
+      popover="manual"
+      sx={{ margin: 0, padding: 0, border: 0, background: 'none', overflow: 'visible', [vertical === 'top' ? 'bottom' : 'top']: 'auto' }}
       open={alertState.open}
       autoHideDuration={duration}
       onClose={handleCloseAlert}

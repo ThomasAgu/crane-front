@@ -7,15 +7,15 @@ import { ArrowLeft, Check, X } from "lucide-react";
 import Loader from "@/components/ui/Loader";
 import NavBar from "@/components/layout/NavBar";
 import { RequirePermission } from "@/components/layout/RequirePermission";
-import { AppService } from "@/lib/api/appService";
 import { RepositoryService } from "@/lib/api/repositoryService";
-import type { AppDto } from "@/lib/dto/AppDto";
+import type { PublishedAppDto } from "@/lib/dto/AppDto";
 import type { RepositoryDto } from "@/lib/dto/RepositoryDto";
 import ServiceCard from "@/components/apps/ServiceCard";
 import NetworkList from "@/components/apps/NetworkList";
 import AlertCard from "@/components/apps/AlertCard";
 import EnvironmentVariables from "@/components/apps/EnvironmentVariables";
 import RepositoryRejectionForm from "@/components/store/RepositoryRejectionForm";
+import Button from "@/components/ui/Button";
 import styles from "@/components/store/store.module.css";
 
 const formatDate = (value?: string | Date | null) =>
@@ -23,14 +23,11 @@ const formatDate = (value?: string | Date | null) =>
     ? new Date(value).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })
     : "No disponible";
 
-const formatValue = (value: unknown) =>
-  value && typeof value === "object" ? JSON.stringify(value, null, 2) : String(value ?? "No configurado");
-
 export default function StoreItemDetail() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const [repository, setRepository] = useState<RepositoryDto | null>(null);
-  const [app, setApp] = useState<AppDto | null>(null);
+  const [app, setApp] = useState<PublishedAppDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
@@ -40,8 +37,10 @@ export default function StoreItemDetail() {
     if (!params?.id) return;
     try {
       setLoading(true);
-      const repositoryData = await RepositoryService.getRepository(params.id);
-      const appData = await AppService.get(repositoryData.app_id.toString());
+      const [repositoryData, appData] = await Promise.all([
+        RepositoryService.getRepository(params.id),
+        RepositoryService.getRepositoryApp(params.id),
+      ]);
       setRepository(repositoryData);
       setApp(appData);
     } catch (requestError) {
@@ -65,7 +64,6 @@ export default function StoreItemDetail() {
         : await RepositoryService.rejectRepository(repository.id.toString(), rejectionMessage ?? "");
       setRepository(updatedRepository);
       if (action === "reject") {
-        setApp(await AppService.get(repository.app_id.toString()));
         setShowRejectionForm(false);
       }
     } catch (requestError) {
@@ -93,9 +91,9 @@ export default function StoreItemDetail() {
   return (
     <NavBar>
       <main className={styles.detailPage}>
-        <button className={styles.backButton} onClick={() => router.push("/store")}>
+        <Button variant="ghost" size="sm" className="mb-6" onClick={() => router.push("/store")}>
           <ArrowLeft size={17} /> Volver al repositorio
-        </button>
+        </Button>
 
         <header className={styles.detailHeader}>
           <div>
@@ -113,8 +111,8 @@ export default function StoreItemDetail() {
             <div className={styles.moderationPanel}>
               <strong>Esta propuesta está pendiente de revisión.</strong>
               <div className={styles.moderationActions}>
-                <button disabled={actionLoading} className={styles.actionRejectBtn} onClick={() => setShowRejectionForm(true)}><X size={16} /> Rechazar</button>
-                <button disabled={actionLoading} className={styles.actionApproveBtn} onClick={() => moderate("approve")}><Check size={16} /> Aprobar</button>
+                <Button variant="dangerSubtle" disabled={actionLoading} onClick={() => setShowRejectionForm(true)}><X size={16} /> Rechazar</Button>
+                <Button disabled={actionLoading} onClick={() => moderate("approve")}><Check size={16} /> Aprobar</Button>
               </div>
             </div>
           </RequirePermission>
@@ -125,11 +123,10 @@ export default function StoreItemDetail() {
             <h2>Aplicación</h2>
             <dl className={styles.infoList}>
               <div><dt>ID</dt><dd>{app.id}</dd></div>
-              <div><dt>Estado</dt><dd>{app.status}</dd></div>
               <div>
                 <dt>Usuario</dt>
                 <dd>
-                  <Link href={`/profile/${app.user_id}`} className="text-blue-300 hover:text-blue-200 underline">
+                  <Link href={`/profile/${app.user_id}`} className="text-blue-600 hover:text-blue-700 underline">
                     #{app.user_id}
                   </Link>
                 </dd>
@@ -166,9 +163,10 @@ export default function StoreItemDetail() {
           <NetworkList networks={app.services?.flatMap((service) => service.networks ?? []) ?? []} services={app.services ?? []} />
         </section>
 
-        <section className={styles.detailGrid}>
-          <article className={styles.detailSection}><h2>Entorno</h2><EnvironmentVariables variables={app.environment} /></article>
-          <article className={styles.detailSection}><h2>Hosts</h2><pre>{formatValue(app.hosts)}</pre></article>
+        <section className={styles.detailSection}>
+          <h2>Entorno</h2>
+          <EnvironmentVariables variables={app.environment} />
+          <p>Los valores están ocultos porque pueden contener contraseñas.</p>
         </section>
 
         {app.alerts?.length ? <section className={styles.detailSection}><h2>Alertas ({app.alerts.length})</h2><div className={styles.alertDetailList}>{app.alerts.map((alert) => <AlertCard key={alert.id} alert={alert} />)}</div></section> : null}
