@@ -58,7 +58,7 @@ export const RolePermissionsTable = ({ roles, onShowAlert }: Props) => {
       await fetchRolePermissions(selectedRoleId);
     } catch (err) {
       console.error('Error al agregar permiso:', err);
-      onShowAlert(err instanceof Error ? err.message : 'Inténtalo de nuevo.', 'error', 'No se pudo agregar el permiso');
+      onShowAlert(err instanceof Error ? err.message : 'Intentalo de nuevo.', 'error', 'No se pudo agregar el permiso');
     }
   };
 
@@ -70,7 +70,7 @@ export const RolePermissionsTable = ({ roles, onShowAlert }: Props) => {
       await fetchRolePermissions(selectedRoleId);
     } catch (err) {
       console.error('Error al quitar permiso:', err);
-      onShowAlert(err instanceof Error ? err.message : 'Inténtalo de nuevo.', 'error', 'No se pudo quitar el permiso');
+      onShowAlert(err instanceof Error ? err.message : 'Intentalo de nuevo.', 'error', 'No se pudo quitar el permiso');
     }
   };
 
@@ -81,7 +81,7 @@ export const RolePermissionsTable = ({ roles, onShowAlert }: Props) => {
       onShowAlert('Los permisos ya están en uso.', 'success', 'Permisos actualizados');
     } catch (err) {
       console.error('Error al actualizar permisos:', err);
-      onShowAlert(err instanceof Error ? err.message : 'Inténtalo de nuevo.', 'error', 'No se pudieron actualizar los permisos');
+      onShowAlert(err instanceof Error ? err.message : 'Intentalo de nuevo.', 'error', 'No se pudieron actualizar los permisos');
     }
   };
 
@@ -98,7 +98,7 @@ export const RolePermissionsTable = ({ roles, onShowAlert }: Props) => {
           options={roles.map((r) => ({ value: r.id, label: r.name }))}
           value={selectedRoleId ?? ''}
           onChange={(roleId) => handleSelectRole(roleId)}
-          placeholder="Selecciona un rol para editar"
+          placeholder="Seleccioná un rol para editar"
           emptyText="No hay roles disponibles"
           triggerClassName={styles.permissionsSelect}
           menuClassName={styles.permissionsMenu}
@@ -106,7 +106,7 @@ export const RolePermissionsTable = ({ roles, onShowAlert }: Props) => {
       </div>
 
       {!selectedRoleId ? (
-        <EmptyState title="Selecciona un rol para gestionar sus permisos" />
+        <EmptyState title="Seleccioná un rol para gestionar sus permisos" />
       ) : loadError ? (
         <ErrorState title="No se pudieron cargar los permisos." detail={loadError} onRetry={() => loadRole(selectedRoleId)} />
       ) : loadingPermissions && rolePermissions.length === 0 ? (

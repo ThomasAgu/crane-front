@@ -55,7 +55,7 @@ export default function PrometheusExpressionEditor({ value, onChange, error }: P
 
       {showHelp && (
         <div className={styles.helpPanel}>
-          <p>Elige un ejemplo para usarlo como punto de partida:</p>
+          <p>Elegí un ejemplo para usarlo como punto de partida:</p>
           <ul>
             {METRIC_EXAMPLES.map((example) => (
               <li key={example.expr}>
@@ -67,7 +67,7 @@ export default function PrometheusExpressionEditor({ value, onChange, error }: P
             ))}
           </ul>
           <p>
-            Puedes combinar comparaciones (<code>==</code>, <code>&gt;</code>), funciones (<code>rate()</code>, <code>sum()</code>),
+            Podés combinar comparaciones (<code>==</code>, <code>&gt;</code>), funciones (<code>rate()</code>, <code>sum()</code>),
             rangos (<code>[5m]</code>) y filtros (<code>{'{job="web"}'}</code>).
           </p>
         </div>

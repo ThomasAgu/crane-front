@@ -31,7 +31,7 @@ export function getDocsSections(): DocSection[] {
     },
     {
       id: 'intro',
-      title: 'Dashboard',
+      title: 'Inicio',
       icon: '🚀',
       content: home,
     },

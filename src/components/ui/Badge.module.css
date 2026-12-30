@@ -1,0 +1,50 @@
+.badge {
+  display: inline-flex;
+  max-width: 100%;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.neutral {
+  background: #edf1f7;
+  color: #44536a;
+}
+
+.info {
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+}
+
+.accent {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.success {
+  background: #e3f6ea;
+  color: #166534;
+}
+
+.warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.danger {
+  background: #fee4e2;
+  color: #b42318;
+}

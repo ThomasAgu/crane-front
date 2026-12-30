@@ -4,12 +4,10 @@ import ServiceCard from "./ServiceCard";
 import NetworkList from "./NetworkList";
 import EnvironmentVariables from "./EnvironmentVariables";
 import AppHostLinks from "./AppHostLinks";
+import { ActiveBadge } from "@/components/ui/Badge";
+import { formatDateTime } from "@/lib/dates";
 
 // Helper to format dates cleanly
-const formatDate = (dateStr: string) => {
-  return new Date(dateStr).toLocaleString();
-};
-
 export const GeneralPanel: FC<{ app: AppDto; appStatus: string }> = ({ app, appStatus }) => {
   return (
     <div className="rounded-2xl border border-slate-200 bg-[var(--surface)] p-6 text-slate-800 shadow-sm">
@@ -30,9 +28,7 @@ export const GeneralPanel: FC<{ app: AppDto; appStatus: string }> = ({ app, appS
               <div>
               <label className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Estado</label>
               <div className="flex items-center mt-1">
-                <span className={`px-2 py-1 rounded text-xs font-bold ${appStatus === "Activo" ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                  {appStatus.toUpperCase()}
-                </span>
+                <ActiveBadge active={appStatus === "Activo"} />
               </div>
             </div>
 
@@ -53,11 +49,11 @@ export const GeneralPanel: FC<{ app: AppDto; appStatus: string }> = ({ app, appS
         <section className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
           <div>
             <label className="text-xs font-semibold text-slate-500 italic">Creado el</label>
-            <p className="text-sm">{formatDate(app.created_at)}</p>
+            <p className="text-sm">{formatDateTime(app.created_at)}</p>
           </div>
           <div>
             <label className="text-xs font-semibold text-slate-500 italic">Última actualización</label>
-            <p className="text-sm">{formatDate(app.updated_at)}</p>
+            <p className="text-sm">{formatDateTime(app.updated_at)}</p>
           </div>
         </section>
       </div>

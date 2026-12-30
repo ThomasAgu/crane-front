@@ -66,7 +66,7 @@ export class AlertFormController {
       this.errors.summary = 'El resumen es requerido';
     }
     if (!this.data.firing_action?.trim()) {
-      this.errors.firing_action = 'Selecciona la acción que se ejecutará al activarse la alerta';
+      this.errors.firing_action = 'Seleccioná la acción que se ejecutará al activarse la alerta';
     }
 
     return Object.keys(this.errors).length === 0;
@@ -275,7 +275,7 @@ export default function AlertForm({
           <Field label="Acción al activarse" error={errors.firing_action}>
             {(control) => (
               <select {...control} value={state.firing_action} onChange={(e) => update('firing_action', e.target.value)}>
-                <option value="">Selecciona una acción</option>
+                <option value="">Seleccioná una acción</option>
                 {availableActions.map((action) => <option key={action.name} value={action.name}>{action.description}</option>)}
               </select>
             )}

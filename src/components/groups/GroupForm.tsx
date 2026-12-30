@@ -113,7 +113,7 @@ export default function GroupForm({ onSubmit, onCancel, isLoading = false }: Gro
   };
 
   return (
-    <Modal title="Crear un grupo" description="Invita personas y organiza el trabajo en un solo lugar." onClose={onCancel} busy={isSubmitting || isLoading}>
+    <Modal title="Crear un grupo" description="Invitá personas y organizá el trabajo en un solo lugar." onClose={onCancel} busy={isSubmitting || isLoading}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <InputText 
           label="Nombre del grupo"
@@ -132,7 +132,7 @@ export default function GroupForm({ onSubmit, onCancel, isLoading = false }: Gro
               name="description"
               value={state.description}
               onChange={(e) => update('description', e.target.value)}
-              placeholder="Describe el propósito del grupo..."
+              placeholder="Describí el propósito del grupo..."
               rows={4}
               disabled={isSubmitting}
             />
@@ -144,7 +144,7 @@ export default function GroupForm({ onSubmit, onCancel, isLoading = false }: Gro
           onAddUser={handleAddUser}
           onRemoveUser={handleRemoveUser}
           label="Agregar usuarios"
-          placeholder="Busca por nombre o email..."
+          placeholder="Buscá por nombre o email..."
         />
 
         <ModalActions>
@@ -159,7 +159,7 @@ export default function GroupForm({ onSubmit, onCancel, isLoading = false }: Gro
             loading={isSubmitting || isLoading}
             type="submit"
           >
-            {isSubmitting || isLoading ? 'Creando...' : 'Crear Grupo'}
+            {isSubmitting || isLoading ? 'Creando...' : 'Crear grupo'}
           </Button>
         </ModalActions>
       </form>

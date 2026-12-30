@@ -2,6 +2,7 @@ import { Edit2, Trash2 } from "lucide-react";
 import type { AlertDto } from "@/lib/dto/AlertDto";
 import Button from "@/components/ui/Button";
 import styles from "./AlertCard.module.css";
+import { SeverityBadge } from "@/components/ui/Badge";
 
 interface AlertCardProps {
   alert: AlertDto;
@@ -18,9 +19,7 @@ export default function AlertCard({ alert, onEdit, onDelete, disabled = false }:
       <header className={styles.header}>
         <div className={styles.titleSection}>
           <h3>{alert.alert}</h3>
-          <span className={`${styles.severity} ${styles[`severity-${alert.severity}`]}`}>
-            {alert.severity}
-          </span>
+          <SeverityBadge severity={alert.severity} />
         </div>
         {hasActions && (
           <div className={styles.actions}>

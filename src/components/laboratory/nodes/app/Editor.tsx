@@ -5,6 +5,7 @@ import InputText from "@/components/ui/InputText";
 import AdvancedSettings from "../AdvancedSettings";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
 import EnvironmentVariablesEditor from "@/components/laboratory/nodes/service/EnvironmentVariablesEditor";
+import Badge from "@/components/ui/Badge";
 
 export type AppData = {
   name?: string;
@@ -84,7 +85,7 @@ export default function AppEditorForm({
     <div className="text-darkest space-y-4">
       <div>
         <h2 className="text-lg font-bold">Aplicación</h2>
-        <p className="text-xs text-gray-500">Define la configuración básica de la aplicación.</p>
+        <p className="text-xs text-gray-500">Definí la configuración básica de la aplicación.</p>
       </div>
 
       {/* CAMPO NOMBRE */}
@@ -138,7 +139,7 @@ export default function AppEditorForm({
     
       {/* SECCIÓN SERVICIOS CONECTADOS */}
       <div>
-        <h3 className="font-semibold text-sm text-gray-800">Servicios Conectados</h3>
+        <h3 className="font-semibold text-sm text-gray-800">Servicios conectados</h3>
         <div className="border border-gray-200 rounded-lg p-3 bg-gray-50 mt-2 max-h-48 overflow-y-auto">
           {connectedServices.length > 0 ? (
             <ul className="space-y-2">
@@ -155,9 +156,7 @@ export default function AppEditorForm({
                   </div>
                   <div className="text-right">
                     {service.ports && (
-                      <span className="text-[10px] bg-blue-50 text-blue-600 font-medium px-2 py-0.5 rounded-full">
-                        🔌 {service.ports}
-                      </span>
+                      <Badge tone="info">🔌 {service.ports}</Badge>
                     )}
                   </div>
                 </li>

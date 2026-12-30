@@ -6,6 +6,8 @@ import { useUserId } from '@/hooks/useUserId';
 import { usePermissions } from '@/hooks/usePermissions';
 import Button from "@/components/ui/Button";
 import DeleteModal from '@/components/ui/DeleteModal';
+import Badge from "@/components/ui/Badge";
+import { formatDate } from "@/lib/dates";
 
 interface AppItemProps {
   item: RepositoryDto;
@@ -43,19 +45,16 @@ export const AppItem: React.FC<AppItemProps> = ({
     await onDelete(item.id);
   };
 
-  const formatDate = (d?: string | Date) => 
-    d ? new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '---';
-
   return (
     <div className={styles.modernCard}>
       {/* Contenido Principal */}
       <div className={styles.cardBody}>
         <div className="flex justify-between items-start gap-3 mb-2">
           <h3 className={styles.cardTitle}>{item.name}</h3>
-          <span className={`${styles.badge} ${isTemplate ? styles.badgePurple : styles.badgeBlue}`}>
+          <Badge tone={isTemplate ? "accent" : "info"}>
             {isTemplate ? <LayoutTemplate size={12} /> : <AppWindow size={12} />}
-            {isTemplate ? 'Template' : 'App'}
-          </span>
+            {isTemplate ? 'Plantilla' : 'Aplicación'}
+          </Badge>
         </div>
 
         <p className={styles.cardDescription}>{item.description}</p>

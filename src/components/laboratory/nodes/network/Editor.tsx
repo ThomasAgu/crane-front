@@ -74,13 +74,13 @@ export default function NetworkEditor({
     <div className="space-y-4 text-darkest">
       <div>
         <h2 className="text-lg font-bold">Red</h2>
-        <p className="text-xs text-gray-500">Define el alcance de red y comunicación entre contenedores.</p>
+        <p className="text-xs text-gray-500">Definí el alcance de red y comunicación entre contenedores.</p>
       </div>
 
       {/* CAMPO NOMBRE */}
       <InputText
         inputId="network-name"
-        label="Nombre de la Red"
+        label="Nombre de la red"
         type="text"
         placeholder="ej: frontend-net, db-cluster"
         value={form.name}
@@ -92,7 +92,7 @@ export default function NetworkEditor({
       />
 
       {/* SELECTOR DE DRIVER */}
-      <Field label="Driver de Red" hint={driverInfo[form.driver as keyof typeof driverInfo] || driverInfo.default}>
+      <Field label="Driver de red" hint={driverInfo[form.driver as keyof typeof driverInfo] || driverInfo.default}>
         {(control) => (
           <select
             {...control}
@@ -119,7 +119,7 @@ export default function NetworkEditor({
         <div className="grid grid-cols-3 gap-3">
           <div className="col-span-2">
             <InputText
-              label="Dirección Subnet (IPv4)"
+              label="Dirección subnet (IPv4)"
               type="text"
               placeholder="ej: 172.20.0.0"
               value={form.address}
@@ -146,7 +146,7 @@ export default function NetworkEditor({
 
         {/* GATEWAY */}
         <InputText
-          label="Puerta de Enlace (Gateway)"
+          label="Puerta de enlace (Gateway)"
           type="text"
           placeholder="ej: 172.20.0.1"
           value={form.gateway}

@@ -24,5 +24,5 @@ export const isValidPortList = (value: unknown): boolean => {
 export const portsValidator: Validator = {
   isValid: isValidPortList,
   message:
-    "Usa puertos entre 1 y 65535 (ej.: 8080 o 8080:80). El puerto de la máquina debe ser mayor a 1023.",
+    "Usá puertos entre 1 y 65535 (ej.: 8080 o 8080:80). El puerto de la máquina debe ser mayor a 1023.",
 };

@@ -95,7 +95,7 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
       setFormMode(null)
       setEditingAlert(null)
       showAlert(
-        created ? "La alerta ha sido creada exitosamente." : "La alerta ha sido actualizada exitosamente.",
+        created ? "La alerta se creó correctamente." : "La alerta se actualizó correctamente.",
         created ? "success" : "info",
         created ? "Creada" : "Actualizada"
       )
@@ -118,12 +118,12 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
       setAlerts(alerts.filter((a) => a.id !== deleteModal.alert?.id))
       setDeleteModal({ active: false, alert: null })
       showAlert(
-        "La alerta ha sido borrada exitosamente.",
+        "La alerta se eliminó correctamente.",
         "success",
         "Borrada"
       );
     } catch (err) {
-      showAlert(err instanceof Error ? err.message : 'Inténtalo de nuevo.', 'error', 'No se pudo eliminar la alerta')
+      showAlert(err instanceof Error ? err.message : 'Intentalo de nuevo.', 'error', 'No se pudo eliminar la alerta')
       console.error('Error deleting alert:', err)
       setDeleteModal({ active: false, alert: null })
     }
@@ -135,7 +135,7 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
         <h2 className={styles.title}>Alertas</h2>
         <Button onClick={handleCreateClick} disabled={isSubmitting}>
           <Plus size={18} />
-          Nueva Alerta
+          Nueva alerta
         </Button>
       </div>
 
@@ -172,10 +172,10 @@ export default function AlertsPanel({ appId }: AlertsPanelProps) {
         )}
 
         {!loading && !loadError && alerts.length === 0 && (
-          <EmptyState icon={<BellRing size={24} />} title="No hay alertas" description="Crea tu primera alerta para monitorizar esta aplicación.">
+          <EmptyState icon={<BellRing size={24} />} title="No hay alertas" description="Creá tu primera alerta para monitorizar esta aplicación.">
             <Button size="sm" onClick={handleCreateClick}>
               <Plus size={16} />
-              Crear Alerta
+              Crear alerta
             </Button>
           </EmptyState>
         )}

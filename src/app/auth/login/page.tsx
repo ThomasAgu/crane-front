@@ -9,7 +9,7 @@ export default function LoginPage() {
   
   return (
     <GoogleOAuthProvider clientId={googleClientId || ""}>
-      <AuthLayout title="Iniciar Sesión">
+      <AuthLayout title="Iniciar sesión">
         {googleClientId && (
           <>
             <GoogleButton text="Iniciar sesión con Google" />

@@ -9,6 +9,7 @@ import styles from './GroupDetail.module.css';
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { RequirePermission } from '@/components/layout/RequirePermission';
+import { formatDay } from "@/lib/dates";
 
 interface GroupTaskManagerProps {
   groupId: number;
@@ -124,17 +125,8 @@ export default function GroupTaskManager({
     }
   };
 
-  // Helper para formatear de forma amigable las fechas que vienen de la API
-  const formatDate = (dateInput: Date | string) => {
-    if (!dateInput) return '-';
-    const date = new Date(dateInput);
-    return date.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' });
-  };
-
   const shouldShowTask = (task: TaskDetailsDto) => {
-    const publishTime = new Date(task.publish_date).getTime();
-    const currentTime = Date.now();
-    return canManage || publishTime <= currentTime;
+    return canManage || !task.publish_date || task.publish_date.slice(0, 10) <= todayStr;
   }
   const visibleTasks = groupTasks.filter(shouldShowTask);
 
@@ -176,7 +168,7 @@ export default function GroupTaskManager({
                 disabled={isLoading}
                 required
               >
-                <option value="">Elige una tarea</option>
+                <option value="">Elegí una tarea</option>
                 {options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
               </select>
             )}
@@ -248,10 +240,10 @@ export default function GroupTaskManager({
                           
                 <div className={styles.taskDates}>
                   <span>
-                    <Calendar size={14} /> Publicación: {formatDate(task.publish_date)}
+                    <Calendar size={14} /> Publicación: {formatDay(task.publish_date)}
                   </span>
                   <span>
-                    <Calendar size={14} /> Cierre: {formatDate(task.deliver_date)}
+                    <Calendar size={14} /> Entrega: {formatDay(task.deliver_date)}
                   </span>
                 </div>
               </div>

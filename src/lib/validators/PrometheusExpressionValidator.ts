@@ -108,7 +108,7 @@ const prometheusExpressionValidator: Validator = {
     return true;
   },
   message:
-    'La expresión PromQL parece ser solo un selector básico. Para alertas usa comparación o función, por ejemplo `up == 0` o `rate(requests_total[5m]) > 100`.',
+    'La expresión PromQL parece ser solo un selector básico. Para alertas usá comparación o función, por ejemplo `up == 0` o `rate(requests_total[5m]) > 100`.',
 };
 
 export { prometheusExpressionValidator };

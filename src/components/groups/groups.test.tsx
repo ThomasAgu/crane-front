@@ -64,7 +64,7 @@ describe("detalle del grupo", () => {
     fireEvent.change(screen.getByLabelText(/Entrega/), { target: { value: "2100-01-09" } });
     await userEvent.click(assign);
     await waitFor(() => expect(calls.find(({ request }) => request === "POST /tasks/assign")?.body).toMatchObject({ task_id: 3, group_id: 1 }));
-    expect(await screen.findByText("Se agrego la tarea al grupo")).toBeInTheDocument();
+    expect(await screen.findByText("Se agregó la tarea al grupo")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Asignar" })).not.toBeInTheDocument();
   });
 

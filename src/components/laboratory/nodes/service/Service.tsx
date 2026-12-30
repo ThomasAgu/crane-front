@@ -82,7 +82,7 @@ export const Service = ({ data, selected, dragging }: NodeProps<ServiceNodeData>
 
       {data.ports && (
         <div className="bg-gray-900/50 border border-gray-700/40 rounded-lg p-2 flex justify-between items-center mb-3 text-sm">
-          <span className="text-gray-400 text-xs font-semibold">Puertos Mapeados</span>
+          <span className="text-gray-400 text-xs font-semibold">Puertos mapeados</span>
           <span className="bg-gray-700 text-green-400 font-mono px-2 py-0.5 rounded text-xs border border-gray-600">
             {data.ports}
           </span>
@@ -100,7 +100,7 @@ export const Service = ({ data, selected, dragging }: NodeProps<ServiceNodeData>
 
       {data.environment && Object.keys(data.environment).length > 0 && (
         <div className="mt-3 pt-2.5 border-t border-gray-700/60 text-left">
-          <span className="text-xs font-semibold text-blue-300 block mb-1">Variables de Entorno</span>
+          <span className="text-xs font-semibold text-blue-300 block mb-1">Variables de entorno</span>
           <div className="bg-gray-900 p-2 rounded text-xs font-mono max-h-24 overflow-y-auto border border-gray-700 custom-scrollbar">
             {Object.entries(data.environment).map(([key, value]) => (
               <div key={key} className="flex justify-between gap-2 border-b border-gray-800/50 last:border-none py-0.5">
@@ -114,7 +114,7 @@ export const Service = ({ data, selected, dragging }: NodeProps<ServiceNodeData>
 
       {data.startupScripts && data.startupScripts.length > 0 && (
         <div className="mt-3 pt-2.5 border-t border-gray-700/60 text-left">
-          <span className="text-xs font-semibold text-purple-300 block mb-1">Scripts de Inicio ({data.startupScripts.length})</span>
+          <span className="text-xs font-semibold text-purple-300 block mb-1">Scripts de inicio ({data.startupScripts.length})</span>
           <div className="flex flex-col gap-1">
             {data.startupScripts.map((script, idx) => (
               <div key={idx} className="bg-gray-900 p-1.5 rounded border border-gray-700 flex justify-between items-center text-xs font-mono">

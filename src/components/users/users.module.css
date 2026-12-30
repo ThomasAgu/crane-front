@@ -143,21 +143,6 @@
   gap: 12px;
 }
 
-.statusText {
-  min-width: 68px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-align: left;
-}
-
-.statusTextActive {
-  color: #15803d;
-}
-
-.statusTextInactive {
-  color: #64748b;
-}
-
 .switch {
   position: relative;
   display: inline-flex;

@@ -71,7 +71,7 @@ export function useSseStream({
       getToken: () => {
         if (isTokenExpired()) {
           handleLogout();
-          throw new Error("La sesión ha expirado.");
+          throw new Error("La sesión venció.");
         }
         return getToken();
       },

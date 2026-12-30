@@ -55,18 +55,18 @@ export function useAdminPanel(showAlert: ShowAlert) {
     if (!roleName) return;
 
     if (roles.some((role) => role.name.toLowerCase() === roleName.toLowerCase())) {
-      showAlert("El rol que intentas crear ya existe.", "warning", "Rol Duplicado");
+      showAlert("El rol que intentás crear ya existe.", "warning", "Rol duplicado");
       return;
     }
 
     try {
       await RoleService.create(roleName);
-      showAlert("El rol ha sido creado exitosamente.", "success", "Rol Creado");
+      showAlert("El rol se creó correctamente.", "success", "Rol creado");
       setNewRole("");
       await fetchRoles();
     } catch (error) {
       console.error("Error al crear rol:", error);
-      showAlert(error instanceof Error ? error.message : "Inténtalo de nuevo.", "error", "No se pudo crear el rol");
+      showAlert(error instanceof Error ? error.message : "Intentalo de nuevo.", "error", "No se pudo crear el rol");
     }
   }, [fetchRoles, newRole, roles, showAlert]);
 
@@ -85,7 +85,7 @@ export function useAdminPanel(showAlert: ShowAlert) {
     try {
       await RoleService.delete(roleId);
       setRoles((currentRoles) => currentRoles.filter((role) => role.id !== roleId));
-      showAlert("El rol ha sido eliminado.", "success", "Rol eliminado");
+      showAlert("El rol se eliminó.", "success", "Rol eliminado");
     } catch (error) {
       console.error("Error al eliminar rol:", error);
       showAlert("No se pudo eliminar el rol.", "error", "Error");

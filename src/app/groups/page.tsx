@@ -52,9 +52,9 @@ export default function GroupsPage() {
       await createGroup(formData);
       setShowCreateForm(false);
       showAlert(
-        "El grupo ha sido creado exitosamente.",
+        "El grupo se creó correctamente.",
         "success",
-        "Grupo Creado"
+        "Grupo creado"
       );
     } catch {
       showAlert(
@@ -73,9 +73,9 @@ export default function GroupsPage() {
       await createTask(formData);
       setShowCreateTask(false);
       showAlert(
-        "La tarea se creo con exito",
+        "La tarea se creó correctamente",
         "success",
-        "Tarea Creada"
+        "Tarea creada"
       )
     } catch {
       showAlert(
@@ -109,16 +109,16 @@ export default function GroupsPage() {
       if (deleteModal.type === "group" && deleteModal.groupId) {
         await deleteGroup(String(deleteModal.groupId));
         showAlert(
-          "El grupo ha sido eliminado.",
+          "El grupo se eliminó.",
           "success",
-          "Grupo Eliminado"
+          "Grupo eliminado"
         );
       } else if (deleteModal.type === "task" && deleteModal.taskId) {
         await deleteTask(String(deleteModal.taskId));
         showAlert(
-          "La tarea ha sido eliminada.",
+          "La tarea se eliminó.",
           "success",
-          "Tarea Eliminada"
+          "Tarea eliminada"
         );
       }
     } catch (err) {
@@ -153,15 +153,15 @@ export default function GroupsPage() {
             </h1>
             <p className={styles.pageDescription}>
               {activeTab === "groups"
-                ? "Organiza personas y administra el acceso a tus aplicaciones."
-                : "Coordina el trabajo y da seguimiento a las tareas de tus grupos."}
+                ? "Organizá personas y administrá el acceso a tus aplicaciones."
+                : "Coordiná el trabajo y seguí las tareas de tus grupos."}
             </p>
           </header>
           <Button
             onClick={activeTab === "groups" ? () => setShowCreateForm(true) : () => setShowCreateTask(true)}
           >
             <Plus size={20} />
-            {activeTab === "groups" ? "Crear Grupo" : "Crear Tarea"}
+            {activeTab === "groups" ? "Crear grupo" : "Crear tarea"}
           </Button>
         </div>
 

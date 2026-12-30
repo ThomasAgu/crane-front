@@ -60,7 +60,7 @@ describe("useAdminPanel", () => {
     };
     await create("  ");
     await create("lector");
-    expect(showAlert).toHaveBeenCalledWith(expect.any(String), "warning", "Rol Duplicado");
+    expect(showAlert).toHaveBeenCalledWith(expect.any(String), "warning", "Rol duplicado");
     expect(calls.some(({ request }) => request === "POST /roles")).toBe(false);
     await create(" Nuevo ");
     expect(calls.find(({ request }) => request === "POST /roles")?.body).toEqual({ name: "Nuevo" });
@@ -342,6 +342,6 @@ describe("useSseStream", () => {
     renderHook(() => useSseStream({ url: "/s", event: "s", enabled: true, onEvent: vi.fn() }));
     const { getToken } = options();
     act(() => removeToken());
-    expect(() => getToken()).toThrow("La sesión ha expirado.");
+    expect(() => getToken()).toThrow("La sesión venció.");
   });
 });

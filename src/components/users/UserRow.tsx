@@ -6,6 +6,7 @@ import { RolesDto } from "@/lib/dto/RolesDto";
 import { UserService } from "@/lib/api/userService";
 import type { AlertSeverity } from "@/components/ui/AlertSnackbar";
 import styles from "./users.module.css";
+import { ActiveBadge } from "@/components/ui/Badge";
 
 interface UserRowProps {
   user: UserDataDto;
@@ -20,7 +21,7 @@ export const UserRow: React.FC<UserRowProps> = ({ user, onUserUpdated, roles, on
       await RoleService.removeToUser(Number(user.id), Number(roleId));
       onUserUpdated();
       const removedRoleName = roles.find((role) => role.id === Number(roleId))?.name ?? "Rol";
-      onShowAlert(`Se eliminó el rol "${removedRoleName}" del usuario.`, "info", "Rol removido");
+      onShowAlert(`Se eliminó el rol "${removedRoleName}" del usuario.`, "info", "Rol quitado");
     } catch (err) {
       console.error("❌ Error al eliminar rol del usuario:", err);
       onShowAlert("No se pudo eliminar el rol del usuario.", "error", "Error");
@@ -43,7 +44,7 @@ export const UserRow: React.FC<UserRowProps> = ({ user, onUserUpdated, roles, on
     try {
       await UserService.disable(Number(user.id));
       onUserUpdated();
-      onShowAlert("El usuario ha sido deshabilitado exitosamente.", "info", "Usuario Deshabilitado");
+      onShowAlert("El usuario quedó deshabilitado.", "info", "Usuario deshabilitado");
     } catch (err) {
       console.error("❌ Error al deshabilitar usuario:", err);
       onShowAlert("No se pudo deshabilitar el usuario.", "error", "Error");
@@ -54,7 +55,7 @@ export const UserRow: React.FC<UserRowProps> = ({ user, onUserUpdated, roles, on
     try {
       await UserService.enable(Number(user.id));
       onUserUpdated();
-      onShowAlert("El usuario ha sido habilitado exitosamente.", "success", "Usuario Habilitado");
+      onShowAlert("El usuario quedó habilitado.", "success", "Usuario habilitado");
     } catch (err) {
       console.error("❌ Error al habilitar usuario:", err);
       onShowAlert("No se pudo habilitar el usuario.", "error", "Error");
@@ -68,12 +69,11 @@ export const UserRow: React.FC<UserRowProps> = ({ user, onUserUpdated, roles, on
 
       <td className={`${styles.td} ${styles.statusCell}`}>
         <div className={styles.statusLabelWrap}>
-          <span className={`${styles.statusText} ${user.is_active ? styles.statusTextActive : styles.statusTextInactive}`}>
-            {user.is_active ? "Activo" : "Inactivo"}
-          </span>
+          <ActiveBadge active={user.is_active} />
           <label className={styles.switch}>
             <input
               type="checkbox"
+              aria-label={`Cuenta de ${user.full_name || user.email} activa`}
               checked={user.is_active}
               onChange={() => (user.is_active ? handleDisableUser() : handleEnableUser())}
               className={styles.switchInput}

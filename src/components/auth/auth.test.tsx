@@ -37,7 +37,7 @@ describe("inicio de sesión", () => {
   const submit = async (email: string, password: string) => {
     if (email) await userEvent.type(screen.getByPlaceholderText("correousuario@gmail.com"), email);
     if (password) await userEvent.type(screen.getByPlaceholderText("*********"), password);
-    await userEvent.click(screen.getByRole("button", { name: "Iniciar Sesión" }));
+    await userEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
   };
 
   it("guarda la sesión, carga los permisos y entra", async () => {
@@ -71,7 +71,7 @@ describe("inicio de sesión", () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
     expect(localStorage.getItem("access_token")).toBeNull();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Iniciar Sesión" })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeEnabled());
     await userEvent.type(screen.getByPlaceholderText("*********"), "2");
     expect(screen.queryByText(message)).not.toBeInTheDocument();
   });
@@ -79,7 +79,7 @@ describe("inicio de sesión", () => {
   it("oculta el acceso con Google si no está configurado", () => {
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "");
     show(<LoginPage />);
-    expect(screen.getByRole("button", { name: "Iniciar Sesión" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeInTheDocument();
     expect(screen.queryByText("Iniciar sesión con Google")).not.toBeInTheDocument();
     vi.unstubAllEnvs();
   });

@@ -6,7 +6,7 @@
 Podés explorar el catálogo usando los controles superiores:
 * **Buscador:** Escribí el nombre directo de lo que necesitás.
 * **Filtros rápidos:** Ordená por las *Mejor Valoradas*, tus *Favoritos* o las *Más Descargadas*.
-* **Filtro Avanzado por Imagen de Docker:** Si buscás aplicaciones que utilicen tecnologías específicas (por ejemplo, `postgres` o `nginx`), hacé clic en **"Filtrar por imagen de docker"** y seleccioná los componentes que te interesan.
+* **Filtro Avanzado por Imagen de Docker:** Si buscás aplicaciones que utilicen tecnologías específicas (por ejemplo, `postgres` o `nginx`), hacé clic en **Imágenes** y seleccioná los componentes que te interesan.
 
 ### 🤝 Interactuar y Compartir
 * **📥 Descargar:** Si encontrás una arquitectura que te sirve, hacé clic en **Descargar**. Se añadirá automáticamente a tu Laboratorio para que puedas usarla o modificarla.

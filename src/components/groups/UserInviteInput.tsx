@@ -20,7 +20,7 @@ export default function UserInviteInput({
   onAddUser,
   onRemoveUser,
   label = 'Invitar usuarios',
-  placeholder = 'Busca por nombre o email...',
+  placeholder = 'Buscá por nombre o email...',
 }: UserInviteInputProps) {
   const [query, setQuery] = useState('');
   const [users, setUsers] = useState<UserDataDto[]>([]);

@@ -116,7 +116,7 @@ export default function TaskForm({ onSubmit, onCancel, isLoading = false }: Task
               name="description"
               value={state.description}
               onChange={(e) => update('description', e.target.value)}
-              placeholder="Describe la tarea o pega un link a un documento..."
+              placeholder="Describí la tarea o pegá un link a un documento..."
               rows={4}
               disabled={isSubmitting}
             />
@@ -135,7 +135,7 @@ export default function TaskForm({ onSubmit, onCancel, isLoading = false }: Task
             loading={isSubmitting || isLoading}
             type="submit"
           >
-            {isSubmitting || isLoading ? 'Creando...' : 'Crear Tarea'}
+            {isSubmitting || isLoading ? 'Creando...' : 'Crear tarea'}
           </Button>
         </ModalActions>
       </form>

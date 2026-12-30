@@ -33,7 +33,7 @@ export default function HomePage() {
         <header className={styles.header}>
           <p className={styles.eyebrow}>CRANE · ADMINISTRACIÓN</p>
           <h1 className={styles.title}>Usuarios y permisos</h1>
-          <p className={styles.subtitle}>Administra usuarios, roles y accesos del sistema.</p>
+          <p className={styles.subtitle}>Administrá usuarios, roles y accesos del sistema.</p>
         </header>
 
         {loading ? (

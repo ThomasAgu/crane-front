@@ -79,7 +79,7 @@ export default function ContextMenu({ position, addNode, nodes, onDeleteNode }: 
                 disabled={!canAddApp}
               >
                 {Icons.app}
-                <span>Agregar App</span>
+                <span>Agregar aplicación</span>
               </button>
             )}
 
@@ -89,7 +89,7 @@ export default function ContextMenu({ position, addNode, nodes, onDeleteNode }: 
                 onClick={() => addNode("service", position.x, position.y, isNodeTarget ? position.nodeId! : "")}
               >
                 {Icons.service}
-                <span>Agregar Servicio</span>
+                <span>Agregar servicio</span>
               </button>
             )}
 
@@ -99,7 +99,7 @@ export default function ContextMenu({ position, addNode, nodes, onDeleteNode }: 
                 onClick={() => addNode("network", position.x, position.y, isNodeTarget ? position.nodeId! : "")}
               >
                 {Icons.network}
-                <span>Agregar Red</span>
+                <span>Agregar red</span>
               </button>
             )}
 
@@ -109,7 +109,7 @@ export default function ContextMenu({ position, addNode, nodes, onDeleteNode }: 
                 onClick={() => addNode("volume", position.x, position.y, isNodeTarget ? position.nodeId! : "")}
               >
                 {Icons.volume}
-                <span>Agregar Volumen</span>
+                <span>Agregar volumen</span>
               </button>
             )}
 
@@ -120,7 +120,7 @@ export default function ContextMenu({ position, addNode, nodes, onDeleteNode }: 
                   onClick={() => onDeleteNode(position.nodeId!)}
                 >
                   {Icons.trash}
-                  <span>Eliminar Nodo</span>
+                  <span>Eliminar nodo</span>
                 </button>
               </div>
             )}

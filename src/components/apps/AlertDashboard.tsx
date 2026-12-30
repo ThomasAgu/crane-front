@@ -13,6 +13,8 @@ import {
 import { AlertDto, AlertReportDto } from "@/lib/dto/AlertReportDto";
 import Loader from "@/components/ui/Loader";
 import { EmptyState, LoadingState } from "@/components/ui/ScreenState";
+import Badge, { getSeverityLabel } from "@/components/ui/Badge";
+import { formatShortDateTime, parseApiDate } from "@/lib/dates";
 
 interface AlertIncident {
   firing?: AlertDto;
@@ -37,7 +39,7 @@ const getAlertName = (alert: AlertDto) => {
 };
 
 const compareByTimestamp = (a: AlertDto, b: AlertDto) => {
-  const difference = Date.parse(a.timestamp) - Date.parse(b.timestamp);
+  const difference = parseApiDate(a.timestamp).getTime() - parseApiDate(b.timestamp).getTime();
   return (Number.isNaN(difference) ? 0 : difference) || a.id - b.id;
 };
 
@@ -91,7 +93,7 @@ const buildAlertGroups = (alerts: AlertDto[]): AlertGroup[] => {
     };
   }).sort((a, b) => {
     if (a.status !== b.status) return a.status === "firing" ? -1 : 1;
-    const difference = Date.parse(b.latestTimestamp) - Date.parse(a.latestTimestamp);
+    const difference = parseApiDate(b.latestTimestamp).getTime() - parseApiDate(a.latestTimestamp).getTime();
     return Number.isNaN(difference) ? 0 : difference;
   });
 };
@@ -113,17 +115,6 @@ export const AlertDashboard: FC<AlertDashboardProps> = ({
     [alertData],
   );
   const activeCount = groupedAlerts.filter((group) => group.status === "firing").length;
-
-  const formatDate = (timestamp: string) => {
-    const date = new Date(timestamp);
-    if (Number.isNaN(date.getTime())) return "Fecha no disponible";
-    return date.toLocaleString("es-ES", {
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
 
   return (
     <section className="relative flex h-full min-h-[360px] max-h-[560px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -165,7 +156,7 @@ export const AlertDashboard: FC<AlertDashboardProps> = ({
           <LoadingState label="Cargando el historial…" />
         ) : groupedAlerts.length === 0 ? (
           error
-            ? <EmptyState title="No se pudo cargar el historial" description="Inténtalo de nuevo en unos momentos." />
+            ? <EmptyState title="No se pudo cargar el historial" description="Intentalo de nuevo en unos momentos." />
             : <EmptyState icon={<Inbox size={24} />} title="Sin alertas en este período" description="Los incidentes aparecerán aquí cuando se detecten." />
         ) : (
           <div className="space-y-4">
@@ -193,17 +184,11 @@ export const AlertDashboard: FC<AlertDashboardProps> = ({
                           </span>
                         )}
                         {group.job && <span>Job: <span className="font-medium text-slate-700">{group.job}</span></span>}
-                        <span className="capitalize">{group.severity}</span>
+                        <span>{getSeverityLabel(group.severity)}</span>
                       </div>
                     </div>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                    group.status === "firing"
-                      ? "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200"
-                      : "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-                  }`}>
-                    {group.status === "firing" ? "Activa" : "Resuelta"}
-                  </span>
+                  <Badge tone={group.status === "firing" ? "danger" : "success"}>{group.status === "firing" ? "Activa" : "Resuelta"}</Badge>
                 </div>
 
                 <div className="mt-4 border-t border-slate-100 pt-3">
@@ -212,7 +197,7 @@ export const AlertDashboard: FC<AlertDashboardProps> = ({
                       {group.incidents.length} {group.incidents.length === 1 ? "incidente" : "incidentes"}
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      Último cambio: {formatDate(group.latestTimestamp)}
+                      Último cambio: {formatShortDateTime(group.latestTimestamp)}
                     </p>
                   </div>
                   <div className="space-y-2">
@@ -233,25 +218,21 @@ export const AlertDashboard: FC<AlertDashboardProps> = ({
                             <span className="font-medium text-slate-700">
                               Incidente {group.incidents.length - index}
                             </span>
-                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                              currentlyFiring
-                                ? "bg-red-100 text-red-700"
-                                : "bg-emerald-100 text-emerald-700"
-                            }`}>
+                            <Badge tone={currentlyFiring ? "danger" : "success"}>
                               {currentlyFiring ? "En curso" : onlyResolved ? "Resuelta · inició antes del período" : "Resuelta"}
-                            </span>
+                              </Badge>
                           </div>
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
                             {incident.firing && (
                               <span className="inline-flex items-center gap-1">
                                 <Clock3 size={12} />
-                                Inicio {formatDate(incident.firing.timestamp)}
+                                Inicio {formatShortDateTime(incident.firing.timestamp)}
                               </span>
                             )}
                             {incident.resolved && (
                               <span className="inline-flex items-center gap-1">
                                 <CheckCircle2 size={12} />
-                                Fin {formatDate(incident.resolved.timestamp)}
+                                Fin {formatShortDateTime(incident.resolved.timestamp)}
                               </span>
                             )}
                           </div>

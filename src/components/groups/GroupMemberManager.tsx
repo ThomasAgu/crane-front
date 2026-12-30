@@ -94,7 +94,7 @@ export default function GroupMemberManager({
         <RequirePermission object="GROUPS" action="POST">
           <div className={styles.addMemberForm}>
             <select
-              aria-label="Selecciona un usuario para agregar al grupo"
+              aria-label="Seleccioná un usuario para agregar al grupo"
               value={selectedUserId}
               onChange={(e) => setSelectedUserId(e.target.value)}
               disabled={isBusy || availableUsers.length === 0}
@@ -103,7 +103,7 @@ export default function GroupMemberManager({
               <option value="">
                 {availableUsers.length === 0
                   ? 'No hay usuarios disponibles'
-                  : 'Selecciona un usuario para agregar'}
+                  : 'Seleccioná un usuario para agregar'}
               </option>
               {availableUsers.map((user) => (
                 <option key={user.id} value={user.id}>

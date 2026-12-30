@@ -27,7 +27,7 @@ export default function HomePage() {
           <p className={styles.homeEyebrow}>CRANE · Aplicaciones</p>
           <h1 className={styles.homeTitle}>Aplicaciones</h1>
           <p className={styles.homeDescription}>
-            Administra tus aplicaciones y accede rápidamente a sus recursos.
+            Administrá tus aplicaciones y accedé rápidamente a sus recursos.
           </p>
         </header>
         <Dashboard apps={apps} onUpdate={refreshApps} onDelete={removeApp} />

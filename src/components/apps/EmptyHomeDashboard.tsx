@@ -43,32 +43,32 @@ const EmptyHomeDashboard: React.FC = () => {
     {
       icon: <FlaskConical />,
       title: 'Laboratorio',
-      description: 'Crea tu primera aplicación, prueba ideas y configura cada detalle antes de ponerla en marcha.',
+      description: 'Creá tu primera aplicación, probá ideas y configurá cada detalle antes de ponerla en marcha.',
       href: '/laboratory',
       featured: true,
     },
     {
       icon: <LibraryBig />,
       title: 'Repositorio',
-      description: 'Descubre aplicaciones de la comunidad o comparte tus propios proyectos.',
+      description: 'Descubrí aplicaciones de la comunidad o compartí tus propios proyectos.',
       href: '/store',
     },
     {
       icon: <User />,
       title: 'Perfil',
-      description: 'Actualiza tus datos personales y consulta tu actividad en la plataforma.',
+      description: 'Actualizá tus datos personales y consultá tu actividad en la plataforma.',
       href: `/profile/${userId}`,
     },
     {
       icon: <FileText />,
       title: 'Documentación',
-      description: 'Consulta guías y referencias para aprovechar todas las herramientas de CRANE.',
+      description: 'Consultá guías y referencias para aprovechar todas las herramientas de CRANE.',
       href: '/docs',
     },
     {
       icon: <UsersRoundIcon />,
-      title: 'Grupos y Comunidad',
-      description: 'Conecta con otros usuarios, comparte experiencias y participa en la comunidad.',
+      title: 'Grupos y comunidad',
+      description: 'Conectate con otros usuarios, compartí experiencias y participá en la comunidad.',
       href: '/groups',
     }
   ];
@@ -76,14 +76,14 @@ const EmptyHomeDashboard: React.FC = () => {
   return (
     <section className={styles.emptyDashboard} aria-labelledby="empty-dashboard-title">
       <header className={styles.welcome}>
-        <h1 id="empty-dashboard-title">Creá, Aprendé y Compartí con <span className={styles.eyebrow}>CRANE</span> <div className={styles.logo}><Image src={logotinywhite} className={styles.logoImage} alt="Logo tiny" width={50} /></div></h1>
+        <h1 id="empty-dashboard-title">Creá, aprendé y compartí con <span className={styles.eyebrow}>CRANE</span> <div className={styles.logo}><Image src={logotinywhite} className={styles.logoImage} alt="Logo tiny" width={50} /></div></h1>
         <p className={styles.welcomeDescription}>
-          Todavía no tenes aplicaciones. Explora las herramientas y crea la primera cuando estés listo.
+          Todavía no tenés aplicaciones. Explorá las herramientas y creá la primera cuando estés listo.
         </p>
       </header>
 
       <section aria-labelledby="dashboard-sections-title">
-        <h2 className={styles.sectionTitle} id="dashboard-sections-title">Explora la plataforma</h2>
+        <h2 className={styles.sectionTitle} id="dashboard-sections-title">Explorá la plataforma</h2>
         <div className={styles.dashboardGrid}>
           {dashboardItems.map((item) => (
             <DashboardCard key={item.title} {...item} />

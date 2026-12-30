@@ -10,6 +10,7 @@ import DockerImageSelector from "./DockerHubSelector";
 import EnvironmentVariablesEditor from "./EnvironmentVariablesEditor";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
 import { portsValidator } from "@/lib/validators/PortsValidator";
+import Badge from "@/components/ui/Badge";
 
 export type StartupScript = {
   name: string;
@@ -156,13 +157,13 @@ export default function ServiceEditor({
     <div className="space-y-4 text-darkest">
       <div>
         <h2 className="text-lg font-bold">Servicio</h2>
-        <p className="text-xs text-gray-500">Define la imagen usada y su configuración.</p>
+        <p className="text-xs text-gray-500">Definí la imagen usada y su configuración.</p>
       </div>
 
       {/* CAMPO NOMBRE: Validado en vivo y al guardar */}
       <InputText
         inputId="service-name"
-        label="Nombre del Servicio"
+        label="Nombre del servicio"
         type="text"
         placeholder="ej: api-gateway, worker-node"
         value={form.name || ""}
@@ -200,14 +201,14 @@ export default function ServiceEditor({
         {/* INFORMACIÓN SOBRE LA RED POR DEFECTO */}
         <div className="p-3 bg-blue-50/60 border border-blue-100 rounded-lg">
           <p className="text-xs text-blue-800 leading-normal">
-            <strong>Nota:</strong> Si no cambias estos ajustes, se usan los de la imagen elegida.
+            <strong>Nota:</strong> Si no cambiás estos ajustes, se usan los de la imagen elegida.
           </p>
         </div>
         {/* CAMPO PUERTOS */}
         <div>
           <InputText
             inputId="service-ports"
-            label="Puertos Expuestos"
+            label="Puertos expuestos"
             type="text"
             placeholder="ej: 8080:80, 3306:3306"
             value={Array.isArray(form.ports) ? form.ports.join(", ") : form.ports || ""}
@@ -222,7 +223,7 @@ export default function ServiceEditor({
         {/* CAMPO COMMAND (CMD) */}
         <div>
           <InputText
-            label="Comando de Inicio (CMD)"
+            label="Comando de inicio (CMD)"
             type="text"
             placeholder="ej: npm install && node server.js"
             value={form.command || ""}
@@ -232,7 +233,7 @@ export default function ServiceEditor({
         </div>
 
         {/* RESTART POLICY */}
-        <Field label="Política de Reinicio" hint={restartPolicyInfo[(form.restartPolicy as keyof typeof restartPolicyInfo) || "unless-stopped"]}>
+        <Field label="Política de reinicio" hint={restartPolicyInfo[(form.restartPolicy as keyof typeof restartPolicyInfo) || "unless-stopped"]}>
           {(control) => (
             <select
               {...control}
@@ -258,7 +259,7 @@ export default function ServiceEditor({
 
         {/* SCRIPTS DE INICIO */}
         <div>
-          <h3 className="text-sm font-semibold mb-2 text-gray-800">Scripts de Arranque (Entrypoints)</h3>
+          <h3 className="text-sm font-semibold mb-2 text-gray-800">Scripts de arranque (Entrypoints)</h3>
           {(form.startupScripts || []).length === 0 && (
             <p className="mb-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
               <strong>Advertencia:</strong> Este servicio no tiene scripts de arranque.
@@ -286,7 +287,7 @@ export default function ServiceEditor({
 
             {(form.startupScripts || []).length > 0 && (
               <div className="space-y-2 pt-2 border-t border-gray-200">
-                <p className="text-xs font-medium text-gray-600">Archivos Cargados:</p>
+                <p className="text-xs font-medium text-gray-600">Archivos cargados:</p>
                 <div className="space-y-1.5 max-h-32 overflow-y-auto">
                   {(form.startupScripts || []).map((script, index) => (
                     <div
@@ -316,10 +317,10 @@ export default function ServiceEditor({
 
       {/* SECCIÓN REDES (Calculada de forma reactiva por conexiones del grafo) */}
       <div>
-        <h3 className="text-sm font-semibold mb-2 text-gray-800">Redes Conectadas</h3>
+        <h3 className="text-sm font-semibold mb-2 text-gray-800">Redes conectadas</h3>
         {connectedNetworks.length === 0 && (
           <p className="mb-2 rounded border border-gray-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
-            <strong>Advertencia:</strong> Este servicio no tiene redes conectadas. Conecta un nodo de red si necesita comunicarse con otros servicios.
+            <strong>Advertencia:</strong> Este servicio no tiene redes conectadas. Conectá un nodo de red si necesita comunicarse con otros servicios.
           </p>
         )}
         <div className="border rounded-lg p-3 bg-gray-50 border-gray-200 max-h-40 overflow-y-auto">
@@ -333,13 +334,13 @@ export default function ServiceEditor({
                   <div>
                     <p className="font-medium text-sm text-gray-700">🌐 {network.name}</p>
                   </div>
-                  <span className="text-[10px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">Conectado</span>
+                  <Badge tone="info">Conectado</Badge>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="text-gray-400 text-xs italic text-center py-2">
-              Conecta un nodo red para asociarlo.
+              Conectá un nodo de red para asociarlo.
             </p>
           )}
         </div>
@@ -347,7 +348,7 @@ export default function ServiceEditor({
 
       {/* SECCIÓN VOLÚMENES (Calculada de forma reactiva por conexiones del grafo) */}
       <div>
-        <h3 className="text-sm font-semibold mb-2 text-gray-800">Volúmenes Montados</h3>
+        <h3 className="text-sm font-semibold mb-2 text-gray-800">Volúmenes montados</h3>
         <div className="border rounded-lg p-3 bg-gray-50 border-gray-200 max-h-40 overflow-y-auto">
           {connectedVolumes.length > 0 ? (
             <ul className="space-y-2">
@@ -358,11 +359,11 @@ export default function ServiceEditor({
                 >
                   <div className="flex justify-between items-center mb-1">
                     <p className="font-medium text-sm text-gray-700">💾 {volume.name}</p>
-                    <span className="text-[10px] bg-green-50 text-green-700 px-2 py-0.5 rounded-full">Activo</span>
+                    <Badge tone="success">Activo</Badge>
                   </div>
                   {volume.containerPath && (
                     <p className="text-xs text-gray-500 truncate font-mono bg-gray-50 p-1 rounded">
-                      container: {volume.containerPath}
+                      contenedor: {volume.containerPath}
                     </p>
                   )}
                 </li>
@@ -370,7 +371,7 @@ export default function ServiceEditor({
             </ul>
           ) : (
             <p className="text-gray-400 text-xs italic text-center py-2">
-              Conecta un nodo volumen para montarlo.
+              Conectá un nodo de volumen para montarlo.
             </p>
           )}
         </div>

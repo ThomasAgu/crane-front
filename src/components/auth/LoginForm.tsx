@@ -81,7 +81,7 @@ export default function LoginForm() {
       {apiError && <p className={styles.apiErrorMessage} role="alert">{apiError}</p>}
 
       <Button size="lg" className="w-full" type="submit" loading={loading}>
-        Iniciar Sesión
+        Iniciar sesión
       </Button>
 
       <p className="text-darkest text-center">

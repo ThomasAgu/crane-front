@@ -1,3 +1,6 @@
+import { X } from "lucide-react";
+import Badge from "@/components/ui/Badge";
+
 interface RoleLabelProps {
   id: string;
   roleName: string;
@@ -5,22 +8,18 @@ interface RoleLabelProps {
   canRemove: boolean;
 }
 
-export const RoleLabel: React.FC<RoleLabelProps> = ({ id, roleName, onRemove, canRemove }) => {
-  return (
-    <span
-      className="inline-block bg-blue-100 text-blue-800 px-2 m-1 p-1 rounded-full text-xs font-medium"
-      data-id={id}
-    >
-      {roleName}
-      {canRemove && (
-        <button
-          onClick={() => onRemove(id)}
-          className="ml-2 text-blue-500 hover:text-blue-700 font-bold"
-          aria-label={`Remove role ${roleName}`}
-          >
-          &times;
-        </button>
-      )}
-    </span>
-  );
-};
+export const RoleLabel: React.FC<RoleLabelProps> = ({ id, roleName, onRemove, canRemove }) => (
+  <Badge tone="info" className="m-1">
+    {roleName}
+    {canRemove && (
+      <button
+        type="button"
+        onClick={() => onRemove(id)}
+        className="-mr-1 cursor-pointer rounded-full p-0.5 hover:bg-blue-200"
+        aria-label={`Quitar el rol ${roleName}`}
+      >
+        <X size={14} aria-hidden="true" />
+      </button>
+    )}
+  </Badge>
+);

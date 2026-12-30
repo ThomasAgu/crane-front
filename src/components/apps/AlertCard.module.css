@@ -11,10 +11,6 @@
 .header { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid #edf1f6; }
 .titleSection { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
 .header h3 { margin: 0; color: #27364d; font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
-.severity { padding: 4px 8px; border-radius: 5px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
-.severity-critical { color: #b42318; background: #fee4e2; }
-.severity-warning { color: #a16207; background: #fef3c7; }
-.severity-info { color: var(--color-blue-700); background: var(--color-blue-50); }
 .actions { display: flex; gap: 7px; flex-shrink: 0; }
 .content { display: flex; flex-direction: column; gap: 14px; padding-top: 15px; }
 .field { display: flex; flex-direction: column; gap: 5px; }
