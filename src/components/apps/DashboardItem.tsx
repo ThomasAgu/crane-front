@@ -335,7 +335,6 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
           itemType="aplicación"
           deleteFunction={handleConfirmDelete}
           setActive={setDeleteModal}
-          placement="item"
         />
       )}
 
@@ -349,7 +348,6 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
           onSubmit={handleUploadSubmit}
           onCancel={() => setUploadModal(false)}
           isLoading={loading}
-          placement="item"
         />
       )}
 

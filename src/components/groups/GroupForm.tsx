@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { GroupCreateDto } from '@/lib/dto/GroupDto';
 import { UserDataDto } from '@/lib/dto/UserDto';
-import { X } from 'lucide-react';
 import styles from './groups.module.css';
 import InputText from '@/components/ui/InputText';
 import UserInviteInput from './UserInviteInput';
 import Button from "@/components/ui/Button";
+import Modal, { ModalActions } from "@/components/ui/Modal";
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 
 export interface GroupFormData {
@@ -112,89 +112,67 @@ export default function GroupForm({ onSubmit, onCancel, isLoading = false }: Gro
     }
   };
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onCancel();
-    }
-  };
-
   return (
-    <div className={styles.formOverlay} onClick={handleBackdropClick}>
-      <div className={styles.formModal}>
-        <div className={styles.formHeader}>
-          <div>
-            <h2>Crear un grupo</h2>
-            <p className={styles.formSubtitle}>Invita personas y organiza el trabajo en un solo lugar.</p>
-          </div>
-          <Button
-            variant="ghost" size="sm" iconOnly
-            onClick={onCancel}
-            aria-label="Cerrar"
-          >
-            <X size={24} />
-          </Button>
+    <Modal title="Crear un grupo" description="Invita personas y organiza el trabajo en un solo lugar." onClose={onCancel} busy={isSubmitting || isLoading}>
+      <form onSubmit={handleSubmit}>
+        <div className={styles.formGroup}>
+          <InputText 
+            label="Nombre del grupo"
+            type='text'
+            placeholder='Grupo nombre xyz'
+            value={state.name}
+            setValue={(v) => update('name', v)}
+            submitValidators={[requiredValidator]}
+            setShowError={() => {}}
+          />
+          {errors.name && (
+            <span className={styles.error}>{errors.name}</span>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <InputText 
-              label="Nombre del grupo"
-              type='text'
-              placeholder='Grupo nombre xyz'
-              value={state.name}
-              setValue={(v) => update('name', v)}
-              submitValidators={[requiredValidator]}
-              setShowError={() => {}}
-            />
-            {errors.name && (
-              <span className={styles.error}>{errors.name}</span>
-            )}
-          </div>
+        <div className={styles.formGroup}>
+          <label htmlFor="description">Descripción</label>
+          <textarea
+            id="description"
+            name="description"
+            className="text-darkest"
+            value={state.description}
+            onChange={(e) => update('description', e.target.value)}
+            placeholder="Describe el propósito del grupo..."
+            rows={4}
+            disabled={isSubmitting}
+          />
+          {errors.description && (
+            <span className={styles.error}>{errors.description}</span>
+          )}
+        </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="description">Descripción</label>
-            <textarea
-              id="description"
-              name="description"
-              className="text-darkest"
-              value={state.description}
-              onChange={(e) => update('description', e.target.value)}
-              placeholder="Describe el propósito del grupo..."
-              rows={4}
-              disabled={isSubmitting}
-            />
-            {errors.description && (
-              <span className={styles.error}>{errors.description}</span>
-            )}
-          </div>
+        <div className={styles.formGroup}>
+          <UserInviteInput
+            selectedUsers={state.selectedUsers}
+            onAddUser={handleAddUser}
+            onRemoveUser={handleRemoveUser}
+            label="Agregar usuarios"
+            placeholder="Busca por nombre o email..."
+          />
+        </div>
 
-          <div className={styles.formGroup}>
-            <UserInviteInput
-              selectedUsers={state.selectedUsers}
-              onAddUser={handleAddUser}
-              onRemoveUser={handleRemoveUser}
-              label="Agregar usuarios"
-              placeholder="Busca por nombre o email..."
-            />
-          </div>
-
-          <div className={styles.formActions}>
-            <Button
-              variant="secondary"
-              onClick={onCancel}
-              disabled={isSubmitting}
-            >
-              Cancelar
-            </Button>
-            <Button
-              loading={isSubmitting || isLoading}
-              type="submit"
-            >
-              {isSubmitting || isLoading ? 'Creando...' : 'Crear Grupo'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <ModalActions>
+          <Button
+            variant="secondary"
+            onClick={onCancel}
+            disabled={isSubmitting}
+          >
+            Cancelar
+          </Button>
+          <Button
+            loading={isSubmitting || isLoading}
+            type="submit"
+          >
+            {isSubmitting || isLoading ? 'Creando...' : 'Crear Grupo'}
+          </Button>
+        </ModalActions>
+      </form>
+    </Modal>
   );
 }

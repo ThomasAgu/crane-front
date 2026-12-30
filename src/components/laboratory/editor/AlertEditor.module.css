@@ -40,25 +40,6 @@
   color: #991b1b;
 }
 
-.formOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-}
-
-.formWrapper {
-  width: min(96%, 700px);
-  max-height: 90vh;
-  overflow-y: auto;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.15);
-}
-
 .alertsContainer {
   display: flex;
   flex-direction: column;

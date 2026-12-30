@@ -184,18 +184,14 @@ const AlertEditor: React.FC<AlertEditorProps> = ({ appId, selectedApp }) => {
       )}
 
       {formMode && currentAlert && (
-        <div className={styles.formOverlay}>
-          <div className={styles.formWrapper}>
-            <AlertForm
-              initialData={currentAlert}
-              onSubmit={handleFormSubmit}
-              onCancel={handleFormCancel}
-              isLoading={isSubmitting}
-              isEditing={formMode === 'edit'}
-              actions={actions}
-            />
-          </div>
-        </div>
+        <AlertForm
+          initialData={currentAlert}
+          onSubmit={handleFormSubmit}
+          onCancel={handleFormCancel}
+          isLoading={isSubmitting}
+          isEditing={formMode === 'edit'}
+          actions={actions}
+        />
       )}
 
       <div className={styles.alertsContainer}>

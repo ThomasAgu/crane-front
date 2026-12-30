@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { TaskCreateDto } from '@/lib/dto/TaskDto';
-import { X } from 'lucide-react';
 import styles from './groups.module.css';
 import InputText from '@/components/ui/InputText';
 import Button from "@/components/ui/Button";
+import Modal, { ModalActions } from "@/components/ui/Modal";
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 
 export interface TaskFormData {
@@ -96,76 +96,57 @@ export default function TaskForm({ onSubmit, onCancel, isLoading = false }: Task
     }
   };
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onCancel();
-    }
-  };
-
   return (
-    <div className={styles.formOverlay} onClick={handleBackdropClick}>
-      <div className={styles.formModal}>
-        <div className={styles.formHeader}>
-          <h2>Nueva Tarea</h2>
-          <Button
-            variant="ghost" size="sm" iconOnly
-            onClick={onCancel}
-            aria-label="Cerrar"
-          >
-            <X size={24} />
-          </Button>
+    <Modal title="Nueva tarea" onClose={onCancel} busy={isSubmitting || isLoading}>
+      <form onSubmit={handleSubmit}>
+        <div className={styles.formGroup}>
+          <InputText 
+            label="Nombre de la tarea"
+            type='text'
+            placeholder='Nombre de la tarea'
+            value={state.name}
+            setValue={(v) => update('name', v)}
+            submitValidators={[requiredValidator]}
+            setShowError={() => {}}
+          />
+          {errors.name && (
+            <span className={styles.error}>{errors.name}</span>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <InputText 
-              label="Nombre de la tarea"
-              type='text'
-              placeholder='Nombre de la tarea'
-              value={state.name}
-              setValue={(v) => update('name', v)}
-              submitValidators={[requiredValidator]}
-              setShowError={() => {}}
-            />
-            {errors.name && (
-              <span className={styles.error}>{errors.name}</span>
-            )}
-          </div>
+        <div className={styles.formGroup}>
+          <label htmlFor="description">Descripción (puede ser un link a un documento)</label>
+          <textarea
+            id="description"
+            name="description"
+            className="text-darkest"
+            value={state.description}
+            onChange={(e) => update('description', e.target.value)}
+            placeholder="Describe la tarea o pega un link a un documento..."
+            rows={4}
+            disabled={isSubmitting}
+          />
+          {errors.description && (
+            <span className={styles.error}>{errors.description}</span>
+          )}
+        </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="description">Descripción (puede ser un link a un documento)</label>
-            <textarea
-              id="description"
-              name="description"
-              className="text-darkest"
-              value={state.description}
-              onChange={(e) => update('description', e.target.value)}
-              placeholder="Describe la tarea o pega un link a un documento..."
-              rows={4}
-              disabled={isSubmitting}
-            />
-            {errors.description && (
-              <span className={styles.error}>{errors.description}</span>
-            )}
-          </div>
-
-          <div className={styles.formActions}>
-            <Button
-              variant="secondary"
-              onClick={onCancel}
-              disabled={isSubmitting}
-            >
-              Cancelar
-            </Button>
-            <Button
-              loading={isSubmitting || isLoading}
-              type="submit"
-            >
-              {isSubmitting || isLoading ? 'Creando...' : 'Crear Tarea'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <ModalActions>
+          <Button
+            variant="secondary"
+            onClick={onCancel}
+            disabled={isSubmitting}
+          >
+            Cancelar
+          </Button>
+          <Button
+            loading={isSubmitting || isLoading}
+            type="submit"
+          >
+            {isSubmitting || isLoading ? 'Creando...' : 'Crear Tarea'}
+          </Button>
+        </ModalActions>
+      </form>
+    </Modal>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Modal from "@/components/ui/Modal";
 import CraneLoader from "./CraneLoader";
 
 interface CreationModalProps {
@@ -42,17 +43,15 @@ export default function CreationModal({ open }: CreationModalProps) {
   if (!open) return null; // Descomenta esto para que se oculte cuando 'open' sea false
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center">
-      <div className="bg-white rounded-xl shadow-xl p-8 w-full max-w-lg mx-4">
-        <div className="flex flex-col items-center gap-5">
-          <CraneLoader 
-            loading={true}
-            text="Creando aplicación"
-            subtext={steps[currentIndex]}
-            className="w-full"
-          />
-        </div>
+    <Modal title="Creando aplicación" size="md" hideHeader>
+      <div className="flex flex-col items-center gap-5 px-2 pt-7">
+        <CraneLoader 
+          loading={true}
+          text="Creando aplicación"
+          subtext={steps[currentIndex]}
+          className="w-full"
+        />
       </div>
-    </div>
+    </Modal>
   );
 }
