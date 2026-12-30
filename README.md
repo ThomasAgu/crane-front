@@ -48,6 +48,9 @@ propio Docker. No usan tus puertos, tus apps ni tu `sql_app.db`. Necesitan Docke
 `e2e:up` copia el código al iniciar, incluso sin commitear: ejecútalo de nuevo si cambias la aplicación.
 Los tests se copian en cada `e2e:test`. El reporte, las trazas y los logs quedan en `e2e/results`.
 
+En GitHub Actions corren en cada PR contra `main` de Crane-Back. Los marcados con `@slow` corren todas
+las noches y a mano, donde también se puede elegir otra rama del backend.
+
 ## Estructura del código
 
 | Carpeta | Contenido |
