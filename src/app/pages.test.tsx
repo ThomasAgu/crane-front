@@ -256,6 +256,16 @@ describe("páginas", () => {
     await waitFor(() => expect(screen.getAllByText("ana@example.com").length).toBeGreaterThan(1));
   });
 
+  it("perfil con el estado de cada publicación", async () => {
+    open(<ProfilePage />, {
+      "GET /users/7": {
+        ...user, groups: [],
+        repositories: ["approved", "pending", "rejected"].map((state, id) => ({ ...repository, id, state })),
+      },
+    });
+    for (const label of ["Aprobado", "Pendiente", "Rechazado"]) expect(await screen.findByText(label)).toBeInTheDocument();
+  });
+
   it("administración de usuarios, roles y permisos", async () => {
     open(<UsersPage />);
     expect(await screen.findByText("ana@example.com")).toBeInTheDocument();

@@ -122,14 +122,14 @@
 
 .filterBar .activeFilter {
   border-color: #dbe6f7;
-  color: #1d4ed8;
+  color: var(--color-blue-700);
   background-color: #fff;
   box-shadow: 0 1px 2px rgb(15 23 42 / 7%);
 }
 
 .activeFilter svg,
 .activeDockerFilter svg {
-  color: #2563eb;
+  color: var(--color-blue-600);
 }
 
 .filterCount {
@@ -139,8 +139,8 @@
   place-items: center;
   padding: 0 5px;
   border-radius: 999px;
-  color: #1d4ed8;
-  background: #dbeafe;
+  color: var(--color-blue-700);
+  background: var(--color-blue-100);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -170,8 +170,8 @@
 
 .pendingFilter[aria-pressed="true"] {
   border-color: #c7d7f0;
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--color-blue-700);
+  background: var(--color-blue-50);
 }
 
 .pendingCount {
@@ -181,8 +181,8 @@
   place-items: center;
   padding: 0 5px;
   border-radius: 999px;
-  background-color: #dbeafe;
-  color: #1d4ed8;
+  background-color: var(--color-blue-100);
+  color: var(--color-blue-700);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -193,7 +193,7 @@
 
 .activeDockerFilter {
   border-color: #dbe6f7 !important;
-  color: #1d4ed8 !important;
+  color: var(--color-blue-700) !important;
   background: #fff !important;
   box-shadow: 0 1px 2px rgb(15 23 42 / 7%);
 }
@@ -201,7 +201,7 @@
 .filterBar button:focus-visible,
 .pendingFilter:focus-visible,
 .searchInput:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--color-blue-600);
   outline-offset: 2px;
 }
 
@@ -306,8 +306,8 @@
 }
 
 .badgeApp {
-  background-color: #eff6ff;
-  color: #2563eb;
+  background-color: var(--color-blue-50);
+  color: var(--color-blue-600);
 }
 
 /* --- Footers Limpios --- */
@@ -334,7 +334,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background-color: #3b82f6;
+  background-color: var(--color-blue-600);
   color: white;
   border: none;
   border-radius: 6px;
@@ -346,7 +346,7 @@
 }
 
 .downloadButton:hover {
-  background-color: #2563eb;
+  background-color: var(--color-blue-600);
 }
 
 .favButton {
@@ -584,7 +584,7 @@
   letter-spacing: 0.03em;
 }
 
-.badgeBlue { background-color: #eff6ff; color: #1d4ed8; }
+.badgeBlue { background-color: var(--color-blue-50); color: var(--color-blue-700); }
 .badgePurple { background-color: #f5f3ff; color: #6d28d9; }
 .badgeAmber { background-color: #fffbeb; color: #b45309; }
 
@@ -641,14 +641,14 @@
   padding: 6px 0;
   border: 0;
   background: transparent;
-  color: #2563eb;
+  color: var(--color-blue-600);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .detailsButton:hover {
-  color: #1d4ed8;
+  color: var(--color-blue-700);
 }
 
 .modernFooterPending {
@@ -778,7 +778,7 @@
 .txtUp { color: #16a34a !important; font-weight: 700; }
 .txtDown { color: #dc2626 !important; font-weight: 700; }
 .txtPurple { color: #7c3aed; }
-.txtBlue { color: #2563eb; }
+.txtBlue { color: var(--color-blue-600); }
 
 /* --- Botones de Acción de Moderación --- */
 .actionRejectBtn, .actionApproveBtn {
@@ -818,7 +818,7 @@
 }
 
 .modernFooterPending button:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--color-blue-600);
   outline-offset: 2px;
 }
 

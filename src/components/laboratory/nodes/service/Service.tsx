@@ -40,9 +40,9 @@ export const Service = ({ data, selected, dragging }: NodeProps<ServiceNodeData>
       animate={{
         scale: dragging ? 1.03 : 1,
         boxShadow: selected 
-          ? "0px 0px 15px rgba(59, 130, 246, 0.6)"
+          ? "0px 0px 15px rgba(50, 89, 230, 0.6)"
           : "0px 4px 6px rgba(0, 0, 0, 0.1)",
-        borderColor: selected ? "#3b82f6" : "#4b5563"
+        borderColor: selected ? "var(--color-blue-600)" : "#4b5563"
       }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
       className="bg-gray-800 text-white p-4 rounded-xl border w-72 relative cursor-grab active:cursor-grabbing"

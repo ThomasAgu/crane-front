@@ -258,7 +258,7 @@
   overflow: auto;
   margin: 0;
   padding: 24px 28px;
-  color: #dbeafe;
+  color: var(--color-blue-100);
   background:
     linear-gradient(90deg, rgb(30 41 59 / 55%) 0, rgb(30 41 59 / 55%) 1px, transparent 1px) 0 0 / 52px 100%,
     #0b1322;
@@ -327,14 +327,14 @@
 }
 
 .copyMakefileButton {
-  border-color: #3b82f6;
+  border-color: var(--color-blue-600);
   color: #fff;
-  background: #2563eb;
+  background: var(--color-blue-600);
 }
 
 .copyMakefileButton:hover {
-  border-color: #60a5fa;
-  background: #1d4ed8;
+  border-color: var(--color-blue-400);
+  background: var(--color-blue-700);
   cursor: pointer;
 }
 
@@ -354,7 +354,7 @@
 .makefileClose:focus-visible,
 .copyMakefileButton:focus-visible,
 .closeMakefileButton:focus-visible {
-  outline: 2px solid #60a5fa;
+  outline: 2px solid var(--color-blue-400);
   outline-offset: 2px;
 }
 

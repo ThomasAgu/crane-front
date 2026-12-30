@@ -81,8 +81,8 @@
 .select:focus,
 .textarea:focus {
   outline: none;
-  border-color: #2196F3;
-  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+  border-color: var(--color-blue-600);
+  box-shadow: 0 0 0 2px rgba(50, 89, 230, 0.1);
 }
 
 .textarea {
@@ -111,8 +111,8 @@
 
 .customInput:focus {
   outline: none;
-  border-color: #2196F3;
-  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+  border-color: var(--color-blue-600);
+  box-shadow: 0 0 0 2px rgba(50, 89, 230, 0.1);
 }
 
 .errorText {
@@ -171,12 +171,12 @@
 }
 
 .submitButton {
-  background: #2196F3;
+  background: var(--color-blue-600);
   color: white;
 }
 
 .submitButton:hover:not(:disabled) {
-  background: #1976D2;
+  background: var(--color-blue-700);
 }
 
 .submitButton:disabled {
