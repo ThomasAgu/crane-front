@@ -12,7 +12,7 @@
 
 #### Funcionalidades:
 - Pestañas para cambiar entre vista de Grupos y Tareas
-- Botón "Crear Grupo" que abre modal
+- Botón "Crear Grupo" que abre modal, solo para quien tiene permiso para crear grupos
 - Listar todos los grupos del usuario
 - Eliminar grupos
 - Ver tareas asociadas

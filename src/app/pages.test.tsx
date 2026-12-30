@@ -202,6 +202,18 @@ describe("páginas", () => {
     expect(screen.getByText("La aplicación se eliminó.")).toBeInTheDocument();
   });
 
+  it.each([
+    ["el motivo que da la API", Response.json({ detail: "No se pudieron eliminar los contenedores." }, { status: 500 }), "No se pudieron eliminar los contenedores."],
+    ["que no hay conexión", new TypeError("fetch"), "No se pudo conectar con el backend de CRANE."],
+  ])("inicio: si no se puede borrar una aplicación explica %s", async (_name, answer, message) => {
+    open(<HomePage />, { "GET /apps": [app], "DELETE /apps/1": answer });
+    await userEvent.click(await screen.findByRole("button", { name: "Borrar" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.queryByText(/subida al repositorio/)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "tienda" })).toBeInTheDocument();
+  });
+
   it("inicio sin aplicaciones", async () => {
     open(<HomePage />, { "GET /apps": [] });
     await waitFor(() => expect(screen.queryByLabelText("Cargando")).not.toBeInTheDocument());
@@ -272,6 +284,18 @@ describe("páginas", () => {
     await userEvent.click(screen.getByRole("button", { name: /^Tareas/ }));
     expect(screen.getByText("tp-inicial")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Crear tarea" }));
+  });
+
+  it("grupos y tareas: sin permiso no ofrece crearlos", async () => {
+    open(<GroupsPage />, {
+      "GET /roles/1/permissions": permissions.filter(({ action }) => action === "GET"), "GET /groups": [], "GET /tasks": [],
+    });
+    expect(await screen.findByText("Aún no hay grupos")).toBeInTheDocument();
+    expect(await screen.findByAltText("Grupos")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Crear grupo" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Tareas/ }));
+    expect(screen.getByText("Las tareas que te asignan están dentro de cada grupo.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Crear tarea" })).not.toBeInTheDocument();
   });
 
   it("crea y elimina grupos y tareas, y lo confirma", async () => {
@@ -603,7 +627,7 @@ describe("laboratorio", () => {
     open(<LaboratoryPage />);
     await waitFor(() => expect(document.querySelectorAll(".react-flow__node").length).toBe(5));
     for (const [id, value] of [
-      ["app-1", "tienda"], ["service-0", "web"], ["network-interna", "interna"], ["volume-0-0", "/:/data"],
+      ["app-1", "tienda"], ["service-0", "web"], ["network-interna", "interna"], ["volume-0-0", "/data"],
     ]) {
       openNode(id);
       expect((await screen.findAllByDisplayValue(value)).length).toBeGreaterThan(0);

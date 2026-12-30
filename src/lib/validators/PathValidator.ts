@@ -1,27 +1,10 @@
 import { Validator } from './ValidatorInterface' 
 
+const containerPathPattern = /^(\/[A-Za-z0-9._-]+)+$/;
+
+/** Ruta de un volumen dentro del contenedor. Las aplicaciones no pueden usar carpetas de la computadora. */
 export const PathValidator: Validator = {
-  isValid: (value: unknown): boolean => {
-    if (typeof value !== 'string' || value.trim() === '') return false;
-    
-    const paths = value.split(':');
-
-    if (paths.some((p) => p.trim() === '')) return false;
-
-    return paths.every((singlePath) => {
-      const normalized = singlePath.replace(/\\/g, '/').replace(/\/+/g, '/').trim();
-
-      if (!normalized.startsWith('/')) return false;
-
-      const invalidChars = /[<>"|?*\x00]/;
-      if (invalidChars.test(normalized)) return false;
-
-      if (/\s$/.test(normalized)) return false;
-      if (normalized.includes('/../') || normalized.includes('/./') || normalized.endsWith('/..') || normalized.endsWith('/.')) return false;
-      if (normalized.startsWith('//')) return false;
-
-      return true;
-    });
-  },
-  message: 'Debe ser una ruta absoluta válida (ej: "/path") o una asociación de rutas (ej: "/host:/container").',
+  isValid: (value: unknown): boolean =>
+    typeof value === 'string' && containerPathPattern.test(value) && !value.split('/').some((part) => part === '.' || part === '..'),
+  message: 'Escribí solo la ruta dentro del contenedor (ej.: /var/lib/mysql). No se pueden usar carpetas de la computadora.',
 };

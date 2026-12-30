@@ -6,6 +6,7 @@ import type { AppDto } from "@/lib/dto/AppDto";
 import { stubApi } from "@/test/utils";
 import { getImageDetails, searchDockerImages } from "./DockerHubService";
 import { editorService } from "./EditorService";
+import { PathValidator } from "@/lib/validators/PathValidator";
 import { reactFlowService, type TemplateType } from "./ReactFlowService";
 
 const node = (id: string, type: string, data: Record<string, unknown> = {}): Node => ({
@@ -20,14 +21,14 @@ describe("editor del laboratorio", () => {
   });
   const db = node("db", "service", { name: "db", ports: ["3306"] });
   const network = node("net", "network", { name: "Red Interna", driver: "bridge" });
-  const volume = node("vol", "volume", { containerPath: "/:/data" });
-  const bind = node("bind", "volume", { type: "bind", localPath: "/host", containerPath: "/data" });
+  const volume = node("vol", "volume", { containerPath: "/data" });
+  const logs = node("logs", "volume", { containerPath: "/logs" });
 
   beforeEach(() => {
     editorService.clearAlerts();
     editorService.updateState(
-      [app, api, db, network, volume, bind],
-      [edge("app", "api"), edge("app", "db"), edge("api", "net"), edge("vol", "api"), edge("api", "bind")],
+      [app, api, db, network, volume, logs],
+      [edge("app", "api"), edge("app", "db"), edge("api", "net"), edge("vol", "api"), edge("api", "logs")],
     );
   });
 
@@ -44,7 +45,7 @@ describe("editor del laboratorio", () => {
       services: [
         {
           name: "miapi", image: "node", command: null, ports: ["8080:80", "90"], labels: ["a=b"],
-          volumes: [{ path: "/:/data" }, { path: "/host:/data" }],
+          volumes: [{ path: "/data" }, { path: "/logs" }],
           networks: [expect.objectContaining({ name: "redinterna", driver: "bridge" })],
           environment: {}, restart_policy: "always", startup_scripts: [],
         },
@@ -77,7 +78,7 @@ describe("editor del laboratorio", () => {
     expect(editorService.getNodeByServiceName("MIAPI")).toBe(api);
     expect(editorService.getServiceNodeByIndex(1)).toBe(db);
     expect(editorService.getNetworkDataBySelectedNode(api)).toEqual([network.data]);
-    expect(editorService.getVolumeNamesBySelectedNode(api)).toEqual([volume.data, bind.data]);
+    expect(editorService.getVolumeNamesBySelectedNode(api)).toEqual([volume.data, logs.data]);
     expect(editorService.getServicesConnectedToApp(app)).toEqual([api.data, db.data]);
   });
 
@@ -131,7 +132,7 @@ describe("diagrama de una aplicación", () => {
     const { nodes, edges } = reactFlowService.getGraphForApp({
       id: 1, name: "demo", current_scale: 2,
       services: [
-        { name: "api", image: "node", ports: ["80", "90"], networks: ["red"], volumes: ["/:/a", { path: "/:/b" }] },
+        { name: "api", image: "node", ports: ["80", "90"], networks: ["red"], volumes: ["/a", { path: "/:/b" }] },
         { name: "db", image: "mysql", networks: [{ name: "red", address: "10.0.0.1" }] },
       ],
     } as AppDto);
@@ -143,7 +144,7 @@ describe("diagrama de una aplicación", () => {
       "service-0>volume-0-0", "service-0>volume-0-1",
     ]);
     expect(nodes[1].data).toMatchObject({ name: "api", ports: "80, 90", startupScripts: [] });
-    expect(nodes[5].data.containerPath).toBe("/:/b");
+    expect(nodes[5].data.containerPath).toBe("/b");
   });
 });
 
@@ -169,7 +170,7 @@ describe("búsqueda en Docker Hub", () => {
 });
 
 describe("valores por defecto de las imágenes", () => {
-  it.each(Object.entries(dockerDefaults))("%s no monta carpetas de la computadora", (_image, { volumes = [] }) => {
-    for (const volume of volumes) expect(volume).toMatch(/^\/[^:]+$/);
+  it.each(Object.entries(dockerDefaults))("%s sugiere volúmenes que se pueden crear", (_image, { volumes = [] }) => {
+    for (const volume of volumes) expect(PathValidator.isValid(volume), volume).toBe(true);
   });
 });
