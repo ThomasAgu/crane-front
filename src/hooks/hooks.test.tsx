@@ -206,7 +206,7 @@ describe("useProfile", () => {
 describe("useStore", () => {
   const item = (id: number, values: Partial<RepositoryDto> = {}) => ({
     id, name: `App ${id}`, services: "node, mysql", state: "approved", votes: id, downloads: 10 - id,
-    favourites: id === 2 ? 9 : 0, ...values,
+    favourites: id === 2 ? 9 : 0, is_favourite: id === 2, created_at: `2026-01-0${id}T10:00:00`, ...values,
   });
   const items = [item(1), item(2, { services: "nginx" }), item(3), item(4, { state: "pending" })];
 
@@ -220,13 +220,18 @@ describe("useStore", () => {
   it("ordena, busca y filtra", async () => {
     const { result, ids } = await open();
     expect(ids()).toEqual([3, 2, 1]);
-    act(() => result.current.setFilterType("downloads"));
+    act(() => result.current.setSort("downloads"));
     expect(ids()).toEqual([1, 2, 3]);
-    act(() => result.current.setFilterType("favourites"));
+    act(() => result.current.setSort("favourites"));
     expect(ids()[0]).toBe(2);
+    act(() => result.current.setSort("newest"));
+    expect(ids()).toEqual([3, 2, 1]);
+    act(() => result.current.setOnlyFavourites(true));
+    expect(ids()).toEqual([2]);
+    act(() => result.current.setOnlyFavourites(false));
     expect(result.current.allDockerImages).toEqual(["mysql", "nginx", "node"]);
     act(() => result.current.setSelectedDockerImages(["node", "mysql"]));
-    expect(ids()).toEqual([1, 3]);
+    expect(ids()).toEqual([3, 1]);
     act(() => result.current.setSearchTerm("APP 3"));
     expect(ids()).toEqual([3]);
     act(() => result.current.setSearchTerm(""));
@@ -252,6 +257,32 @@ describe("useStore", () => {
     expect(navigation.push).toHaveBeenCalledWith("/laboratory/");
     act(() => result.current.handleViewDetails(1));
     expect(navigation.push).toHaveBeenCalledWith("/store/1");
+  });
+
+  it("muestra el voto y el favorito enseguida, y los deshace si fallan", async () => {
+    const { result } = await open({
+      "POST /repository/1/vote_up": failure(), "POST /repository/1/vote_down": failure(), "POST /repository/1/favourite": failure(),
+    });
+    const first = () => result.current.displayedItems.find(({ id }) => id === 1);
+    for (const [change, expected] of [
+      [() => result.current.handleVote(1, "up"), { votes: 2, is_voted_positive: true }],
+      [() => result.current.handleVote(1, "down"), { votes: 0, is_voted_negative: true }],
+      [() => result.current.handleToggleFavorite(1), { favourites: 1, is_favourite: true }],
+    ] as const) {
+      let request = Promise.resolve();
+      act(() => { request = change(); request.catch(() => {}); });
+      expect(first()).toMatchObject(expected);
+      await act(async () => { await expect(request).rejects.toThrow("Falló"); });
+      expect(first()).toMatchObject({ votes: 1, favourites: 0, is_favourite: false });
+    }
+  });
+
+  it("volver a votar lo mismo quita el voto", async () => {
+    const { result } = await open({
+      "GET /repository": [item(1, { votes: 5, is_voted_positive: true })], "POST /repository/1/vote_up": new Promise(() => {}),
+    });
+    act(() => { void result.current.handleVote(1, "up"); });
+    expect(result.current.displayedItems[0]).toMatchObject({ votes: 4, is_voted_positive: false });
   });
 
   it("modera las publicaciones pendientes", async () => {
