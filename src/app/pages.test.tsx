@@ -10,6 +10,7 @@ import DocsPage from "./docs/page";
 import GroupPage from "./groups/[id]/page";
 import GroupsPage from "./groups/page";
 import AppPage from "./home/[id]/page";
+import { connectSse } from "@/lib/sseClient.mjs";
 import HomePage from "./home/page";
 import LaboratoryPage from "./laboratory/page";
 import UserProfilePage from "./profile/[id]/page";
@@ -190,6 +191,15 @@ describe("páginas", () => {
     expect(screen.getByText(/revisá que no tengan contraseñas/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Subir aplicación" }));
     await waitFor(() => expect(calls.some(({ request }) => request === "POST /repository")).toBe(true));
+  });
+
+  it("inicio: confirma que se eliminó una aplicación", async () => {
+    open(<HomePage />, { "GET /apps": [app], "DELETE /apps/1": {} });
+    await userEvent.click(await screen.findByRole("button", { name: "Borrar" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }));
+    expect(await screen.findByText("La aplicación se eliminó.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "tienda" })).not.toBeInTheDocument());
+    expect(screen.getByText("La aplicación se eliminó.")).toBeInTheDocument();
   });
 
   it("inicio sin aplicaciones", async () => {
@@ -441,6 +451,22 @@ describe("si falla la API, lo dice y permite reintentar", () => {
     await userEvent.click(screen.getByRole("button", { name: /tiempo real/i }));
     expect(await screen.findByText("No se pudieron cargar las estadísticas.", {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.queryByText("La aplicación no está ejecutándose")).not.toBeInTheDocument();
+  });
+});
+
+describe("alertas en vivo", () => {
+  it("se agregan a las estadísticas históricas", async () => {
+    navigation.params = { id: "1" };
+    navigation.search = "status=Stopped";
+    const alert = { id: 90, app_id: 1, alert_name: "caida-en-vivo", status: "firing", severity: "critical", timestamp: date, labels: {} };
+    vi.mocked(connectSse).mockImplementation(async ({ getUrl, onEvent }) => {
+      if (getUrl().includes("/alerts/stream")) onEvent({ event: "alert", id: "90", data: JSON.stringify(alert) });
+    });
+    open(<AppPage />, {
+      "GET /reports/1/alerts?time_range=1h": { app_id: 1, time_range: "1h", generated_at: date, alerts: [], summary: { total: 0, firing: 0, resolved: 0 } },
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Estadísticas" }));
+    expect(await screen.findByRole("heading", { name: "caida-en-vivo" })).toBeInTheDocument();
   });
 });
 

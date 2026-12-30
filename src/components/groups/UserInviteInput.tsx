@@ -42,11 +42,13 @@ export default function UserInviteInput({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
+      if (wrapperRef.current && !event.composedPath().includes(wrapperRef.current)) setIsOpen(false);
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    // Con mousedown, la lista se cerraría antes de soltar el botón y lo movería: el clic se perdería.
+    // En captura, porque Modal no deja que el clic llegue a document.
+    document.addEventListener('click', handleClickOutside, true);
+    return () => document.removeEventListener('click', handleClickOutside, true);
   }, []);
 
   const search = query.trim().toLowerCase();
@@ -58,8 +60,9 @@ export default function UserInviteInput({
   const handleAddUser = (user: UserDataDto) => {
     onAddUser(user);
     setQuery('');
-    setIsOpen(false);
+    // El foco abre la lista, así que se cierra después.
     inputRef.current?.focus();
+    setIsOpen(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {

@@ -5,6 +5,7 @@ import { PermissionsContext } from "@/context/PermissionContext";
 import type { GroupDto } from "@/lib/dto/GroupDto";
 import { logIn, stubApi } from "@/test/utils";
 import GroupDetail from "./GroupDetail";
+import GroupForm from "./GroupForm";
 import GroupGrid from "./GroupGrid";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn() }) }));
@@ -101,5 +102,27 @@ describe("lista de grupos", () => {
   it("explica cuando no hay ninguno", () => {
     render(<GroupGrid groups={[]} onDelete={vi.fn()} />);
     expect(screen.getByText("Aún no hay grupos")).toBeInTheDocument();
+  });
+});
+
+describe("GroupForm", () => {
+  it("cierra las sugerencias al elegir a alguien y al terminar un clic afuera", async () => {
+    logIn();
+    stubApi({ "GET /users": [member, { id: 9, full_name: "Caro", email: "caro@example.com" }] });
+    render(<GroupForm onSubmit={vi.fn()} onCancel={vi.fn()} />);
+    const search = screen.getByLabelText("Agregar usuarios");
+    await userEvent.type(search, "beto");
+    await userEvent.click(await screen.findByRole("button", { name: /beto@example.com/ }));
+    expect(screen.getByRole("button", { name: "Quitar a Beto" })).toBeInTheDocument();
+    expect(search).toHaveFocus();
+    expect(screen.queryByText("caro@example.com")).not.toBeInTheDocument();
+
+    await userEvent.type(search, "c");
+    expect(screen.getByText("caro@example.com")).toBeInTheDocument();
+    // Si se cerrara al apretar, el formulario se movería y el botón perdería el clic.
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Crear grupo" }));
+    expect(screen.getByText("caro@example.com")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Crear grupo" }));
+    await waitFor(() => expect(screen.queryByText("caro@example.com")).not.toBeInTheDocument());
   });
 });

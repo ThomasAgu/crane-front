@@ -31,6 +31,26 @@ GitHub Actions ejecuta lo mismo en cada push y PR, y exige 80% de cobertura en l
 modificadas. Los mínimos por carpeta están en `vitest.config.mts` y el máximo de avisos de lint en
 `package.json`: ajústalos cuando mejoren, no los aflojes.
 
+## Tests E2E
+
+Prueban esta interfaz con el backend real, en un CRANE aparte que corre dentro de un contenedor con su
+propio Docker. No usan tus puertos, tus apps ni tu `sql_app.db`. Necesitan Docker y Crane-Back en
+`../../crane-rest-api`; para usar otra carpeta, define `CRANE_BACK_DIR`.
+
+| Acción | Comando |
+|---|---|
+| Levantar, probar y borrar | `npm run e2e` |
+| Dejarlo levantado para depurar | `npm run e2e:up` |
+| Correr los tests en el que está levantado | `npm run e2e:test -- auth` |
+| Borrarlo | `npm run e2e:down` |
+| Borrar también las imágenes guardadas | `npm run e2e:clean` |
+
+`e2e:up` copia el código al iniciar, incluso sin commitear: ejecútalo de nuevo si cambias la aplicación.
+Los tests se copian en cada `e2e:test`. El reporte, las trazas y los logs quedan en `e2e/results`.
+
+En GitHub Actions corren en cada PR contra `main` de Crane-Back. Los marcados con `@slow` corren todas
+las noches y a mano, donde también se puede elegir otra rama del backend.
+
 ## Estructura del código
 
 | Carpeta | Contenido |

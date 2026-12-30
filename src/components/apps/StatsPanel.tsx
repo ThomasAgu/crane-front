@@ -345,7 +345,7 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
         </div>
         <div className="w-full xl:w-2/3">
           <AlertDashboard
-            data={alertData ?? null}
+            data={displayedAlertData}
             loading={loadingAlerts}
             error={alertErrorMessage}
           />
