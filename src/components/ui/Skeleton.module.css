@@ -1,0 +1,104 @@
+/* Aparece con retraso: si la respuesta es inmediata, no llega a verse. */
+.skeleton {
+  width: 100%;
+  animation: appear var(--motion) 0.15s ease-out both;
+}
+
+.skeleton i {
+  display: block;
+  height: 13px;
+  border-radius: 7px;
+  background: #e2e8f2;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.page {
+  display: grid;
+  max-width: 1600px;
+  gap: 28px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 4vw, 64px);
+}
+
+.heading {
+  display: grid;
+  gap: 14px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #e2e8f2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.list {
+  border: 1px solid #e2e8f2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.list .row {
+  padding: 16px 20px;
+  border-bottom: 1px solid #eef2f8;
+}
+
+.list .row:last-child {
+  border-bottom: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.skeleton .icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+}
+
+.skeleton .title {
+  width: 45%;
+}
+
+.skeleton .short {
+  width: 55%;
+}
+
+.heading .short {
+  max-width: 160px;
+}
+
+.skeleton .big {
+  width: min(320px, 70%);
+  height: 30px;
+}
+
+.skeleton .button {
+  width: 96px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.list .button {
+  margin-left: auto;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+@keyframes pulse {
+  50% { opacity: 0.5; }
+}

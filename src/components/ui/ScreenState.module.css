@@ -11,6 +11,11 @@
   font-size: 0.92rem;
   line-height: 1.5;
   text-align: center;
+  animation: appear var(--motion) ease-out;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
 }
 
 .state h2 {

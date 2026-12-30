@@ -32,7 +32,7 @@ export default function UsersPage() {
         </header>
 
         {loading ? (
-          <LoadingState label="Cargando usuarios y roles…" />
+          <LoadingState label="Cargando usuarios y roles…" shape="list" />
         ) : loadError ? (
           <ErrorState title="No se pudieron cargar los usuarios y roles." detail={loadError} onRetry={loadPanel} />
         ) : (

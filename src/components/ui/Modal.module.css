@@ -12,7 +12,11 @@
 }
 
 .modal[open] {
-  animation: rise 0.16s ease-out;
+  animation: rise var(--motion) ease-out;
+}
+
+.modal[open]::backdrop {
+  animation: dim var(--motion) ease-out;
 }
 
 .modal::backdrop {
@@ -113,6 +117,10 @@
   background: var(--surface);
 }
 
+@keyframes dim {
+  from { opacity: 0; }
+}
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
 }
@@ -133,11 +141,5 @@
 
   .actions > button {
     flex: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .modal[open] {
-    animation: none;
   }
 }

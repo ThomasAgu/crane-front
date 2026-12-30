@@ -150,7 +150,7 @@ const AppDetailView: FC = () => {
     }
   };
 
-  if (loading) return <NavBar><LoadingState label="Cargando la aplicación…" /></NavBar>;
+  if (loading) return <NavBar><LoadingState label="Cargando la aplicación…" shape="detail" /></NavBar>;
 
   if (loadError) {
     return (
@@ -190,18 +190,20 @@ const AppDetailView: FC = () => {
           onOpenLaboratory={() => router.push(`/laboratory?appId=${app.id}`)}
           onDeleteRequest={() => setDeleteModalOpen(true)}
         />
-        {activeTab === "general" && <GeneralPanel app={app} appStatus={appStatus} />}
-        {activeTab === "stats" && <StatsPanel appId={appId} appStatus={appStatus} />}
-        {activeTab === "logs" && (
-          <LogsPanel
-            logs={logsLoadedAppId === appId ? logs : ""}
-            appStatus={appStatus}
-            error={logsError}
-            onRetry={fetchLogs}
-          />
-        )}
-        {activeTab === "alertas" && <AlertsPanel appId={appId} />}
-        {activeTab === "scenarios" && <ScenarioPanel app={app} />}
+        <div key={activeTab} className="enter">
+          {activeTab === "general" && <GeneralPanel app={app} appStatus={appStatus} />}
+          {activeTab === "stats" && <StatsPanel appId={appId} appStatus={appStatus} />}
+          {activeTab === "logs" && (
+            <LogsPanel
+              logs={logsLoadedAppId === appId ? logs : ""}
+              appStatus={appStatus}
+              error={logsError}
+              onRetry={fetchLogs}
+            />
+          )}
+          {activeTab === "alertas" && <AlertsPanel appId={appId} />}
+          {activeTab === "scenarios" && <ScenarioPanel app={app} />}
+        </div>
         {deleteModalOpen && (
           <DeleteModal
             itemName={app.name}

@@ -233,7 +233,7 @@ export const MetricsDashboard: FC<MetricsDashboardProps> = ({
 
         {loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-white/70 backdrop-blur-[1px]">
-            <Loader loading={loading} width={40} height={40} />
+            <Loader loading={loading} width={40} />
           </div>
         )}
 

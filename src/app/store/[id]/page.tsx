@@ -78,7 +78,7 @@ export default function StoreItemDetail() {
     }
   };
 
-  if (loading) return <NavBar><LoadingState label="Cargando la publicación…" /></NavBar>;
+  if (loading) return <NavBar><LoadingState label="Cargando la publicación…" shape="detail" /></NavBar>;
   if (error || !repository || !app) {
     return (
       <NavBar>
@@ -93,7 +93,7 @@ export default function StoreItemDetail() {
 
   return (
     <NavBar>
-      <main className={styles.detailPage}>
+      <main className={`${styles.detailPage} enter`}>
         <Button variant="ghost" size="sm" className="mb-6" onClick={() => router.push("/store")}>
           <ArrowLeft size={17} /> Volver al repositorio
         </Button>

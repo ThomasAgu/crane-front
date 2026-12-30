@@ -184,14 +184,14 @@ export default function GroupsPage() {
         </button>
       </div>
 
-      <div className={styles.tabContent}>
+      <div key={activeTab} className={`${styles.tabContent} enter`}>
         {activeTab === "groups" && (
-          loading ? <LoadingState label="Cargando los grupos…" />
+          loading ? <LoadingState label="Cargando los grupos…" shape="cards" />
             : loadError ? <ErrorState title="No se pudieron cargar los grupos." detail={loadError} onRetry={fetchGroups} />
               : <GroupGrid groups={groups} onDelete={handleDeleteGroup} />
         )}
         {activeTab === "tasks" && (
-          tasksLoading ? <LoadingState label="Cargando las tareas…" />
+          tasksLoading ? <LoadingState label="Cargando las tareas…" shape="cards" />
             : tasksError ? <ErrorState title="No se pudieron cargar las tareas." detail={tasksError} onRetry={fetchTasks} />
               : <TaskGrid tasks={tasks} onDelete={handleDeleteTask} />
         )}

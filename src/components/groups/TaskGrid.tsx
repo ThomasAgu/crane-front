@@ -17,9 +17,9 @@ export default function TaskGrid({ tasks, onDelete }: TaskGridProps) {
   }
 
   return (
-    <div className={styles.groupGrid}>
+    <div className={`${styles.groupGrid} enter`}>
       {tasks.map((task) => (
-        <article key={task.id} className={styles.taskCard}>
+        <article key={task.id} className={styles.taskCard} data-transition={`task-${task.id}`}>
           <div className={styles.taskCardHeader}>
             <span className={styles.taskCardIcon}><ListTodo size={19} /></span>
             <h3 className={styles.cardTitle}>{task.name}</h3>

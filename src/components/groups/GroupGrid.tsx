@@ -20,7 +20,7 @@ export default function GroupGrid({ groups, onDelete }: GroupGridProps) {
   }
 
   return (
-    <div className={styles.groupGrid}>
+    <div className={`${styles.groupGrid} enter`}>
       {groups.map((group) => (
         <GroupCard
           key={group.id}

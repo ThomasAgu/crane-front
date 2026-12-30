@@ -95,7 +95,7 @@ const TemplateSelector: React.FC<TemplateSelectorProps> = ({
 
         {loading && (
           <div className={styles.loadingStatus} role="status" aria-live="polite">
-            <Loader loading width={24} height={24} />
+            <Loader loading width={24} />
             <span>{apps.length ? "Actualizando tus proyectos..." : "Buscando tus proyectos..."}</span>
           </div>
         )}

@@ -163,7 +163,7 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
   };
 
   return (
-    <div
+    <div data-transition={`app-${app.id}`}
       onClick={() => router.push(`/home/${app.id}/?status=${app.status}`)}
       className={`${style.card} ${isTemplate ? style.templateCard : ''} ${
         deleteModal || uploadModal ? style.modalOpen : ''
@@ -295,7 +295,7 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
       {loading && (
         <>
           <div className={style.customLoader}>
-            <Loader loading={loading} width={20} height={20}/>
+            <Loader loading={loading} width={20} />
           </div>
           <div className={style.loadingOverlay} /> 
         </>

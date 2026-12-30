@@ -24,7 +24,6 @@
     "next": "^15.5.9",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "react-loader-spinner": "^8.0.0",
     "react-markdown": "^10.1.0",
     "reactflow": "^11.11.4",
     "recharts": "^3.4.1"

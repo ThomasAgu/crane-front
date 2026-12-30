@@ -14,7 +14,7 @@
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
-  animation: appear 0.15s ease-out;
+  animation: appear var(--motion-fast) ease-out;
 }
 
 .list button {
@@ -49,10 +49,4 @@
 
 @keyframes appear {
   from { opacity: 0; transform: translateY(-4px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .list {
-    animation: none;
-  }
 }
