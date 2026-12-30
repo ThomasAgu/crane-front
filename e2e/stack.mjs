@@ -134,8 +134,8 @@ async function test(args) {
   rmSync(RESULTS, { recursive: true, force: true });
   run(["cp", `${CONTAINER}:/src/e2e/results`, RESULTS], { quiet: true, allowFailure: true });
   if (!ok) {
-    sh("mkdir -p /tmp/logs && cd /src/crane-rest-api && for service in api frontend prometheus alertmanager opa; do docker compose logs --no-color $service > /tmp/logs/$service.log 2>&1; done", { allowFailure: true });
-    run(["cp", `${CONTAINER}:/tmp/logs`, join(RESULTS, "logs")], { quiet: true, allowFailure: true });
+    sh("mkdir -p /src/logs && cd /src/crane-rest-api && for service in api frontend prometheus alertmanager opa; do docker compose logs --no-color $service > /src/logs/$service.log 2>&1; done", { allowFailure: true });
+    run(["cp", `${CONTAINER}:/src/logs`, join(RESULTS, "logs")], { quiet: true, allowFailure: true });
     console.log(`\nReporte, trazas y logs en ${RESULTS}`);
   }
   return ok;

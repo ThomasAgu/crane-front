@@ -12,6 +12,7 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3000",
     locale: "es-AR",
+    actionTimeout: 15_000,
     timezoneId: "America/Argentina/Buenos_Aires",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

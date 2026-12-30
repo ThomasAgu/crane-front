@@ -1,0 +1,55 @@
+import { deployApp, expect, goTo, IMAGE, test, unique } from "./support.js";
+
+test("crea una app en el laboratorio, la detiene y la borra", async ({ crane }) => {
+  const user = await crane.createUser("Autor");
+  const page = await crane.open(user);
+  const name = unique("app");
+
+  // Lo único simulado: la búsqueda depende de Docker Hub, no de CRANE.
+  await page.route("**/docker-hub/search**", (route) =>
+    route.fulfill({ json: [{ name: IMAGE, description: "", official: false, pulls: 0, stars: 0 }] }));
+
+  await goTo(page, "Laboratorio");
+  await page.getByRole("button", { name: "API REST simple" }).click();
+  await page.getByRole("heading", { name: "Cliente Web" }).click();
+  await page.getByRole("textbox", { name: "Nombre", exact: true }).fill(name);
+  await page.getByRole("heading", { name: "API REST" }).click();
+  await page.getByLabel("Nombre del servicio").fill("web");
+  await page.getByLabel("Imagen").fill("whoami");
+  await page.getByRole("button", { name: IMAGE }).click();
+  await page.getByRole("button", { name: "Configuración" }).click();
+  await page.getByRole("button", { name: "Crear aplicación" }).click();
+  await expect(page.getByText(/La aplicación se creó/)).toBeVisible({ timeout: 60_000 });
+
+  await goTo(page, "Inicio");
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await expect(page.getByText("Activo", { exact: true })).toBeVisible();
+  // El puerto que trae la plantilla: la app responde de verdad.
+  expect(await (await page.request.get("http://localhost:8080")).text()).toContain("Hostname:");
+
+  await page.getByRole("button", { name: "Detener" }).click();
+  await expect(page.getByText("La aplicación se detuvo.")).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  await expect(page.getByText("Inactivo", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Borrar" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Eliminar" }).click();
+  await expect(page.getByRole("heading", { name })).toBeHidden({ timeout: 30_000 });
+  expect(await user.api.call("GET", "/apps/")).toEqual([]);
+});
+
+test("ejecuta un escenario y muestra su reporte", async ({ crane }) => {
+  const user = await crane.createUser("Autor");
+  const app = await deployApp(user);
+  const page = await crane.open(user);
+
+  await page.getByRole("heading", { name: app.name }).click();
+  await page.getByRole("button", { name: "Escenarios" }).click();
+  await page.getByRole("radio", { name: "Contenedor congelado" }).check();
+  await page.getByLabel("Duración").fill("5");
+  await page.getByRole("button", { name: "Ejecutar escenario" }).click();
+
+  await expect(page.getByRole("heading", { name: "Reporte: Contenedor congelado" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("heading", { name: "Aprobado" })).toBeVisible();
+  await expect(page.getByText("Reanudando contenedor")).toBeVisible();
+});
