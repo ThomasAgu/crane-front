@@ -8,12 +8,13 @@ import styles from './groups.module.css';
 
 interface TaskGridProps {
   tasks: TaskDto[];
+  canCreate: boolean;
   onDelete?: (id: number) => void;
 }
 
-export default function TaskGrid({ tasks, onDelete }: TaskGridProps) {
+export default function TaskGrid({ tasks, canCreate, onDelete }: TaskGridProps) {
   if (tasks.length === 0) {
-    return <EmptyState icon={<ListTodo size={24} />} title="Aún no hay tareas" description="Creá una tarea para planificar el trabajo de tus grupos." />;
+    return <EmptyState icon={<ListTodo size={24} />} title="Aún no hay tareas" description={canCreate ? "Creá una tarea para planificar el trabajo de tus grupos." : "Las tareas que te asignan están dentro de cada grupo."} />;
   }
 
   return (

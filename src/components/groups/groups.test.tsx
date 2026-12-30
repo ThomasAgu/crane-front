@@ -87,7 +87,7 @@ describe("lista de grupos", () => {
   it("solo ofrece borrar los propios", async () => {
     const onDelete = vi.fn();
     const groups = [group, { ...group, id: 2, name: "Ajeno", created_by: 9 }] as unknown as GroupDto[];
-    render(<GroupGrid groups={groups} onDelete={onDelete} />);
+    render(<GroupGrid groups={groups} canCreate onDelete={onDelete} />);
     expect(screen.queryByRole("button", { name: "Eliminar grupo Ajeno" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Eliminar grupo Redes" }));
     expect(onDelete).toHaveBeenCalledWith(1);
@@ -95,13 +95,16 @@ describe("lista de grupos", () => {
 
   it("ofrece borrar todos a un ADMIN", () => {
     const groups = [{ ...group, created_by: 9 }] as unknown as GroupDto[];
-    render(withRole("ADMIN", <GroupGrid groups={groups} onDelete={vi.fn()} />));
+    render(withRole("ADMIN", <GroupGrid groups={groups} canCreate onDelete={vi.fn()} />));
     expect(screen.getByRole("button", { name: "Eliminar grupo Redes" })).toBeInTheDocument();
   });
 
-  it("explica cuando no hay ninguno", () => {
-    render(<GroupGrid groups={[]} onDelete={vi.fn()} />);
+  it("explica cuando no hay ninguno, según lo que cada uno puede hacer", () => {
+    const { rerender } = render(<GroupGrid groups={[]} canCreate onDelete={vi.fn()} />);
     expect(screen.getByText("Aún no hay grupos")).toBeInTheDocument();
+    expect(screen.getByText(/^Creá un grupo/)).toBeInTheDocument();
+    rerender(<GroupGrid groups={[]} canCreate={false} onDelete={vi.fn()} />);
+    expect(screen.queryByText(/^Creá un grupo/)).not.toBeInTheDocument();
   });
 });
 

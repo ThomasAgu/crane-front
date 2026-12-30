@@ -3,14 +3,13 @@ import type { AlertDto, AlertCreateDto } from './AlertDto'
 
 export interface AppHostDto {
   name: string
-  type: 'service' | 'traefik' | 'traefik-dashboard' | string
+  type: 'service' | 'traefik' | string
   container_port?: string | null
   url: string
 }
 
 export interface TraefikDto {
   url?: string | null
-  dashboard_url?: string | null
   ports?: Record<string, Array<{ HostIp: string; HostPort: string }>> | null
 }
 

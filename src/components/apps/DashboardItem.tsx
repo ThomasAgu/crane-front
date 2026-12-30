@@ -150,11 +150,11 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
     try {
       await AppService.delete(String(app.id));
       onDelete(app.id);
-    } catch {
+    } catch (error) {
       showAlert(
-        "La aplicación no puede eliminarse porque está subida al repositorio.",
+        error instanceof Error ? error.message : "Ocurrió un error al borrar la aplicación.",
         "error",
-        "Operación no permitida"
+        "No se pudo borrar la aplicación"
       );
     } finally {
       setLoading(false);

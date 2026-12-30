@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from "react";
-import Field from "@/components/ui/Field";
 import InputText from "@/components/ui/InputText";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
 import { PathValidator } from "@/lib/validators/PathValidator";
 
 export type VolumeData = {
   name: string;
-  type: "volume" | "bind";
   containerPath: string;
-  localPath: string;
 };
 
 interface VolumeEditorProps {
@@ -16,18 +13,11 @@ interface VolumeEditorProps {
   onChange: (d: VolumeData) => void;
 }
 
-const volumeTypeInfo = {
-  volume: "Volumen gestionado por Docker. Ideal para guardar datos en general.",
-  bind: "Montaje directo del sistema de archivos del Host (Bind Mount). Vincula una carpeta real de tu servidor directamente dentro del contenedor."
-};
-
 export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
   
   const getInitialState = (): VolumeData => ({
     name: data?.name || "",
-    type: data?.type || "volume",
     containerPath: data?.containerPath || "",
-    localPath: data?.localPath || "",
   });
 
   const [form, setForm] = useState<VolumeData>(getInitialState());
@@ -53,7 +43,7 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
     <div className="space-y-4 text-darkest">
       <div>
         <h2 className="text-lg font-bold">Volumen</h2>
-        <p className="text-xs text-gray-500">Definí el almacenamiento persistente para contenedores.</p>
+        <p className="text-xs text-gray-500">Guarda datos del contenedor en un volumen propio de la aplicación.</p>
       </div>
 
       <InputText
@@ -68,21 +58,8 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
         setShowError={setShowErrors}
       />
 
-      <Field label="Tipo de montaje" hint={volumeTypeInfo[form.type]}>
-        {(control) => (
-          <select
-            {...control}
-            value={form.type}
-            onChange={(e) => updateField("type", e.target.value as "volume" | "bind")}
-          >
-            <option value="volume">Named Volume (Volumen nominado)</option>
-            <option value="bind">Bind Mount (Carpeta del servidor/host)</option>
-          </select>
-        )}
-      </Field>
-
       <div className="border border-gray-200 rounded-xl p-4 bg-white shadow-sm space-y-4">
-        <h3 className="text-sm font-semibold text-gray-800 border-b pb-1.5">Puntos de montaje</h3>
+        <h3 className="text-sm font-semibold text-gray-800 border-b pb-1.5">Punto de montaje</h3>
         
         <InputText
           inputId="service-volume"
@@ -94,24 +71,9 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
           liveValidators={[PathValidator, requiredValidator]}
           showErrors={showErrors}
           setShowError={setShowErrors}
-          hint="Carpeta interna del contenedor donde se montarán los datos persistidos."
+          hint="Carpeta interna del contenedor cuyos datos se conservan. No se pueden usar carpetas de la computadora."
         />
 
-        {form.type === "bind" && (
-          <div className="animate-fadeIn">
-            <InputText
-              label="Ruta origen en el servidor (Host Path)"
-              type="text"
-              placeholder="ej: /home/user/app_data, ./data"
-              value={form.localPath}
-              setValue={(v: string) => updateField("localPath", v)}
-              liveValidators={[PathValidator, requiredValidator]}
-              showErrors={showErrors}
-              setShowError={setShowErrors}
-              hint="Ruta absoluta o relativa en la máquina host física."
-            />
-          </div>
-        )}
       </div>
     </div>
   );

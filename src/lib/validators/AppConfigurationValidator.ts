@@ -1,6 +1,7 @@
 import type { AlertCreateDto } from "@/lib/dto/AlertDto";
 import type { CreateAppDto } from "@/lib/dto/AppDto";
 import type { NetworkDto, ServiceDto, VolumeDto } from "@/lib/dto/ServiceDto";
+import { PathValidator } from "./PathValidator";
 import { isValidPortList, portsValidator } from "./PortsValidator";
 
 export interface ConfigurationValidationIssue {
@@ -16,7 +17,6 @@ export type AppConfigurationValidation =
   | { valid: false; issue: ConfigurationValidationIssue };
 
 const environmentKeyPattern = /^[A-Z_][A-Z0-9_]*$/;
-const volumePathPattern = /^\/:(\/[A-Za-z0-9._-]+)+$/;
 
 const validateEnvironment = (
   environment: Record<string, string> | null | undefined,
@@ -65,12 +65,12 @@ const validateVolume = (
   serviceIndex: number
 ): ConfigurationValidationIssue | null => {
   const path = typeof volume === "string" ? volume : volume.path;
-  if (typeof path === "string" && volumePathPattern.test(path)) {
+  if (PathValidator.isValid(path)) {
     return null;
   }
 
   return {
-    message: `La ruta '${path}' no es válido. Debe tener forma '/:/folder/subfolder'.`,
+    message: `El volumen '${path}' no es válido. ${PathValidator.message}`,
     title: "Volumen inválido",
     field: "service-volume",
     serviceIndex,

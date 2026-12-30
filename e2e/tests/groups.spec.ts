@@ -39,6 +39,12 @@ test("un profesor crea un grupo, suma a un alumno y le asigna una tarea", async 
 
   const studentPage = await crane.open(student);
   await goTo(studentPage, "Grupos");
+  await expect(studentPage.getByRole("link", { name: group })).toBeVisible();
+  await expect(studentPage.getByRole("button", { name: "Crear grupo" })).toBeHidden();
+  await studentPage.getByRole("button", { name: /^Tareas/ }).click();
+  await expect(studentPage.getByRole("heading", { name: "Tareas", exact: true })).toBeVisible();
+  await expect(studentPage.getByRole("button", { name: "Crear tarea" })).toBeHidden();
+  await studentPage.getByRole("button", { name: /^Grupos/ }).click();
   await studentPage.getByRole("link", { name: group }).click();
   await expect(studentPage.getByRole("heading", { name: task })).toBeVisible();
   await expect(studentPage.getByRole("button", { name: "Asignar tarea" })).toBeHidden();

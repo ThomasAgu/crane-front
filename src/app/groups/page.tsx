@@ -6,6 +6,7 @@ import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import { Plus } from "lucide-react";
 import { useGroups } from "@/hooks/useGroups";
 import { useTasks } from "@/hooks/useTasks";
+import { usePermissions } from "@/hooks/usePermissions";
 import GroupGrid from "@/components/groups/GroupGrid";
 import GroupForm from "@/components/groups/GroupForm";
 import TaskForm from "@/components/groups/TaskForm";
@@ -38,6 +39,10 @@ export default function GroupsPage() {
     deleteGroup,
   } = useGroups();
   const { createTask, deleteTask, fetchTasks, tasks, tasksError, tasksLoading } = useTasks();
+
+  const { hasPermission } = usePermissions();
+  const canCreateGroups = hasPermission("GROUPS", "POST");
+  const canCreateTasks = hasPermission("TASKS", "POST");
 
   const { alertState, showAlert, handleCloseAlert } = useAlert();
 
@@ -157,12 +162,14 @@ export default function GroupsPage() {
                 : "Coordiná el trabajo y seguí las tareas de tus grupos."}
             </p>
           </header>
-          <Button
-            onClick={activeTab === "groups" ? () => setShowCreateForm(true) : () => setShowCreateTask(true)}
-          >
-            <Plus size={20} />
-            {activeTab === "groups" ? "Crear grupo" : "Crear tarea"}
-          </Button>
+          {(activeTab === "groups" ? canCreateGroups : canCreateTasks) && (
+            <Button
+              onClick={activeTab === "groups" ? () => setShowCreateForm(true) : () => setShowCreateTask(true)}
+            >
+              <Plus size={20} />
+              {activeTab === "groups" ? "Crear grupo" : "Crear tarea"}
+            </Button>
+          )}
         </div>
 
       <div className={styles.tabsContainer}>
@@ -188,12 +195,12 @@ export default function GroupsPage() {
         {activeTab === "groups" && (
           loading ? <LoadingState label="Cargando los grupos…" shape="cards" />
             : loadError ? <ErrorState title="No se pudieron cargar los grupos." detail={loadError} onRetry={fetchGroups} />
-              : <GroupGrid groups={groups} onDelete={handleDeleteGroup} />
+              : <GroupGrid groups={groups} canCreate={canCreateGroups} onDelete={handleDeleteGroup} />
         )}
         {activeTab === "tasks" && (
           tasksLoading ? <LoadingState label="Cargando las tareas…" shape="cards" />
             : tasksError ? <ErrorState title="No se pudieron cargar las tareas." detail={tasksError} onRetry={fetchTasks} />
-              : <TaskGrid tasks={tasks} onDelete={handleDeleteTask} />
+              : <TaskGrid tasks={tasks} canCreate={canCreateTasks} onDelete={handleDeleteTask} />
         )}
       </div>
 

@@ -9,14 +9,15 @@ import styles from './groups.module.css';
 
 interface GroupGridProps {
   groups: GroupDto[];
+  canCreate: boolean;
   onDelete: (id: number) => void;
 }
 
-export default function GroupGrid({ groups, onDelete }: GroupGridProps) {
+export default function GroupGrid({ groups, canCreate, onDelete }: GroupGridProps) {
   const canManageGroup = useCanManageGroup();
 
   if (groups.length === 0) {
-    return <EmptyState icon={<Users size={24} />} title="Aún no hay grupos" description="Creá un grupo para organizar personas y colaborar en tareas." />;
+    return <EmptyState icon={<Users size={24} />} title="Aún no hay grupos" description={canCreate ? "Creá un grupo para organizar personas y colaborar en tareas." : "Los grupos aparecen acá cuando te agregan a uno."} />;
   }
 
   return (
