@@ -11,18 +11,21 @@ export function useStore() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<FilterType>("best_rated");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedDockerImages, setSelectedDockerImages] = useState<string[]>([]);
   const [isDockerFilterOpen, setIsDockerFilterOpen] = useState(false);
   const [showPending, setShowPending] = useState(false);
 
   const fetchRepositories = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const repositories = await RepositoryService.getRepositories();
       setStoreItems(repositories.filter((repository) => repository.state === "approved"));
       setOnHoldStoreItems(repositories.filter((repository) => repository.state === "pending"));
     } catch (error) {
       console.error("Error al cargar las aplicaciones:", error);
+      setLoadError(error instanceof Error ? error.message : "Error desconocido.");
     } finally {
       setLoading(false);
     }
@@ -104,13 +107,9 @@ export function useStore() {
   }, [router]);
 
   const handleApprove = useCallback(async (appId: number) => {
-    try {
-      const updatedItem = await RepositoryService.approveRepository(appId.toString());
-      setOnHoldStoreItems((currentItems) => currentItems.filter((item) => item.id !== appId));
-      setStoreItems((currentItems) => [...currentItems, updatedItem]);
-    } catch (error) {
-      console.error("Error approving repository:", error);
-    }
+    const updatedItem = await RepositoryService.approveRepository(appId.toString());
+    setOnHoldStoreItems((currentItems) => currentItems.filter((item) => item.id !== appId));
+    setStoreItems((currentItems) => [...currentItems, updatedItem]);
   }, []);
 
   const handleReject = useCallback(async (appId: number, message: string) => {
@@ -127,6 +126,7 @@ export function useStore() {
   return {
     allDockerImages,
     displayedItems,
+    fetchRepositories,
     filterType,
     handleApprove,
     handleDownload,
@@ -136,6 +136,7 @@ export function useStore() {
     handleViewDetails,
     handleVote,
     isDockerFilterOpen,
+    loadError,
     loading,
     pendingCount: onHoldStoreItems.length,
     searchTerm,

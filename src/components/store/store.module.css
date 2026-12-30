@@ -312,15 +312,6 @@
 .activeUp { background-color: #f0fdf4 !important; }
 .activeDown { background-color: #fef2f2 !important; }
 
-.noResults {
-  color: #94a3b8;
-  font-style: italic;
-  font-size: 1.1rem;
-  text-align: center;
-  grid-column: 1 / -1;
-  padding: 40px 0;
-}
-
 /* --- Contenedor de la Tarjeta Moderna --- */
 .modernCard {
   background-color: #ffffff;

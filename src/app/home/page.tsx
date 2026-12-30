@@ -3,20 +3,15 @@ import { useApps } from "@/hooks/useApps";
 import NavBar from "@/components/layout/NavBar";
 import Dashboard from "@/components/apps/Dashboard";
 import EmptyHomeDashboard from "@/components/apps/EmptyHomeDashboard";
-import Loader from "@/components/ui/Loader";
+import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import styles from "./home.module.css";
 
 export default function HomePage() {
-  const { apps, loading, refreshApps, removeApp } = useApps();
+  const { apps, loading, error, refreshApps, removeApp } = useApps();
 
   const render = () => {
-    if (loading) {
-      return (
-          <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
-            <Loader loading={loading} width={50} height={50} />
-          </div>
-        );
-    }
+    if (loading) return <LoadingState label="Cargando tus aplicaciones…" />;
+    if (error && apps.length === 0) return <ErrorState title={error} onRetry={refreshApps} />;
 
     if (apps.length === 0) {
       return (

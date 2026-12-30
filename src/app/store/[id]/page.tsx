@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, X } from "lucide-react";
-import Loader from "@/components/ui/Loader";
+import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
+import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 import NavBar from "@/components/layout/NavBar";
 import { RequirePermission } from "@/components/layout/RequirePermission";
 import { RepositoryService } from "@/lib/api/repositoryService";
@@ -30,6 +31,7 @@ export default function StoreItemDetail() {
   const [app, setApp] = useState<PublishedAppDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { alertState, showAlert, handleCloseAlert } = useAlert();
   const [actionLoading, setActionLoading] = useState(false);
   const [showRejectionForm, setShowRejectionForm] = useState(false);
 
@@ -37,6 +39,7 @@ export default function StoreItemDetail() {
     if (!params?.id) return;
     try {
       setLoading(true);
+      setError("");
       const [repositoryData, appData] = await Promise.all([
         RepositoryService.getRepository(params.id),
         RepositoryService.getRepositoryApp(params.id),
@@ -69,7 +72,8 @@ export default function StoreItemDetail() {
     } catch (requestError) {
       console.error(`Error al ${action === "approve" ? "aprobar" : "rechazar"} el repositorio:`, requestError);
       if (action === "approve") {
-        setError("No se pudo actualizar el estado del repositorio.");
+        showAlert(requestError instanceof Error ? requestError.message : "Inténtalo de nuevo.", "error", "No se pudo aprobar la publicación");
+        return;
       }
       throw requestError;
     } finally {
@@ -77,16 +81,18 @@ export default function StoreItemDetail() {
     }
   };
 
-  if (loading) return (
-    <NavBar>
-      <main className={styles.detailPage}>
-        <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
-          <Loader loading={loading} width={50} height={50} />
-        </div>
-      </main>
-    </NavBar>
-  );
-  if (error || !repository || !app) return <NavBar><main className={styles.detailPage}>{error || "Detalle no disponible."}</main></NavBar>;
+  if (loading) return <NavBar><LoadingState label="Cargando la publicación…" /></NavBar>;
+  if (error || !repository || !app) {
+    return (
+      <NavBar>
+        <main className={styles.detailPage}>
+          <ErrorState title={error || "Detalle no disponible."} onRetry={loadDetails}>
+            <Button variant="secondary" size="sm" onClick={() => router.push("/store")}>Volver al repositorio</Button>
+          </ErrorState>
+        </main>
+      </NavBar>
+    );
+  }
 
   return (
     <NavBar>
@@ -179,6 +185,7 @@ export default function StoreItemDetail() {
             isLoading={actionLoading}
           />
         )}
+        <AlertSnackbar alertState={alertState} handleCloseAlert={handleCloseAlert} />
       </main>
     </NavBar>
   );

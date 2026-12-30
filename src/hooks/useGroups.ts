@@ -8,6 +8,7 @@ export function useGroups() {
   const [selectedGroup, setSelectedGroup] = useState<GroupDtoDetails | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const groupMembers = useMemo(
     () => selectedGroup?.user_groups.map((relation) => relation.user) ?? [],
@@ -18,12 +19,14 @@ export function useGroups() {
   const fetchGroups = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setLoadError(null);
     try {
       const data = await GroupService.getGroupsForUser();
       setGroups(data);
       return data;
     } catch (requestError) {
       setError('Error al cargar los grupos');
+      setLoadError(requestError instanceof Error ? requestError.message : 'Error desconocido.');
       console.error('Error loading groups:', requestError);
       return [];
     } finally {
@@ -119,6 +122,7 @@ export function useGroups() {
     groupMembers,
     groupTasks,
     groups,
+    loadError,
     loading,
     selectedGroup,
     setSelectedGroup,

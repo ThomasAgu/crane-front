@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { RolesDto } from '@/lib/dto/RolesDto';
 import { PermissionDto } from '@/lib/dto/PermissionDto';
 import { RoleService } from '@/lib/api/roleService';
@@ -9,35 +9,36 @@ import { PlusIcon, TrashIcon } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { CustomSelect } from './CustomSelect';
 import Button from "@/components/ui/Button";
+import type { AlertSeverity } from "@/components/ui/AlertSnackbar";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import styles from './users.module.css';
 
 interface Props {
   roles: RolesDto[];
+  onShowAlert: (message: string, severity: AlertSeverity, title?: string) => void;
 }
 
-export const RolePermissionsTable = ({ roles }: Props) => {
+export const RolePermissionsTable = ({ roles, onShowAlert }: Props) => {
   const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null);
   const { refreshPermissions } = usePermissions();
   const [allPermissions, setAllPermissions] = useState<PermissionDto[]>([]);
   const [rolePermissions, setRolePermissions] = useState<PermissionDto[]>([]);
   const [loadingPermissions, setLoadingPermissions] = useState(false);
-
-  const fetchAllPermissions = async () => {
-    try {
-      const perms = await PermissionService.getAll();
-      setAllPermissions(perms);
-    } catch (err) {
-      console.error('Error al obtener todos los permisos:', err);
-    }
-  };
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchRolePermissions = async (roleId: number) => {
+    setRolePermissions(await RoleService.getPermissionsRoles(roleId));
+  };
+
+  const loadRole = async (roleId: number) => {
+    setLoadingPermissions(true);
+    setLoadError(null);
     try {
-      setLoadingPermissions(true);
-      const perms = await RoleService.getPermissionsRoles(roleId);
-      setRolePermissions(perms);
+      setAllPermissions(await PermissionService.getAll());
+      await fetchRolePermissions(roleId);
     } catch (err) {
       console.error('Error al obtener permisos del rol:', err);
+      setLoadError(err instanceof Error ? err.message : 'Error desconocido.');
     } finally {
       setLoadingPermissions(false);
     }
@@ -45,7 +46,8 @@ export const RolePermissionsTable = ({ roles }: Props) => {
 
   const handleSelectRole = (roleId: number) => {
     setSelectedRoleId(roleId);
-    fetchRolePermissions(roleId);
+    setRolePermissions([]);
+    void loadRole(roleId);
   };
 
   const addPermission = async (permissionId: number) => {
@@ -56,6 +58,7 @@ export const RolePermissionsTable = ({ roles }: Props) => {
       await fetchRolePermissions(selectedRoleId);
     } catch (err) {
       console.error('Error al agregar permiso:', err);
+      onShowAlert(err instanceof Error ? err.message : 'Inténtalo de nuevo.', 'error', 'No se pudo agregar el permiso');
     }
   };
 
@@ -67,6 +70,7 @@ export const RolePermissionsTable = ({ roles }: Props) => {
       await fetchRolePermissions(selectedRoleId);
     } catch (err) {
       console.error('Error al quitar permiso:', err);
+      onShowAlert(err instanceof Error ? err.message : 'Inténtalo de nuevo.', 'error', 'No se pudo quitar el permiso');
     }
   };
 
@@ -74,14 +78,12 @@ export const RolePermissionsTable = ({ roles }: Props) => {
     try {
       await PermissionService.save();
       await refreshPermissions();
+      onShowAlert('Los permisos ya están en uso.', 'success', 'Permisos actualizados');
     } catch (err) {
-      console.error('❌ Error al actualizar permisos:', err);
+      console.error('Error al actualizar permisos:', err);
+      onShowAlert(err instanceof Error ? err.message : 'Inténtalo de nuevo.', 'error', 'No se pudieron actualizar los permisos');
     }
   };
-
-  useEffect(() => {
-    fetchAllPermissions();
-  }, []);
 
   const unassignedPermissions = allPermissions.filter(
     (p) => !rolePermissions.some((rp) => rp.id === p.id)
@@ -103,7 +105,13 @@ export const RolePermissionsTable = ({ roles }: Props) => {
         />
       </div>
 
-      {selectedRoleId && (
+      {!selectedRoleId ? (
+        <EmptyState title="Selecciona un rol para gestionar sus permisos" />
+      ) : loadError ? (
+        <ErrorState title="No se pudieron cargar los permisos." detail={loadError} onRetry={() => loadRole(selectedRoleId)} />
+      ) : loadingPermissions && rolePermissions.length === 0 ? (
+        <LoadingState label="Cargando los permisos…" />
+      ) : (
         <div className={styles.permissionsGrid}>
           <div className={styles.permissionsColumn}>
             <h3 className={styles.permissionsColumnTitle}>Disponibles</h3>
@@ -155,9 +163,6 @@ export const RolePermissionsTable = ({ roles }: Props) => {
         </div>
       )}
 
-      {!selectedRoleId && (
-        <div className={styles.emptyPermissionsState}>Selecciona un rol para gestionar sus permisos.</div>
-      )}
     </div>
   );
 };

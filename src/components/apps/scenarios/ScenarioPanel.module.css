@@ -282,15 +282,6 @@
   font-weight: 600;
 }
 
-.emptyState {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 140px;
-  color: var(--muted);
-}
-
 .errorBanner {
   display: flex;
   flex-wrap: wrap;

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { LoaderCircle, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { useScenarioCatalog, useScenarioExecution } from "@/hooks/useScenarios";
 import type { AppDto } from "@/lib/dto/AppDto";
 import type { ScenarioDto } from "@/lib/dto/ScenarioDto";
@@ -14,6 +14,7 @@ import ScenarioPicker from "./ScenarioPicker";
 import ScenarioProgress from "./ScenarioProgress";
 import ScenarioReport from "./ScenarioReport";
 import Button from "@/components/ui/Button";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import styles from "./ScenarioPanel.module.css";
 
 export default function ScenarioPanel({ app }: { app: AppDto }) {
@@ -110,14 +111,11 @@ export default function ScenarioPanel({ app }: { app: AppDto }) {
       </header>
 
       {loading ? (
-        <p className={styles.emptyState} role="status"><LoaderCircle className={styles.spinner} size={20} aria-hidden="true" /> Cargando escenarios…</p>
+        <LoadingState label="Cargando escenarios…" />
       ) : catalogError ? (
-        <div className={styles.errorBanner} role="alert">
-          <p><strong>No se pudieron cargar los escenarios.</strong> {catalogError}</p>
-          <Button variant="secondary" onClick={reload}>Reintentar</Button>
-        </div>
+        <ErrorState title="No se pudieron cargar los escenarios." detail={catalogError} onRetry={reload} />
       ) : scenarios.length === 0 ? (
-        <p className={styles.emptyState}>No hay escenarios disponibles.</p>
+        <EmptyState title="No hay escenarios disponibles." />
       ) : (
         <form className={styles.form} noValidate onSubmit={handleSubmit}>
           <ScenarioPicker scenarios={scenarios} selectedId={scenario?.id} onSelect={changeScenario} />

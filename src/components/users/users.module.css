@@ -375,13 +375,6 @@
   color: #64748b;
 }
 
-.emptyPermissionsState {
-  padding: 28px 22px 32px;
-  color: #64748b;
-  font-size: 0.96rem;
-  text-align: center;
-}
-
 @media (max-width: 1024px) {
   .page {
     padding: 28px 16px 36px;
