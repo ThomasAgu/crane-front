@@ -202,9 +202,32 @@ describe("páginas", () => {
     open(<StorePage />);
     expect(await screen.findByText("catalogo")).toBeInTheDocument();
     expect(screen.queryByText("en-revision")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /Imágenes/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Tecnologías/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "nginx" }));
     await userEvent.click(await screen.findByRole("button", { name: /pendientes/i }));
     expect(screen.getByText("en-revision")).toBeInTheDocument();
+  });
+
+  it("repositorio: acciones de una publicación", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const calls = open(<StorePage />, { "POST /repository/5/favourite": { ...repository, is_favourite: true, favourites: 2 }, "DELETE /repository/5": {} });
+    await userEvent.click(await screen.findByRole("button", { name: "Mis favoritos" }));
+    expect(screen.getByText("Todavía no guardaste favoritos")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Quitar los filtros" }));
+    const save = screen.getByRole("button", { name: /^Guardar catalogo en favoritos/ });
+    await userEvent.click(save);
+    await waitFor(() => expect(save).toHaveAccessibleName(/2 en total/));
+    expect(save).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Votar a favor" }));
+    expect(await screen.findByText("No se pudo guardar tu voto")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Descargar catalogo" }));
+    expect(await screen.findByText("No se pudo descargar la publicación")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Más acciones para catalogo" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Eliminar del repositorio" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }));
+    expect(await screen.findByText("Repositorio eliminado")).toBeInTheDocument();
+    expect(calls.some(({ request }) => request === "DELETE /repository/5")).toBe(true);
+    expect(screen.queryByText("catalogo")).not.toBeInTheDocument();
   });
 
   it("detalle de una publicación pendiente", async () => {

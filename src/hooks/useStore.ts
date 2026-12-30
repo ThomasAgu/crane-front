@@ -2,14 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RepositoryService } from "@/lib/api/repositoryService";
 import type { onHoldRepositoryDto, RepositoryDto } from "@/lib/dto/RepositoryDto";
-import type { FilterType } from "@/lib/types/FilterType";
+import type { SortType } from "@/lib/types/SortType";
+import { parseApiDate } from "@/lib/dates";
 
 export function useStore() {
   const router = useRouter();
   const [storeItems, setStoreItems] = useState<RepositoryDto[]>([]);
   const [onHoldStoreItems, setOnHoldStoreItems] = useState<onHoldRepositoryDto[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterType, setFilterType] = useState<FilterType>("best_rated");
+  const [sort, setSort] = useState<SortType>("best_rated");
+  const [onlyFavourites, setOnlyFavourites] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedDockerImages, setSelectedDockerImages] = useState<string[]>([]);
@@ -53,7 +55,7 @@ export function useStore() {
     }
 
     let filtered = storeItems.filter((item) =>
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()),
+      item.name.toLowerCase().includes(searchTerm.toLowerCase()) && (!onlyFavourites || item.is_favourite),
     );
 
     if (selectedDockerImages.length > 0) {
@@ -63,7 +65,7 @@ export function useStore() {
       });
     }
 
-    switch (filterType) {
+    switch (sort) {
       case "best_rated":
         filtered.sort((a, b) => b.votes - a.votes);
         break;
@@ -73,10 +75,13 @@ export function useStore() {
       case "downloads":
         filtered.sort((a, b) => b.downloads - a.downloads);
         break;
+      case "newest":
+        filtered.sort((a, b) => parseApiDate(b.created_at).getTime() - parseApiDate(a.created_at).getTime() || b.id - a.id);
+        break;
     }
 
     return filtered;
-  }, [filterType, onHoldStoreItems, searchTerm, selectedDockerImages, showPending, storeItems]);
+  }, [onHoldStoreItems, onlyFavourites, searchTerm, selectedDockerImages, showPending, sort, storeItems]);
 
   const updateItemInList = useCallback((updatedItem: RepositoryDto) => {
     setStoreItems((currentItems) =>
@@ -84,17 +89,33 @@ export function useStore() {
     );
   }, []);
 
-  const handleVote = useCallback(async (appId: number, type: "up" | "down") => {
-    const updatedItem = type === "up"
-      ? await RepositoryService.voteUpRepository(appId.toString())
-      : await RepositoryService.voteDownRepository(appId.toString());
-    updateItemInList(updatedItem);
-  }, [updateItemInList]);
+  /** Muestra el cambio antes de que responda la API, y lo deshace si falla. */
+  const updateOptimistically = useCallback(async (
+    id: number, change: (item: RepositoryDto) => Partial<RepositoryDto>, request: () => Promise<RepositoryDto>,
+  ) => {
+    const previous = storeItems.find((item) => item.id === id);
+    if (!previous) return;
+    updateItemInList({ ...previous, ...change(previous) });
+    try {
+      updateItemInList(await request());
+    } catch (error) {
+      updateItemInList(previous);
+      throw error;
+    }
+  }, [storeItems, updateItemInList]);
 
-  const handleToggleFavorite = useCallback(async (appId: number) => {
-    const updatedItem = await RepositoryService.favouriteRepository(appId.toString());
-    updateItemInList(updatedItem);
-  }, [updateItemInList]);
+  const handleVote = useCallback((appId: number, type: "up" | "down") => updateOptimistically(appId, (item) => {
+    const current = Number(item.is_voted_positive ?? false) - Number(item.is_voted_negative ?? false);
+    const chosen = type === "up" ? 1 : -1;
+    const next = current === chosen ? 0 : chosen;
+    return { votes: item.votes + next - current, is_voted_positive: next === 1, is_voted_negative: next === -1 };
+  }, () => type === "up"
+    ? RepositoryService.voteUpRepository(appId.toString())
+    : RepositoryService.voteDownRepository(appId.toString())), [updateOptimistically]);
+
+  const handleToggleFavorite = useCallback((appId: number) => updateOptimistically(appId, (item) => ({
+    is_favourite: !item.is_favourite, favourites: item.favourites + (item.is_favourite ? -1 : 1),
+  }), () => RepositoryService.favouriteRepository(appId.toString())), [updateOptimistically]);
 
   const handleDownload = useCallback(async (appId: number) => {
     const updatedItem = await RepositoryService.downloadRepository(appId.toString());
@@ -127,7 +148,7 @@ export function useStore() {
     allDockerImages,
     displayedItems,
     fetchRepositories,
-    filterType,
+    onlyFavourites,
     handleApprove,
     handleDownload,
     handleDeleteRepository,
@@ -141,11 +162,13 @@ export function useStore() {
     pendingCount: onHoldStoreItems.length,
     searchTerm,
     selectedDockerImages,
-    setFilterType,
+    setOnlyFavourites,
     setIsDockerFilterOpen,
     setSearchTerm,
     setSelectedDockerImages,
     setShowPending,
+    setSort,
     showPending,
+    sort,
   };
 }
