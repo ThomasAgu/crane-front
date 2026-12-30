@@ -1,3 +1,4 @@
+import { dockerDefaults } from "./DockerDefaults";
 import { beforeEach, describe, expect, it, test, vi } from "vitest";
 import type { Edge, Node } from "reactflow";
 import type { AlertDto } from "@/lib/dto/AlertDto";
@@ -164,5 +165,11 @@ describe("búsqueda en Docker Hub", () => {
     expect(calls).toHaveLength(0);
     await expect(searchDockerImages("node")).resolves.toEqual([]);
     await expect(getImageDetails("node")).resolves.toBeNull();
+  });
+});
+
+describe("valores por defecto de las imágenes", () => {
+  it.each(Object.entries(dockerDefaults))("%s no monta carpetas de la computadora", (_image, { volumes = [] }) => {
+    for (const volume of volumes) expect(volume).toMatch(/^\/[^:]+$/);
   });
 });
