@@ -36,7 +36,8 @@ const AppDetailView: FC = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const [appStatus, setAppStatus] = useState<string>(status === 'Running' ? "Activo": "Inactivo");
+  const [appStatus, setAppStatus] = useState<string>(status === 'Running' || status === 'Isolated' ? "Activo": "Inactivo");
+  const [isolated, setIsolated] = useState(status === 'Isolated');
   const [app, setApp] = useState<AppDto>({} as AppDto);
   const [logs, setLogs] = useState<string>("");
   const [logsError, setLogsError] = useState<string | null>(null);
@@ -119,10 +120,12 @@ const AppDetailView: FC = () => {
     try {
       if (action === "start") {
         await AppService.start(appId);
+        setIsolated(false);
         setAppStatus("Activo");
       }
       if (action === "stop") {
         await AppService.stop(appId);
+        setIsolated(false);
         setAppStatus("Inactivo");
       }
       if (action === "restart") await AppService.restart(appId);
@@ -186,12 +189,13 @@ const AppDetailView: FC = () => {
         <AppBase
           app={app}
           appStatus={appStatus}
+          isolated={isolated}
           onAppAction={onAppAction}
           onOpenLaboratory={() => router.push(`/laboratory?appId=${app.id}`)}
           onDeleteRequest={() => setDeleteModalOpen(true)}
         />
         <div key={activeTab} className="enter">
-          {activeTab === "general" && <GeneralPanel app={app} appStatus={appStatus} />}
+          {activeTab === "general" && <GeneralPanel app={app} appStatus={appStatus} isolated={isolated} />}
           {activeTab === "stats" && <StatsPanel appId={appId} appStatus={appStatus} />}
           {activeTab === "logs" && (
             <LogsPanel

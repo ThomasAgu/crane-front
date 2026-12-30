@@ -14,6 +14,7 @@ import {
   LayoutTemplate,
   FlaskConical,
   AppWindow,
+  PlugZap,
 } from 'lucide-react'
 import { AppService } from '@/lib/api/appService'
 import { RepositoryService } from '@/lib/api/repositoryService'
@@ -34,6 +35,7 @@ interface DashboardItemProps {
 export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItemProps) {
   const router = useRouter();
   const [active, setActive] = useState(app.status !== 'Stopped');
+  const [isolated, setIsolated] = useState(app.status === 'Isolated');
   const [loading, setLoading] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
   const [uploadModal, setUploadModal] = useState(false);
@@ -60,6 +62,7 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
     try {
       await action(String(app.id))
       setActive(isActive)
+      setIsolated(false)
       onUpdate()
       showAlert(message, "success", title);
     } catch (error) {
@@ -74,7 +77,11 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
   }
 
   const handleStart = (e: React.MouseEvent<HTMLButtonElement>) =>
-    runAction(e, AppService.start, true, "La aplicación se inició.", "Aplicación iniciada");
+    runAction(
+      e, AppService.start, true,
+      isolated ? "La aplicación volvió a la red." : "La aplicación se inició.",
+      isolated ? "Aplicación reconectada" : "Aplicación iniciada"
+    );
 
   const handleStop = (e: React.MouseEvent<HTMLButtonElement>) =>
     runAction(e, AppService.stop, false, "La aplicación se detuvo.", "Aplicación detenida");
@@ -179,7 +186,7 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
           </div>
         </div>
 
-        <ActiveBadge active={active} />
+        <ActiveBadge active={active} isolated={isolated} />
       </div>
 
       <dl className={style.metadata}>
@@ -220,7 +227,13 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
       </div>
 
       <div className={style.actions}>
-        {!isTemplate && (
+        {!isTemplate && isolated && (
+          <Button variant="secondary" iconOnly onClick={handleStart} title="Reconectar" aria-label="Reconectar">
+            <PlugZap size={20} />
+          </Button>
+        )}
+
+        {!isTemplate && !isolated && (
           active ? (
             <>
               <Button

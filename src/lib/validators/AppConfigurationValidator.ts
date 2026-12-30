@@ -1,6 +1,7 @@
 import type { AlertCreateDto } from "@/lib/dto/AlertDto";
 import type { CreateAppDto } from "@/lib/dto/AppDto";
 import type { NetworkDto, ServiceDto, VolumeDto } from "@/lib/dto/ServiceDto";
+import { resourcesProblem } from "@/lib/editor/resources";
 import { PathValidator } from "./PathValidator";
 import { isValidPortList, portsValidator } from "./PortsValidator";
 
@@ -191,6 +192,11 @@ export const validateAppConfiguration = (
     );
     if (environmentIssue) {
       return { valid: false, issue: environmentIssue };
+    }
+
+    const problem = resourcesProblem(service.resources);
+    if (problem) {
+      return { valid: false, issue: { message: problem, title: "Recursos inválidos", field: "service-resources", serviceIndex } };
     }
 
     for (const volume of service.volumes ?? []) {

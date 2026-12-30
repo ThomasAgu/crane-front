@@ -8,8 +8,20 @@ export interface ServiceDto {
   labels?: string[]
   environment?: Record<string, string>
   restart_policy?: string;
+  resources?: ResourcesDto | null
   startupScripts?: StartupScript[]
   startup_scripts?: StartupScript[]
+}
+
+interface ResourceLimitsDto {
+  cpus?: string | null
+  memory?: string | null
+}
+
+export interface ResourcesDto {
+  limits?: ResourceLimitsDto | null
+  /** Hasta dónde puede subir los límites una alerta. */
+  max?: ResourceLimitsDto | null
 }
 
 export interface VolumeDto {

@@ -100,6 +100,7 @@ describe("configuración de la aplicación", () => {
       { field: "service-environment-0-key", serviceIndex: 0, environmentIndex: 0 },
     ],
     ["puerto inválido", { services: [service({ ports: ["80:80"] })] }, { field: "service-ports", serviceIndex: 0 }],
+    ["recursos inválidos", { services: [service({ resources: { max: { cpus: "1" } } })] }, { field: "service-resources", serviceIndex: 0 }],
     ["una carpeta de la computadora", { services: [service({ volumes: ["/home:/data"] })] }, { field: "service-volume" }],
     ["volumen inválido", { services: [service({ volumes: ["data"] })] }, { field: "service-volume" }],
     ["red sin nombre", { services: [service({ networks: [{ name: " " }] })] }, { field: "network-name" }],
