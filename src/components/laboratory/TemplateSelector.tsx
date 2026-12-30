@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import styles from "./TemplateSelector.module.css";
+import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
+import { EmptyState } from "@/components/ui/ScreenState";
 import TemplateItem from "./TemplateItem";
 import { Columns3Cog } from "lucide-react";
 import { AppDto } from "@/lib/dto/AppDto";
@@ -118,12 +120,9 @@ const TemplateSelector: React.FC<TemplateSelectorProps> = ({
               ))}
             </div>
           ) : (
-            <div className={styles.emptyState}>
-              <p>Aún no tienes proyectos guardados.</p>
-              <button type="button" onClick={() => setAppsTab(false)}>
-                Explorar plantillas
-              </button>
-            </div>
+            <EmptyState title="Aún no tienes proyectos guardados">
+              <Button variant="secondary" size="sm" onClick={() => setAppsTab(false)}>Explorar plantillas</Button>
+            </EmptyState>
           )
         ) : (
           <div className={styles.grid}>

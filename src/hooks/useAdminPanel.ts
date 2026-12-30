@@ -11,6 +11,8 @@ export function useAdminPanel(showAlert: ShowAlert) {
   const [roles, setRoles] = useState<RolesDto[]>([]);
   const [users, setUsers] = useState<UserDataDto[]>([]);
   const [newRole, setNewRole] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchRoles = useCallback(async () => {
     try {
@@ -30,10 +32,23 @@ export function useAdminPanel(showAlert: ShowAlert) {
     }
   }, []);
 
+  const loadPanel = useCallback(async () => {
+    setLoadError(null);
+    try {
+      const [loadedRoles, loadedUsers] = await Promise.all([RoleService.getAll(), UserService.getAll()]);
+      setRoles(loadedRoles);
+      setUsers(loadedUsers);
+    } catch (error) {
+      console.error("Error al cargar la administración:", error);
+      setLoadError(error instanceof Error ? error.message : "Error desconocido.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    void fetchRoles();
-    void fetchUsers();
-  }, [fetchRoles, fetchUsers]);
+    void loadPanel();
+  }, [loadPanel]);
 
   const handleCreateRole = useCallback(async () => {
     const roleName = newRole.trim();
@@ -51,6 +66,7 @@ export function useAdminPanel(showAlert: ShowAlert) {
       await fetchRoles();
     } catch (error) {
       console.error("Error al crear rol:", error);
+      showAlert(error instanceof Error ? error.message : "Inténtalo de nuevo.", "error", "No se pudo crear el rol");
     }
   }, [fetchRoles, newRole, roles, showAlert]);
 
@@ -69,6 +85,7 @@ export function useAdminPanel(showAlert: ShowAlert) {
     try {
       await RoleService.delete(roleId);
       setRoles((currentRoles) => currentRoles.filter((role) => role.id !== roleId));
+      showAlert("El rol ha sido eliminado.", "success", "Rol eliminado");
     } catch (error) {
       console.error("Error al eliminar rol:", error);
       showAlert("No se pudo eliminar el rol.", "error", "Error");
@@ -81,6 +98,9 @@ export function useAdminPanel(showAlert: ShowAlert) {
     fetchUsers,
     handleCreateRole,
     handleDeleteRole,
+    loadError,
+    loadPanel,
+    loading,
     newRole,
     roles,
     setNewRole,

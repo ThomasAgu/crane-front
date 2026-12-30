@@ -8,7 +8,7 @@ import { useCanManageGroup } from '@/hooks/useCanManageGroup';
 import { ArrowLeft, Users, CalendarDays } from 'lucide-react';
 import GroupMemberManager from './GroupMemberManager';
 import GroupTaskManager from './GroupTaskManager';
-import Loader from '@/components/ui/Loader';
+import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import styles from './GroupDetail.module.css';
 import { AlertSnackbar } from '@/components/ui/AlertSnackbar';
 import Button from "@/components/ui/Button";
@@ -111,24 +111,13 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
     });
   };
 
-  if (loading) {
-    return (
-      <div className={styles.detailLoading}>
-        <Loader />
-        <span>Cargando grupo...</span>
-      </div>
-    );
-  }
+  if (loading && String(group?.id) !== groupId) return <LoadingState label="Cargando el grupo…" />;
 
-  if (error || !group) {
+  if (!group) {
     return (
-      <div className={styles.detailError}>
-        <p>{error || 'Grupo no encontrado'}</p>
-        <Button variant="secondary" size="sm" className="mb-5" onClick={() => router.back()}>
-          <ArrowLeft size={20} />
-          Volver
-        </Button>
-      </div>
+      <ErrorState title={error || 'Grupo no encontrado'} onRetry={() => fetchGroup(groupId)}>
+        <Button variant="secondary" size="sm" onClick={() => router.back()}>Volver</Button>
+      </ErrorState>
     );
   }
 

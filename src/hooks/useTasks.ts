@@ -5,15 +5,18 @@ import type { TaskCreateDto, TaskDto } from '@/lib/dto/TaskDto';
 export function useTasks() {
   const [tasks, setTasks] = useState<TaskDto[]>([]);
   const [tasksLoading, setTasksLoading] = useState(false);
+  const [tasksError, setTasksError] = useState<string | null>(null);
 
   const fetchTasks = useCallback(async () => {
     setTasksLoading(true);
+    setTasksError(null);
     try {
       const data = await TaskService.getTasks();
       setTasks(data);
       return data;
     } catch (requestError) {
       console.error('Error loading tasks:', requestError);
+      setTasksError(requestError instanceof Error ? requestError.message : 'Error desconocido.');
       return [];
     } finally {
       setTasksLoading(false);
@@ -32,5 +35,5 @@ export function useTasks() {
     setTasks((currentTasks) => currentTasks.filter((task) => task.id !== taskId));
   }, []);
 
-  return { createTask, deleteTask, fetchTasks, tasks, tasksLoading };
+  return { createTask, deleteTask, fetchTasks, tasks, tasksError, tasksLoading };
 }

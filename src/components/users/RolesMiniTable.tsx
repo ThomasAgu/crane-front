@@ -1,5 +1,4 @@
 import { RolesDto } from "@/lib/dto/RolesDto";
-import type { AlertSeverity } from "@/components/ui/AlertSnackbar";
 import Button from "@/components/ui/Button";
 import styles from "./users.module.css";
 
@@ -7,10 +6,9 @@ interface RolesMiniTableProps {
   roles: RolesDto[];
   onDelete: (id: number) => void;
   canDelete: (id: number) => boolean;
-  onShowAlert?: (message: string, severity: AlertSeverity, title?: string) => void;
 }
 
-export const RolesMiniTable: React.FC<RolesMiniTableProps> = ({ roles, onDelete, canDelete, onShowAlert }) => {
+export const RolesMiniTable: React.FC<RolesMiniTableProps> = ({ roles, onDelete, canDelete }) => {
   return (
     <table className={styles.roleTable}>
       <thead>
@@ -26,11 +24,7 @@ export const RolesMiniTable: React.FC<RolesMiniTableProps> = ({ roles, onDelete,
             <td className={`${styles.roleTableCell} ${styles.roleTableAction}`}>
               <Button
                 variant="dangerSubtle" size="sm"
-                onClick={() => {
-                  if (!canDelete(role.id)) return;
-                  onDelete(role.id);
-                  onShowAlert?.("El rol ha sido eliminado exitosamente.", "error", "Rol Eliminado");
-                }}
+                onClick={() => onDelete(role.id)}
                 disabled={!canDelete(role.id)}
               >
                 {canDelete(role.id) ? "Eliminar" : role.built_in ? "Built-in" : "En uso"}

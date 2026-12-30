@@ -1,12 +1,15 @@
 import React, { FC, useEffect, useRef } from "react";
 import Ansi from "ansi-to-react";
+import { ErrorState } from "@/components/ui/ScreenState";
 
 type Props = {
   logs: string;
   appStatus: string;
+  error?: string | null;
+  onRetry?: () => unknown;
 };
 
-const LogsPanel: FC<Props> = ({ logs, appStatus }) => {
+const LogsPanel: FC<Props> = ({ logs, appStatus, error, onRetry }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,6 +31,7 @@ const LogsPanel: FC<Props> = ({ logs, appStatus }) => {
         </h3>
       </div>
 
+      {error && !logs && appStatus === "Activo" ? <ErrorState title="No se pudieron cargar los logs." detail={error} onRetry={onRetry} /> : (
       <div
         ref={scrollRef}
         className="max-h-[60vh] overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200"
@@ -40,7 +44,8 @@ const LogsPanel: FC<Props> = ({ logs, appStatus }) => {
           </span>
         )}
       </div>
-      
+      )}
+
       <div className="text-right text-[10px] text-slate-400">
         {appStatus === "Activo" ? "Actualización en vivo cada 2 segundos" : "Actualización en vivo desactivada"}
       </div>

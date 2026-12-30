@@ -44,25 +44,25 @@ export const KPICard: FC<KPICardProps> = ({ title, value, stats, color, loading 
       <div className="mt-auto grid grid-cols-3 gap-2 border-t border-slate-100 pt-4">
         {stats.min !== undefined && (
           <div className="flex min-w-0 flex-col">
-            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Mínimo</span>
-            <span className="mt-1 truncate text-sm font-semibold text-slate-700" title={stats.min.toFixed(2)}>
-              {stats.min.toFixed(2)}
+            <span className="text-[10px] font-medium uppercase text-slate-500">Mín.</span>
+            <span className="mt-1 text-sm font-semibold text-slate-700" title={stats.min.toFixed(2)}>
+              {stats.min.toFixed(1)}
             </span>
           </div>
         )}
         {stats.avg !== undefined && (
           <div className="flex min-w-0 flex-col">
-            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Promedio</span>
-            <span className="mt-1 truncate text-sm font-semibold text-slate-700" title={stats.avg.toFixed(2)}>
-              {stats.avg.toFixed(2)}
+            <span className="text-[10px] font-medium uppercase text-slate-500">Prom.</span>
+            <span className="mt-1 text-sm font-semibold text-slate-700" title={stats.avg.toFixed(2)}>
+              {stats.avg.toFixed(1)}
             </span>
           </div>
         )}
         {stats.max !== undefined && (
           <div className="flex min-w-0 flex-col">
-            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Máximo</span>
-            <span className="mt-1 truncate text-sm font-semibold text-slate-700" title={stats.max.toFixed(2)}>
-              {stats.max.toFixed(2)}
+            <span className="text-[10px] font-medium uppercase text-slate-500">Máx.</span>
+            <span className="mt-1 text-sm font-semibold text-slate-700" title={stats.max.toFixed(2)}>
+              {stats.max.toFixed(1)}
             </span>
           </div>
         )}

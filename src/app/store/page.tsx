@@ -5,12 +5,14 @@ import AppItem from "@/components/store/StoreItem";
 import type { FilterType } from "@/lib/types/FilterType";
 import DockerImageFilter from "@/components/store/DockerImageFilter";
 import styles from "@/components/store/store.module.css";
-import Loader from "@/components/ui/Loader";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/ScreenState";
 import {
   ArrowLeft,
+  Check,
   Clock3,
   Download,
   Heart,
+  Library,
   Search,
   SlidersHorizontal,
   Star,
@@ -81,8 +83,9 @@ export default function Store() {
   const {
     allDockerImages,
     displayedItems,
+    fetchRepositories,
     filterType,
-    handleApprove,
+    handleApprove: approveRepository,
     handleDownload,
     handleDeleteRepository,
     handleReject: rejectRepository,
@@ -90,6 +93,7 @@ export default function Store() {
     handleViewDetails,
     handleVote,
     isDockerFilterOpen,
+    loadError,
     loading,
     pendingCount,
     searchTerm,
@@ -102,6 +106,21 @@ export default function Store() {
     showPending,
   } = useStore();
   const { alertState, showAlert, handleCloseAlert } = useAlert();
+
+  const filtering = Boolean(searchTerm) || (!showPending && selectedDockerImages.length > 0);
+  const clearFilters = () => {
+    setSearchTerm("");
+    setSelectedDockerImages([]);
+  };
+
+  const handleApprove = async (repositoryId: number) => {
+    try {
+      await approveRepository(repositoryId);
+      showAlert("La publicación ya está disponible en el repositorio.", "success", "Publicación aprobada");
+    } catch (error) {
+      showAlert(error instanceof Error ? error.message : "Inténtalo de nuevo.", "error", "No se pudo aprobar la publicación");
+    }
+  };
 
   const handleReject = async (repositoryId: number, message: string) => {
     await rejectRepository(repositoryId, message);
@@ -189,43 +208,45 @@ export default function Store() {
 
         <hr className={styles.divider} />
         {loading ? (
-          <div className="mt-6 m-auto flex items-center justify-center">
-            <Loader loading={loading} width={80} height={80} />
-          </div>
+          <LoadingState label="Cargando el repositorio…" />
+        ) : loadError ? (
+          <ErrorState title="No se pudo cargar el repositorio." detail={loadError} onRetry={fetchRepositories} />
+        ) : displayedItems.length === 0 ? (
+          filtering ? (
+            <EmptyState icon={<Search size={24} />} title="Ningún resultado coincide con la búsqueda">
+              <Button variant="secondary" size="sm" onClick={clearFilters}>Quitar los filtros</Button>
+            </EmptyState>
+          ) : showPending ? (
+            <EmptyState icon={<Check size={24} />} title="No hay solicitudes pendientes de revisión" />
+          ) : (
+            <EmptyState icon={<Library size={24} />} title="Todavía no hay publicaciones" description="Publica una aplicación desde Inicio para compartirla con la comunidad." />
+          )
         ) : (
           <div className={styles.appList}>
-            {displayedItems.length > 0 ? (
-              displayedItems.map((item) => {
-                if (showPending) {
-                  return (
-                    <PendingItem
-                      key={item.id}
-                      item={item as onHoldRepositoryDto}
-                      onApprove={handleApprove}
-                      onReject={handleReject}
-                      onViewDetails={handleViewDetails}
-                    />
-                  );
-                }
+            {displayedItems.map((item) => {
+              if (showPending) {
                 return (
-                  <AppItem
+                  <PendingItem
                     key={item.id}
-                    item={item as RepositoryDto}
-                    onVote={handleVote}
-                    onToggleFavorite={handleToggleFavorite}
-                    onDownload={handleDownload}
+                    item={item as onHoldRepositoryDto}
+                    onApprove={handleApprove}
+                    onReject={handleReject}
                     onViewDetails={handleViewDetails}
-                    onDelete={handleDelete}
                   />
                 );
-              })
-            ) : (
-              <div className={styles.noResults}>
-                {showPending
-                  ? "No hay solicitudes pendientes de revisión."
-                  : "Ups... No se encontraron resultados..."}
-              </div>
-            )}
+              }
+              return (
+                <AppItem
+                  key={item.id}
+                  item={item as RepositoryDto}
+                  onVote={handleVote}
+                  onToggleFavorite={handleToggleFavorite}
+                  onDownload={handleDownload}
+                  onViewDetails={handleViewDetails}
+                  onDelete={handleDelete}
+                />
+              );
+            })}
           </div>
         )}
         <AlertSnackbar
