@@ -22,6 +22,8 @@ import RepositoryForm, {RepositoryFormData} from '@/components/store/RepositoryF
 import Loader from '@/components/ui/Loader'
 import Button from "@/components/ui/Button";
 import style from './DashboardItem.module.css'
+import Badge, { ActiveBadge, PublicationBadge } from "@/components/ui/Badge";
+import { formatDate } from "@/lib/dates";
 
 interface DashboardItemProps {
   app: AppDto
@@ -30,10 +32,6 @@ interface DashboardItemProps {
 }
 
 export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItemProps) {
-  const createdAtText = app?.created_at ? new Date(app.created_at).toLocaleDateString() : "—";
-  const repositoryUpdatedAtText = app?.repository_updated_at
-    ? new Date(app.repository_updated_at).toLocaleDateString()
-    : "—";
   const router = useRouter();
   const [active, setActive] = useState(app.status !== 'Stopped');
   const [loading, setLoading] = useState(false);
@@ -45,21 +43,6 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
     ? "Solicitud pendiente de aprobación"
     : app.is_uploaded ? "Actualizar datos en repositorio" : "Subir al repositorio";
   const operationFeedback = app.operation_feedback ?? [];
-
-  const REPOSITORY_STATUS_MAP = {
-    pending: { label: 'Pendiente de aprobación', className: style.repositoryPending },
-    approved: { label: 'Publicado', className: style.repositoryApproved },
-    rejected: { label: 'Rechazado', className: style.repositoryRejected },
-  } as const;
-
-  const repositoryState = app.repository_state as keyof typeof REPOSITORY_STATUS_MAP | undefined;
-
-  const currentStatus = repositoryState && repositoryState in REPOSITORY_STATUS_MAP
-    ? REPOSITORY_STATUS_MAP[repositoryState]
-    : {
-        label: 'No publicado',
-        className: style.repositoryNotPublished,
-      };
 
   const { alertState, showAlert, handleCloseAlert } = useAlert();
   
@@ -91,16 +74,16 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
   }
 
   const handleStart = (e: React.MouseEvent<HTMLButtonElement>) =>
-    runAction(e, AppService.start, true, "La aplicación ha sido iniciada.", "Aplicación Iniciada");
+    runAction(e, AppService.start, true, "La aplicación se inició.", "Aplicación iniciada");
 
   const handleStop = (e: React.MouseEvent<HTMLButtonElement>) =>
-    runAction(e, AppService.stop, false, "La aplicación ha sido detenida.", "Aplicación Detenida");
+    runAction(e, AppService.stop, false, "La aplicación se detuvo.", "Aplicación detenida");
 
   const handleRestart = (e: React.MouseEvent<HTMLButtonElement>) =>
-    runAction(e, AppService.restart, true, "La aplicación ha sido reiniciada.", "Aplicación Reiniciada");
+    runAction(e, AppService.restart, true, "La aplicación se reinició.", "Aplicación reiniciada");
 
   const handleScale = (e: React.MouseEvent<HTMLButtonElement>) =>
-    runAction(e, AppService.scale, active, "La aplicación ha sido escalada.", "Aplicación Escalada");
+    runAction(e, AppService.scale, active, "La aplicación se escaló.", "Aplicación escalada");
 
   const handleDelete = (e: React.MouseEvent<HTMLButtonElement>) => {
     stopClick(e)
@@ -134,16 +117,16 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
       if (!app.is_uploaded) {
         await RepositoryService.createRepository(repositoryData);
         showAlert(
-          "Se ha creado una petición para subir tu aplicación al repositorio. El equipo de Crane revisará tu solicitud.",
+          "Se creó una solicitud para subir tu aplicación al repositorio. El equipo de Crane revisará tu solicitud.",
           "success",
-          "Aplicación Subida al Repositorio"
+          "Aplicación subida al repositorio"
         );
       } else {
         await RepositoryService.updateRepository(repositoryData);
         showAlert(
-          "Los datos de tu aplicación en el repositorio se han actualizado correctamente.",
+          "Los datos de tu aplicación en el repositorio se actualizaron correctamente.",
           "success",
-          "Repositorio Actualizado"
+          "Repositorio actualizado"
         );
       }
       
@@ -167,10 +150,10 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
     try {
       await AppService.delete(String(app.id));
       onDelete(app.id);
-      showAlert("La aplicación ha sido eliminada.", "success", "Aplicación Eliminada");
+      showAlert("La aplicación se eliminó.", "success", "Aplicación eliminada");
     } catch {
       showAlert(
-        "La aplicación no puede eliminarse porque esta subida al repositorio.",
+        "La aplicación no puede eliminarse porque está subida al repositorio.",
         "error",
         "Operación no permitida"
       );
@@ -193,16 +176,11 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
           </span>
           <div className={style.projectHeading}>
             <h2 className={style.title}>{app.name}</h2>
-            <span className={`${style.typeBadge} ${isTemplate ? style.templateBadge : style.applicationBadge}`}>
-              {isTemplate ? 'Plantilla' : 'Aplicación'}
-            </span>
+            <Badge tone={isTemplate ? "accent" : "info"} className="mt-1.5">{isTemplate ? 'Plantilla' : 'Aplicación'}</Badge>
           </div>
         </div>
 
-        <span className={`${style.state} ${active ? style.active : style.inactive}`}>
-          <span className={style.stateDot} />
-          {active ? 'Activo' : 'Inactivo'}
-        </span>
+        <ActiveBadge active={active} />
       </div>
 
       <dl className={style.metadata}>
@@ -212,15 +190,15 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
         </div>
         <div className={style.metadataItem}>
           <dt>Creado</dt>
-          <dd>{createdAtText}</dd>
+          <dd>{formatDate(app.created_at)}</dd>
         </div>
         <div className={style.metadataItem}>
           <dt>Actualización del repositorio</dt>
-          <dd>{repositoryUpdatedAtText}</dd>
+          <dd>{formatDate(app.repository_updated_at)}</dd>
         </div>
         <div className={style.metadataItem}>
           <dt>Estado del repositorio</dt>
-          <dd className={currentStatus.className}>{currentStatus.label}</dd>
+          <dd><PublicationBadge state={app.repository_state} /></dd>
         </div>
       </dl>
 
@@ -235,15 +213,9 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
             ? 'Repositorio rechazado'
             : `Compilación ${isSuccess ? 'exitosa' : 'con errores'}`;
           return (
-            <span
-              key={`${status}-${feedback.checked_at ?? index}`}
-              className={`${style.startupStatus} ${isSuccess ? style.startupStatusSuccess : style.startupStatusError}`}
-              title={feedback.message}
-              aria-label={`${label}: ${feedback.message}`}
-            >
-              <span className={style.startupStatusDot} aria-hidden="true" />
+            <Badge key={`${status}-${feedback.checked_at ?? index}`} tone={isSuccess ? "success" : "danger"} title={feedback.message} dot>
               {label}
-            </span>
+            </Badge>
           );
         })}
       </div>

@@ -23,7 +23,7 @@ export const CustomSelect = <T extends string | number>({
   options,
   value = "",
   onChange,
-  placeholder = "Selecciona una opción",
+  placeholder = "Seleccioná una opción",
   emptyText = "No hay opciones disponibles",
   disabled = false,
   className = "",

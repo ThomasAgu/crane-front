@@ -4,18 +4,12 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { useProfile } from '@/hooks/useProfile';
 import { ErrorState, LoadingState } from "@/components/ui/ScreenState";
+import Badge, { ActiveBadge, PublicationBadge } from "@/components/ui/Badge";
+import { formatDateTime } from "@/lib/dates";
 
 interface ProfileViewProps {
   userId: string;
 }
-
-const formatDate = (value?: string | Date | null) => {
-  if (!value) return 'No disponible';
-  return new Date(value).toLocaleString('es-ES', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
-};
 
 export default function ProfileView({ userId }: ProfileViewProps) {
   const { user, loading, error, reload } = useProfile(userId);
@@ -65,10 +59,7 @@ export default function ProfileView({ userId }: ProfileViewProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 self-start rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 md:self-auto">
-              <span className={`h-2.5 w-2.5 rounded-full ${user.is_active ? 'bg-emerald-600' : 'bg-red-600'}`} />
-              {user.is_active ? 'Activo' : 'Inactivo'}
-            </div>
+            <div className="self-start md:self-auto"><ActiveBadge active={user.is_active} /></div>
           </div>
 
           <div className="grid gap-4 p-6 md:grid-cols-2 xl:grid-cols-4">
@@ -95,9 +86,9 @@ export default function ProfileView({ userId }: ProfileViewProps) {
           <div className="rounded-3xl border border-slate-200 bg-[var(--surface)]/90 p-6 shadow-sm">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-slate-900">Grupos</h2>
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                {stats.groups} total
-              </span>
+              <Badge>
+                {stats.groups} en total
+              </Badge>
             </div>
 
             {user.groups?.length ? (
@@ -113,11 +104,11 @@ export default function ProfileView({ userId }: ProfileViewProps) {
                         <p className="text-lg font-semibold text-slate-900">{group.name}</p>
                         <p className="mt-1 text-sm text-slate-600">{group.description || 'Sin descripción'}</p>
                       </div>
-                      <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600">
-                        {group.user_groups?.length ?? 0} miembros
-                      </span>
+                      <Badge>
+                        {group.user_groups?.length ?? 0} {group.user_groups?.length === 1 ? 'miembro' : 'miembros'}
+                      </Badge>
                     </div>
-                    <p className="mt-3 text-xs text-slate-500">Creado: {formatDate(group.created_at)}</p>
+                    <p className="mt-3 text-xs text-slate-500">Creado: {formatDateTime(group.created_at)}</p>
                   </Link>
                 ))}
               </div>
@@ -133,12 +124,7 @@ export default function ProfileView({ userId }: ProfileViewProps) {
             <div className="mt-5 flex flex-wrap gap-2">
               {user.roles?.length ? (
                 user.roles.map((role) => (
-                  <span
-                    key={role.id}
-                    className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm text-blue-700"
-                  >
-                    {role.name}
-                  </span>
+                  <Badge key={role.id} tone="info">{role.name}</Badge>
                 ))
               ) : (
                 <span className="text-sm text-slate-500">Sin roles asignados.</span>
@@ -155,9 +141,9 @@ export default function ProfileView({ userId }: ProfileViewProps) {
         <section className="rounded-3xl border border-slate-200 bg-[var(--surface)]/90 p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-xl font-semibold text-slate-900">Repositorios</h2>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-              {stats.repositories} registrados
-            </span>
+            <Badge>
+              {stats.repositories} en total
+            </Badge>
           </div>
 
           {repositories.length ? (
@@ -170,27 +156,14 @@ export default function ProfileView({ userId }: ProfileViewProps) {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-lg font-semibold text-slate-900">{repository.name}</p>
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${
-                        repository.state === 'approved'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : repository.state === 'pending'
-                            ? 'bg-amber-50 text-amber-800'
-                            : 'bg-red-50 text-red-700'
-                      }`}
-                    >
-                      {repository.state === 'approved'
-                        ? 'Aprobado'
-                        : repository.state === 'pending' ? 'Pendiente' : 'Rechazado'
-                      }
-                    </span>
+                    <PublicationBadge state={repository.state} />
                   </div>
                   <p className="mt-2 line-clamp-3 text-sm text-slate-600">{repository.description || 'Sin descripción'}</p>
                   <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
                     <span>{repository.is_template ? 'Plantilla' : 'Aplicación'}</span>
                     <span>{repository.services || 'Sin servicios'}</span>
                   </div>
-                  <p className="mt-3 text-xs text-slate-500">Actualizado: {formatDate(repository.updated_at ?? repository.created_at)}</p>
+                  <p className="mt-3 text-xs text-slate-500">Actualizado: {formatDateTime(repository.updated_at ?? repository.created_at)}</p>
                 </Link>
               ))}
             </div>

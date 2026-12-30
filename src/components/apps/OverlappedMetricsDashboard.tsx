@@ -13,6 +13,7 @@ import { ContainerDataPointDto } from "@/lib/dto/StatsReportDto";
 import { AlertDto } from "@/lib/dto/AlertReportDto";
 import { COLORS, fmt, downsample } from "./statsUtils";
 import Loader from "@/components/ui/Loader";
+import { formatDateTime, formatShortDateTime, parseApiDate } from "@/lib/dates";
 
 interface MetricsDashboardProps {
   timeRange: "1m" | "1h" | "1d" | "1w" | "1M";
@@ -104,7 +105,7 @@ export const MetricsDashboard: FC<MetricsDashboardProps> = ({
 
   const chartData = useMemo(() => {
     const transformed = data.map((point) => ({
-      timestamp: new Date(point.timestamp).getTime(),
+      timestamp: parseApiDate(point.timestamp).getTime(),
       cpu: point.cpu_percentage,
       memory: point.memory_percentage,
       net: point.net_upload_mb + point.net_download_mb,
@@ -126,7 +127,7 @@ export const MetricsDashboard: FC<MetricsDashboardProps> = ({
     const start = chartData[0].timestamp;
     const end = chartData[chartData.length - 1].timestamp;
     return alerts
-      .map((alert) => ({ alert, timestamp: Date.parse(alert.timestamp) }))
+      .map((alert) => ({ alert, timestamp: parseApiDate(alert.timestamp).getTime() }))
       .filter(({ timestamp }) => Number.isFinite(timestamp) && timestamp >= start && timestamp <= end)
       .sort((a, b) => a.timestamp - b.timestamp)
       .map((event): AlertEvent => ({
@@ -278,22 +279,26 @@ export const MetricsDashboard: FC<MetricsDashboardProps> = ({
                       return d.toLocaleTimeString("es-AR", {
                         hour: "2-digit",
                         minute: "2-digit",
+                        hourCycle: "h23",
                       });
                     case "1d":
                       return d.toLocaleTimeString("es-AR", {
                         hour: "2-digit",
                         minute: "2-digit",
+                        hourCycle: "h23",
                       });
                     case "1w":
                       return d.toLocaleDateString("es-AR", {
                         weekday: "short",
                         hour: "2-digit",
                         minute: "2-digit",
+                        hourCycle: "h23",
                       });
                     case "1m":
                       return d.toLocaleDateString("es-AR", {
                         day: "2-digit",
                         hour: "2-digit",
+                        hourCycle: "h23",
                         month: "short",
                       });
                     default:
@@ -321,12 +326,7 @@ export const MetricsDashboard: FC<MetricsDashboardProps> = ({
                   fontSize: 12,
                   boxShadow: "0 8px 24px rgba(15, 23, 42, 0.12)",
                 }}
-                labelFormatter={(value) => new Date(Number(value)).toLocaleString("es-AR", {
-                  day: "2-digit",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                labelFormatter={(value) => formatShortDateTime(new Date(Number(value)))}
                 formatter={(value: number) => [
                   config.tooltipFormatter(value),
                   config.label,
@@ -424,8 +424,8 @@ export const MetricsDashboard: FC<MetricsDashboardProps> = ({
                       onMouseLeave={() => setHoveredAlertKey(null)}
                       onFocus={() => setHoveredAlertKey(event.key)}
                       onBlur={() => setHoveredAlertKey(null)}
-                      aria-label={`${incident.name}, ${firing ? "disparada" : "resuelta"} el ${new Date(event.timestamp).toLocaleString("es-AR")}. Enfocar evento en la gráfica.`}
-                      title={`${incident.name} · ${firing ? "Disparada" : "Resuelta"} · ${new Date(event.timestamp).toLocaleString("es-AR")}`}
+                      aria-label={`${incident.name}, ${firing ? "disparada" : "resuelta"} el ${formatDateTime(new Date(event.timestamp))}. Enfocar evento en la gráfica.`}
+                      title={`${incident.name} · ${firing ? "Disparada" : "Resuelta"} · ${formatDateTime(new Date(event.timestamp))}`}
                       className={`inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] transition focus:outline-none focus:ring-2 focus:ring-blue-400 ${
                         isHovered
                           ? firing
@@ -439,12 +439,7 @@ export const MetricsDashboard: FC<MetricsDashboardProps> = ({
                       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${firing ? "bg-red-500" : "bg-emerald-500"}`} />
                       <span>{firing ? "Disparo" : "Resolución"}</span>
                       <time className="shrink-0 text-slate-500">
-                        {new Date(event.timestamp).toLocaleString("es-AR", {
-                          day: "2-digit",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {formatShortDateTime(new Date(event.timestamp))}
                       </time>
                     </button>
                   );

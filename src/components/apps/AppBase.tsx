@@ -4,6 +4,7 @@ import AppHostLinks from "./AppHostLinks";
 import { FlaskConical, Layers2, Pause, Play, RefreshCcw, Trash } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
+import Badge, { ActiveBadge } from "@/components/ui/Badge";
 
 type AppAction = "start" | "stop" | "restart" | "scaleUp";
 
@@ -26,10 +27,10 @@ const AppBase: FC<Props> = ({ app, appStatus, onAppAction, onOpenLaboratory, onD
     try {
       await onAppAction(action);
       const actionMessages: Record<AppAction, { message: string; title: string }> = {
-        start: { message: "La aplicación ha sido iniciada.", title: "Aplicación Iniciada" },
-        stop: { message: "La aplicación ha sido detenida.", title: "Aplicación Detenida" },
-        restart: { message: "La aplicación ha sido reiniciada.", title: "Aplicación Reiniciada" },
-        scaleUp: { message: "La aplicación ha sido escalada.", title: "Aplicación Escalada" },
+        start: { message: "La aplicación se inició.", title: "Aplicación iniciada" },
+        stop: { message: "La aplicación se detuvo.", title: "Aplicación detenida" },
+        restart: { message: "La aplicación se reinició.", title: "Aplicación reiniciada" },
+        scaleUp: { message: "La aplicación se escaló.", title: "Aplicación escalada" },
       };
       showAlert(actionMessages[action].message, "success", actionMessages[action].title);
     } catch (error) {
@@ -60,11 +61,9 @@ const AppBase: FC<Props> = ({ app, appStatus, onAppAction, onOpenLaboratory, onD
     <div className="relative mb-6 rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-white to-blue-50 p-6 shadow-sm">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{app?.name ?? "Untitled App"}</h1>
+          <h1 className="text-2xl font-bold text-slate-900">{app?.name ?? "Aplicación sin nombre"}</h1>
           <div className="mt-2 text-sm text-slate-500">
-            <span className={`inline-block px-2 py-0.5 rounded text-xs ${appStatus === "Activo" ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-              {app.is_template ? "Plantilla" : appStatus}
-            </span>
+            {app.is_template ? <Badge tone="accent">Plantilla</Badge> : <ActiveBadge active={appStatus === "Activo"} />}
           </div>
         </div>
 

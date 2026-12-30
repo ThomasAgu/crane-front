@@ -1,11 +1,11 @@
-# 📊 Dashboard
+# 📊 Inicio
 
-La **Página de Inicio** es tu centro de operaciones diario. Si no tenés ninguna aplicación activa, verás una pantalla de bienvenida invitándote a crear una. Una vez que tengas infraestructura desplegada, se activará tu **Dashboard**.
+La **Página de Inicio** es tu centro de operaciones diario. Si no tenés ninguna aplicación activa, verás una pantalla de bienvenida invitándote a crear una. Una vez que tengas infraestructura desplegada, vas a ver tus aplicaciones.
 
 ### ⚡ Operaciones Rápidas
-Cada aplicación en tu dashboard cuenta con accesos directos para gestionarla en un solo clic:
-* **Crear Instancia:** Desiega una copia nueva de tu entorno.
-* **Editar:** Abre la estructura en el laboratorio para hacer ajustes.
+Cada aplicación cuenta con accesos directos para gestionarla en un solo clic:
+* **Iniciar, detener, reiniciar y escalar:** Controlan los contenedores de la aplicación.
+* **Abrir en el laboratorio:** Abre la estructura en el laboratorio para hacer ajustes.
 * **Borrar:** Elimina la aplicación y libera los recursos del sistema.
 
 ### 📈 Diagnóstico y Detalle de la Aplicación

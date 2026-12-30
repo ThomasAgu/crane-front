@@ -102,7 +102,7 @@ export default function EnvironmentVariablesEditor({
             Variables de entorno
           </h3>
           <p className={style.description}>
-            Configura los valores disponibles para este servicio.
+            Configurá los valores disponibles para este servicio.
           </p>
         </div>
 
@@ -110,7 +110,7 @@ export default function EnvironmentVariablesEditor({
           variant="secondary" size="sm"
           onClick={handleAddVariable}
           disabled={hasIncompleteVar}
-          title={hasIncompleteVar ? "Completa o elimina la variable pendiente para agregar otra" : undefined}
+          title={hasIncompleteVar ? "Completá o eliminá la variable pendiente para agregar otra" : undefined}
         >
           <Plus size={16} aria-hidden="true" />
           Agregar
@@ -168,7 +168,7 @@ export default function EnvironmentVariablesEditor({
                     <span className={style.fieldLabel}>Valor</span>
                     <input
                       type="text"
-                      placeholder="Ingresa un valor"
+                      placeholder="Ingresá un valor"
                       value={env.value}
                       data-editor-field={`${fieldPrefix}-${index}-value`}
                       onChange={(e) =>
@@ -193,14 +193,14 @@ export default function EnvironmentVariablesEditor({
                 {isIncomplete && (
                   <p id={`${rowId}-message`} className={`${style.fieldMessage} ${style.errorMessage}`}>
                     <AlertCircle size={14} aria-hidden="true" />
-                    Completa tanto la clave como el valor.
+                    Completá tanto la clave como el valor.
                   </p>
                 )}
 
                 {!isIncomplete && hasInvalidKey && (
                   <p id={`${rowId}-message`} className={`${style.fieldMessage} ${style.warningMessage}`}>
                     <AlertCircle size={14} aria-hidden="true" />
-                    Usa solo mayúsculas, números y guiones bajos (ej.: DB_HOST).
+                    Usá solo mayúsculas, números y guiones bajos (ej.: DB_HOST).
                   </p>
                 )}
               </div>
@@ -208,7 +208,7 @@ export default function EnvironmentVariablesEditor({
           })
         ) : (
           <p className={style.emptyState}>
-            Aún no hay variables de entorno. Agrega una para comenzar.
+            Aún no hay variables de entorno. Agregá una para comenzar.
           </p>
         )}
       </div>

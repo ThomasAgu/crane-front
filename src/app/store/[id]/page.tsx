@@ -18,11 +18,8 @@ import EnvironmentVariables from "@/components/apps/EnvironmentVariables";
 import RepositoryRejectionForm from "@/components/store/RepositoryRejectionForm";
 import Button from "@/components/ui/Button";
 import styles from "@/components/store/store.module.css";
-
-const formatDate = (value?: string | Date | null) =>
-  value
-    ? new Date(value).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })
-    : "No disponible";
+import { PublicationBadge } from "@/components/ui/Badge";
+import { formatDateTime } from "@/lib/dates";
 
 export default function StoreItemDetail() {
   const params = useParams<{ id: string }>();
@@ -72,7 +69,7 @@ export default function StoreItemDetail() {
     } catch (requestError) {
       console.error(`Error al ${action === "approve" ? "aprobar" : "rechazar"} el repositorio:`, requestError);
       if (action === "approve") {
-        showAlert(requestError instanceof Error ? requestError.message : "Inténtalo de nuevo.", "error", "No se pudo aprobar la publicación");
+        showAlert(requestError instanceof Error ? requestError.message : "Intentalo de nuevo.", "error", "No se pudo aprobar la publicación");
         return;
       }
       throw requestError;
@@ -107,9 +104,7 @@ export default function StoreItemDetail() {
             <h1>{app.name}</h1>
             <p>{repository.description || "Sin descripción"}</p>
           </div>
-          <span className={`${styles.stateBadge} ${styles[`state${repository.state}`]}`}>
-            {repository.state}
-          </span>
+          <PublicationBadge state={repository.state} />
         </header>
 
         {repository.state === "pending" && (
@@ -139,8 +134,8 @@ export default function StoreItemDetail() {
               </div>
               <div><dt>Plantilla</dt><dd>{app.is_template ? "Sí" : "No"}</dd></div>
               <div><dt>Subida</dt><dd>{app.is_uploaded ? "Sí" : "No"}</dd></div>
-              <div><dt>Creada</dt><dd>{formatDate(app.created_at)}</dd></div>
-              <div><dt>Actualizada</dt><dd>{formatDate(app.updated_at)}</dd></div>
+              <div><dt>Creada</dt><dd>{formatDateTime(app.created_at)}</dd></div>
+              <div><dt>Actualizada</dt><dd>{formatDateTime(app.updated_at)}</dd></div>
             </dl>
           </article>
 

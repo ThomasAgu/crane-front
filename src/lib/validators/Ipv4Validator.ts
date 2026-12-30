@@ -5,7 +5,7 @@ export const ipv4Validator: Validator = {
     const re = /^(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)){3}$/;
     return re.test(value.trim());
   },
-  message: 'La IP deben ser 4 partes de numeros de 0 a 255 separados por puntos',
+  message: 'La IP debe tener 4 números de 0 a 255 separados por puntos',
 };
 
 export const maskValidator: Validator = {

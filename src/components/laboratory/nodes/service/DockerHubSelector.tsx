@@ -60,7 +60,7 @@ export default function DockerImageSelector({
         id="service-image"
         required
         error={query ? null : "La imagen del contenedor es obligatoria."}
-        hint={loading ? "Buscando…" : value ? undefined : "Elige una imagen de los resultados."}
+        hint={loading ? "Buscando…" : value ? undefined : "Elegí una imagen de los resultados."}
       >
         {(control) => (
           <input

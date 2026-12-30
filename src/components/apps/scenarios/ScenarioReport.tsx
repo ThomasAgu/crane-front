@@ -5,14 +5,14 @@ import { CATEGORY_LABELS } from "./scenarioCatalog";
 import { formatNumber } from "./scenarioParameters";
 import Button from "@/components/ui/Button";
 import styles from "./ScenarioPanel.module.css";
+import Badge, { getSeverityLabel } from "@/components/ui/Badge";
+import { formatDateTime } from "@/lib/dates";
 
 const VERDICTS: Record<string, { label: string; Icon: typeof XCircle; className: string }> = {
   PASSED: { label: "Aprobado", Icon: CheckCircle2, className: styles.passed },
   DEGRADED: { label: "Degradado", Icon: AlertTriangle, className: styles.degraded },
   FAILED: { label: "Falló", Icon: XCircle, className: styles.failed },
 };
-const SEVERITIES: Record<string, string> = { critical: "Crítica", warning: "Advertencia", info: "Informativa" };
-
 /** Los mismos límites que usa ReportGenerator en la API para el veredicto. */
 const LIMITS = { errorRate: 5, p95: 2000, max: 10000 };
 
@@ -107,7 +107,6 @@ export default function ScenarioReport({ report, title, onReset, headingRef }: S
   const reasons = report.verdict.reasons.filter((reason) => !execution.error || !reason.includes(execution.error));
   const alerts = getLatestAlerts(alertSummary.alerts);
   const expectedAlerts = alertSummary.reporter_wait?.expected_alert_names ?? [];
-  const generatedAt = new Date(metadata.generated_at);
 
   const copyReport = async () => {
     try {
@@ -164,14 +163,14 @@ export default function ScenarioReport({ report, title, onReset, headingRef }: S
                 const resolved = alert.status === "resolved";
                 const description = alert.annotations?.summary || alert.annotations?.description;
                 const details = [
-                  alert.severity && (SEVERITIES[alert.severity] ?? alert.severity),
+                  alert.severity && getSeverityLabel(alert.severity),
                   expectedAlerts.includes(alert.name) && "Esperada en esta prueba",
                 ].filter(Boolean).join(" · ");
                 return (
                   <li key={`${alert.name}-${index}`}>
                     <div>
                       <strong>{alert.name}</strong>
-                      <span className={`${styles.tag} ${resolved ? styles.passed : styles.degraded}`}>{resolved ? "Resuelta" : "Activa"}</span>
+                      <Badge tone={resolved ? "success" : "danger"}>{resolved ? "Resuelta" : "Activa"}</Badge>
                     </div>
                     {description && <p>{description}</p>}
                     {details && <p className={styles.hint}>{details}</p>}
@@ -188,7 +187,7 @@ export default function ScenarioReport({ report, title, onReset, headingRef }: S
           <div><dt>Tipo</dt><dd>{CATEGORY_LABELS[metadata.scenario_category]}</dd></div>
           <div><dt>Duración real</dt><dd>{formatNumber(execution.duration_seconds)} s</dd></div>
           <div><dt>Destino</dt><dd>{metadata.app_host || "—"}</dd></div>
-          <div><dt>Fecha</dt><dd>{Number.isNaN(generatedAt.getTime()) ? "—" : generatedAt.toLocaleString("es-AR", { hour12: false })}</dd></div>
+          <div><dt>Fecha</dt><dd>{formatDateTime(metadata.generated_at)}</dd></div>
         </dl>
         <Button variant="secondary" onClick={() => void copyReport()}>
           {copyStatus === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}

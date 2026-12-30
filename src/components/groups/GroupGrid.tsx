@@ -16,7 +16,7 @@ export default function GroupGrid({ groups, onDelete }: GroupGridProps) {
   const canManageGroup = useCanManageGroup();
 
   if (groups.length === 0) {
-    return <EmptyState icon={<Users size={24} />} title="Aún no hay grupos" description="Crea un grupo para organizar personas y colaborar en tareas." />;
+    return <EmptyState icon={<Users size={24} />} title="Aún no hay grupos" description="Creá un grupo para organizar personas y colaborar en tareas." />;
   }
 
   return (

@@ -17,7 +17,7 @@ interface VolumeEditorProps {
 }
 
 const volumeTypeInfo = {
-  volume: "Volumen gestionado por Docker. Ideal para persistencia general. Tú defines el tamaño máximo en disco y el orquestador se encarga del resto.",
+  volume: "Volumen gestionado por Docker. Ideal para guardar datos en general.",
   bind: "Montaje directo del sistema de archivos del Host (Bind Mount). Vincula una carpeta real de tu servidor directamente dentro del contenedor."
 };
 
@@ -53,11 +53,11 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
     <div className="space-y-4 text-darkest">
       <div>
         <h2 className="text-lg font-bold">Volumen</h2>
-        <p className="text-xs text-gray-500">Define el almacenamiento persistente para contenedores.</p>
+        <p className="text-xs text-gray-500">Definí el almacenamiento persistente para contenedores.</p>
       </div>
 
       <InputText
-        label="Nombre del Volumen / ID"
+        label="Nombre del volumen / ID"
         type="text"
         placeholder="ej: db-data, uploads-bucket"
         value={form.name}
@@ -68,25 +68,25 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
         setShowError={setShowErrors}
       />
 
-      <Field label="Tipo de Montaje" hint={volumeTypeInfo[form.type]}>
+      <Field label="Tipo de montaje" hint={volumeTypeInfo[form.type]}>
         {(control) => (
           <select
             {...control}
             value={form.type}
             onChange={(e) => updateField("type", e.target.value as "volume" | "bind")}
           >
-            <option value="volume">Named Volume (Volumen Nominado)</option>
-            <option value="bind">Bind Mount (Carpeta del Servidor/Host)</option>
+            <option value="volume">Named Volume (Volumen nominado)</option>
+            <option value="bind">Bind Mount (Carpeta del servidor/host)</option>
           </select>
         )}
       </Field>
 
       <div className="border border-gray-200 rounded-xl p-4 bg-white shadow-sm space-y-4">
-        <h3 className="text-sm font-semibold text-gray-800 border-b pb-1.5">Puntos de Montaje</h3>
+        <h3 className="text-sm font-semibold text-gray-800 border-b pb-1.5">Puntos de montaje</h3>
         
         <InputText
           inputId="service-volume"
-          label="Ruta destino en el Contenedor (Container Path)"
+          label="Ruta destino en el contenedor (Container Path)"
           type="text"
           placeholder="ej: /var/lib/mysql, /app/storage"
           value={form.containerPath}
@@ -100,7 +100,7 @@ export default function VolumeEditor({ data, onChange }: VolumeEditorProps) {
         {form.type === "bind" && (
           <div className="animate-fadeIn">
             <InputText
-              label="Ruta origen en el Servidor (Host Path)"
+              label="Ruta origen en el servidor (Host Path)"
               type="text"
               placeholder="ej: /home/user/app_data, ./data"
               value={form.localPath}

@@ -33,7 +33,7 @@ export default function RepositoryRejectionForm({
       await onSubmit(reason);
     } catch (error) {
       setSubmitError(
-        error instanceof Error ? error.message : 'No se pudo enviar el rechazo. Inténtalo nuevamente.'
+        error instanceof Error ? error.message : 'No se pudo enviar el rechazo. Intentalo nuevamente.'
       );
     } finally {
       setSubmitting(false);
@@ -49,7 +49,7 @@ export default function RepositoryRejectionForm({
               {...control}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              placeholder="Explica qué debe corregirse antes de aprobar la publicación."
+              placeholder="Explicá qué debe corregirse antes de aprobar la publicación."
               rows={4}
               maxLength={2000}
               disabled={submitting || isLoading}

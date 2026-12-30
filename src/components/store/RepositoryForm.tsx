@@ -107,7 +107,7 @@ export default function RepositoryForm({
               {...control}
               value={state.description}
               onChange={(e) => update('description', e.target.value)}
-              placeholder="Describe qué hace esta aplicación..."
+              placeholder="Describí qué hace esta aplicación..."
               rows={4}
               disabled={isSubmitting || isLoading}
             />
@@ -116,7 +116,7 @@ export default function RepositoryForm({
 
         <p className="text-sm text-slate-600">
           Los valores de las variables de entorno no se comparten. Los comandos y scripts de arranque se
-          publican tal como están: revisa que no tengan contraseñas.
+          publican tal como están: revisá que no tengan contraseñas.
         </p>
 
         <ModalActions>
@@ -131,7 +131,7 @@ export default function RepositoryForm({
             loading={isSubmitting || isLoading}
             type="submit"
           >
-            {isSubmitting || isLoading ? 'Guardando...' : isEdit ? 'Actualizar' : 'Subir Aplicación'}
+            {isSubmitting || isLoading ? 'Guardando...' : isEdit ? 'Actualizar' : 'Subir aplicación'}
           </Button>
         </ModalActions>
       </form>

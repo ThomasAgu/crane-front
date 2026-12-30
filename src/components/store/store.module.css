@@ -270,16 +270,6 @@
   border-radius: 9999px;
 }
 
-.badgeTemplate {
-  background-color: #f5f3ff;
-  color: #7c3aed;
-}
-
-.badgeApp {
-  background-color: var(--color-blue-50);
-  color: var(--color-blue-600);
-}
-
 /* --- Footers Limpios --- */
 .footer {
   border-top: 1px solid #f1f5f9;
@@ -358,20 +348,6 @@
   text-transform: uppercase;
 }
 
-.pendingStatusBadge {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 9px;
-  border: 1px solid #f2dfb7;
-  border-radius: 999px;
-  background: #fffaf0;
-  color: #94651a;
-  font-size: 0.72rem;
-  font-weight: 650;
-}
-
 .pendingMetadata {
   display: flex;
   align-items: center;
@@ -386,29 +362,6 @@
 .pendingMetadata .metadataItem {
   color: #718096;
   font-size: 0.76rem;
-}
-
-.pendingTypeBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border: 1px solid;
-  border-radius: 7px;
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.pendingTemplate {
-  border-color: #e8ddfa;
-  background: #faf7ff;
-  color: #7044a5;
-}
-
-.pendingApp {
-  border-color: #d8e6f8;
-  background: #f5f9ff;
-  color: #3568a9;
 }
 
 /* --- Cuerpo de la Card --- */
@@ -449,31 +402,6 @@
   gap: 5px;
   font-size: 0.78rem;
   color: #94a3b8; /* Slate 400 */
-}
-
-/* --- Badges Estilo Tailwind --- */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.badgeBlue { background-color: var(--color-blue-50); color: var(--color-blue-700); }
-.badgePurple { background-color: #f5f3ff; color: #6d28d9; }
-.badgeAmber { background-color: #fffbeb; color: #b45309; }
-
-.badgeLineal {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.78rem;
-  font-weight: 500;
 }
 
 /* --- Etiquetas de Servicios (Rediseñadas y hermosas) --- */
@@ -647,31 +575,6 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-
-.stateBadge {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.stateBadge::before {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  content: "";
-}
-
-.stateapproved { color: #087443; background: #dcfce9; }
-.statepending { color: #a16207; background: #fef3c7; }
-.staterejected { color: #b42318; background: #fee4e2; }
 
 .moderationPanel {
   display: flex;
@@ -912,10 +815,6 @@
 
   .detailHeader {
     gap: 18px;
-  }
-
-  .stateBadge {
-    align-self: flex-start;
   }
 
   .detailGrid,

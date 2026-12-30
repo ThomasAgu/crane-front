@@ -56,7 +56,7 @@ async function apiRequest<T>(
   if (auth) {
     if (isTokenExpired()) {
       handleLogout();
-      throw new Error("La sesión ha expirado.");
+      throw new Error("La sesión venció.");
     }
 
     const token = getToken();
@@ -84,7 +84,7 @@ async function apiRequest<T>(
 
     if (response.status === 401 && auth) {
       handleLogout();
-      throw new Error("Sesión no autorizada o expirada.");
+      throw new Error("Sesión no autorizada o vencida.");
     }
 
     if (!response.ok) {

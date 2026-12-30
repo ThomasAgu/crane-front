@@ -1,11 +1,11 @@
 import { TimeRange } from "@/lib/types/TimeRange";
 
 const ranges = [
-  { label: "Tiempo Real", value: "0" },
-  { label: "1 Hora", value: "1h" },
-  { label: "1 Día", value: "1d" },
-  { label: "1 Semana", value: "1w" },
-  { label: "1 Mes", value: "1m" },
+  { label: "Tiempo real", value: "0" },
+  { label: "1 hora", value: "1h" },
+  { label: "1 día", value: "1d" },
+  { label: "1 semana", value: "1w" },
+  { label: "1 mes", value: "1m" },
 ];
 
 interface Props {
@@ -21,7 +21,7 @@ export default function TimeRangeSelector({ timeRange, setTimeRange, appStatus }
         {ranges.map((r) => {
           const isActive = timeRange === r.value;
           
-          // Lógica: Si es "0" (Tiempo Real) y el status no es activo, deshabilitar
+          // Lógica: Si es "0" (Tiempo real) y el status no es activo, deshabilitar
           const isDisabled = r.value === "0" && appStatus.toLowerCase() !== "activo";
 
           return (

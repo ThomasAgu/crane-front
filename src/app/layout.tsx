@@ -25,7 +25,7 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: "CRANE",
-  description: "Docker and application management platform",
+  description: "Plataforma para crear y administrar aplicaciones con Docker",
    icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" }
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="es">
       <head />
       <body className={`${geistSans.variable} ${geistMono.variable} ${montserrat.variable} antialiased`}>
         <Providers>

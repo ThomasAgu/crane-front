@@ -25,7 +25,7 @@ Provee un viewport limpio sin dependencias inyectadas para arquitectos de softwa
 La infraestructura se modela a través de nodos interconectados. Cada nodo encapsula lógica específica que se traduce directamente en especificaciones de contenedores y orquestación:
 
 ### 📦 Aplicaciones (`App`)
-Solo puede haber uno por proyecto, define variables de entorno de la misma, cantidad de instancias maximas y minimas. Solo pueden asignarsele servicios
+Solo puede haber uno por proyecto, define sus variables de entorno y la cantidad de instancias máximas y mínimas. Solo se le pueden asignar servicios
 
 ### 🐳 Servicios (`Services`)
 Representa las unidades de cómputo y procesos core de tu aplicación. 
@@ -43,9 +43,9 @@ Abstracciones de almacenamiento que garantizan la persistencia del estado de los
 
 ## 3. Gestor de alertas
 
-El editor de alertas permite definir politicas o reglas de escalado que estaran en continue funcionamiento cuando la aplicacion este corriendo. Cada alerta es definida por una funcion en PromQL que de ser de resultado verdadero la alerta sera disparada. 
+El editor de alertas permite definir reglas que se evalúan mientras la aplicación está corriendo. Cada alerta es una expresión en PromQL: si el resultado es verdadero, la alerta se dispara. 
 
-Las templates al no ser instanciadas, las alertas definidas sobre ellas no seran creadas.
+Las plantillas no se ejecutan, así que no guardan alertas.
 
 ## 4. Ciclo de Vida: Del Canvas al Despliegue
 
@@ -55,7 +55,7 @@ Una vez que la arquitectura visual es consistente y las conexiones entre puertos
 2.  **Compilación de Manifiestos:** El diagrama visual se traduce automáticamente a un archivo de configuración unificado (infraestructura como código).
 3.  **Provisionamiento:** Se notifican a los daemons correspondientes para levantar los servicios en tiempo real.
 
-> 💡 **Recomendación Profesional:** Puedes importar aplicaciones previamente construidas por ti o reutilizar e integrar componentes validados disponibles en el **Repositorio Comunitario** para acelerar el desarrollo distribuido.
+> 💡 **Recomendación Profesional:** Podés importar aplicaciones que ya hayas creado o reutilizar e integrar componentes validados disponibles en el **Repositorio Comunitario** para acelerar el desarrollo distribuido.
 
 ## 4. Anatomía y Configuración de un Servicio (`Nodes`)
 
@@ -81,6 +81,6 @@ El usuario tiene gobernanza absoluta sobre los siguientes descriptores del ciclo
 
 ## 5. Topología de Ejemplo: Stack Node.js + MySQL
 
-Para comprender la interacción de todos estos componentes (Servicios, Redes, Volúmenes y Defaults), observa el siguiente esquema de arquitectura visual modelado directamente en la plataforma:
+Para comprender la interacción de todos estos componentes (Servicios, Redes, Volúmenes y Defaults), observá el siguiente esquema de arquitectura visual modelado directamente en la plataforma:
 
 ![Esquema de arquitectura visual que muestra la interconexión entre un servicio Node.js, una base de datos MySQL, volúmenes de datos y la red interna del sistema.](/docs/appcreada.png)

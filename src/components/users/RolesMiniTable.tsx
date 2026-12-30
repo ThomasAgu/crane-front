@@ -27,7 +27,7 @@ export const RolesMiniTable: React.FC<RolesMiniTableProps> = ({ roles, onDelete,
                 onClick={() => onDelete(role.id)}
                 disabled={!canDelete(role.id)}
               >
-                {canDelete(role.id) ? "Eliminar" : role.built_in ? "Built-in" : "En uso"}
+                {canDelete(role.id) ? "Eliminar" : role.built_in ? "Del sistema" : "En uso"}
               </Button>
             </td>
           </tr>
