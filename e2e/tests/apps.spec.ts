@@ -54,3 +54,19 @@ test("ejecuta un escenario y muestra su reporte", async ({ crane }) => {
   await expect(page.getByRole("heading", { name: "Aprobado" })).toBeVisible();
   await expect(page.getByText("Reanudando contenedor")).toBeVisible();
 });
+
+test("mientras Docker trabaja para un usuario, los demás siguen usando CRANE", async ({ crane }) => {
+  const [busy, other] = [await crane.createUser("Ocupado"), await crane.createUser("Otro")];
+  // Ignora el pedido de cerrarse, así que Docker tarda 10 segundos en detenerla.
+  const app = await deployApp(busy, {}, { image: "traefik:latest", command: "sleep 9999" });
+
+  let stopped = false;
+  const stopping = busy.api.call("POST", `/apps/${app.id}/stop`).then(() => { stopped = true; });
+  const page = await crane.open(other);
+  await goTo(page, "Repositorio");
+  await expect(page.getByRole("heading", { name: "Repositorio", exact: true })).toBeVisible();
+  const mine = await deployApp(other);
+  expect(await other.api.call("GET", "/apps/")).toMatchObject([{ id: mine.id, status: "Running" }]);
+  expect(stopped).toBe(false);
+  await stopping;
+});
