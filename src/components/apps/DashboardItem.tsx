@@ -20,6 +20,7 @@ import { RepositoryService } from '@/lib/api/repositoryService'
 import DeleteModal from '@/components/ui/DeleteModal'
 import RepositoryForm, {RepositoryFormData} from '@/components/store/RepositoryForm'
 import Loader from '@/components/ui/Loader'
+import Button from "@/components/ui/Button";
 import style from './DashboardItem.module.css'
 
 interface DashboardItemProps {
@@ -40,6 +41,9 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
   const [uploadModal, setUploadModal] = useState(false);
   const isTemplate = app.is_template ?? false;
   const repositoryPending = app.repository_state === 'pending';
+  const uploadLabel = repositoryPending
+    ? "Solicitud pendiente de aprobación"
+    : app.is_uploaded ? "Actualizar datos en repositorio" : "Subir al repositorio";
   const operationFeedback = app.operation_feedback ?? [];
 
   const REPOSITORY_STATUS_MAP = {
@@ -248,79 +252,72 @@ export default function DashboardItem({ app, onUpdate, onDelete }: DashboardItem
         {!isTemplate && (
           active ? (
             <>
-              <button
+              <Button
+                variant="secondary" iconOnly
                 onClick={handleStop}
                 title="Detener"
                 aria-label="Detener"
-                className="p-2 rounded-lg bg-orange-100 text-orange-700 hover:bg-orange-200 cursor-pointer transition"
               >
                 <Pause size={20} />
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="secondary" iconOnly
                 onClick={handleRestart}
                 title="Reiniciar"
                 aria-label="Reiniciar"
-                className="p-2 rounded-lg bg-green-100  text-green-700 hover:bg-green-200 cursor-pointer transition"
               >
                 <RefreshCcw size={20} />
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="secondary" iconOnly
                 onClick={handleScale}
                 title="Escalar"
                 aria-label="Escalar"
-                className="p-2 rounded-lg bg-yellow-100 text-yellow-700 hover:bg-yellow-200 cursor-pointer transition"
               >
                 <Layers2 size={20} />
-              </button>
+              </Button>
             </>
           ) : (
-            <button
+            <Button
+              variant="secondary" iconOnly
               onClick={handleStart}
               title="Iniciar"
               aria-label="Iniciar"
-              className="p-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 cursor-pointer transition"
             >
               <Play size={20} />
-            </button>
+            </Button>
           )
         )}
 
-        <button
+        <Button
+          variant="secondary" iconOnly
           onClick={handleLaboratoryClick}
-          className="p-2 rounded-lg bg-indigo-100 text-indigo-700 hover:bg-indigo-200 cursor-pointer transition"
           title="Abrir en el laboratorio"
           aria-label="Abrir en el laboratorio"
         >
           <FlaskConical size={20} />
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="secondary" iconOnly
           onClick={handleUploadClick}
           disabled={repositoryPending || loading}
-          className={`p-2 rounded-lg transition ${
-            repositoryPending
-              ? 'bg-gray-100 text-gray-700 cursor-not-allowed'
-              : app.is_uploaded 
-              ? 'bg-blue-100 text-blue-700 hover:bg-blue-200 cursor-pointer'
-              : 'bg-blue-100 text-gray-700 hover:bg-blue-200 cursor-pointer' 
-          }`}
-          title={repositoryPending
-            ? "Solicitud pendiente de aprobación"
-            : app.is_uploaded ? "Actualizar datos en repositorio" : "Subir al repositorio"}
+          title={uploadLabel}
+          aria-label={uploadLabel}
         >
           <UploadCloud size={20} />
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="dangerSubtle" iconOnly className="ml-auto"
           onClick={handleDelete}
           title="Borrar"
           aria-label="Borrar"
-          className="p-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 cursor-pointer transition ml-auto"
         >
           <Trash size={20} />
-        </button>
+        </Button>
       </div>
       
       {loading && (

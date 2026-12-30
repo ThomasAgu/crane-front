@@ -8,6 +8,7 @@ import InputText from '@/components/ui/InputText';
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 import { prometheusExpressionValidator } from '@/lib/validators/PrometheusExpressionValidator';
 import styles from './AlertForm.module.css';
+import Button from "@/components/ui/Button";
 import { Info, X } from 'lucide-react';
 
 export interface AlertFormData {
@@ -199,14 +200,13 @@ export default function AlertForm({
         <h3 className={styles.formTitle}>
           {isEditing ? 'Editar Alerta' : 'Crear Nueva Alerta'}
         </h3>
-        <button
-          type="button"
+        <Button
+          variant="ghost" size="sm" iconOnly aria-label="Cerrar"
           onClick={onCancel}
-          className={styles.closeButton}
           disabled={isSubmitting}
         >
           <X size={20} />
-        </button>
+        </Button>
       </div>
 
       <div className={styles.formContent}>
@@ -376,21 +376,19 @@ export default function AlertForm({
       </div>
 
       <div className={styles.formFooter}>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={onCancel}
-          className={styles.cancelButton}
           disabled={isSubmitting}
         >
           Cancelar
-        </button>
-        <button
+        </Button>
+        <Button
+          loading={isSubmitting || isLoading}
           type="submit"
-          className={styles.submitButton}
-          disabled={isSubmitting || isLoading}
         >
           {isSubmitting || isLoading ? 'Guardando...' : isEditing ? 'Actualizar' : 'Crear'}
-        </button>
+        </Button>
       </div>
     </form>
   );

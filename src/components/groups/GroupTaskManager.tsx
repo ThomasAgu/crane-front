@@ -6,6 +6,7 @@ import { TaskService } from '@/lib/api/taskService';
 import { Plus, Trash2, Calendar } from 'lucide-react';
 import DeleteModal from '@/components/ui/DeleteModal';
 import styles from './GroupDetail.module.css';
+import Button from "@/components/ui/Button";
 import { RequirePermission } from '@/components/layout/RequirePermission';
 
 interface GroupTaskManagerProps {
@@ -145,16 +146,15 @@ export default function GroupTaskManager({
         </div>
         {canManage && (
           <RequirePermission object="TASKS" action="POST">
-            <button
-              type="button"
+            <Button
+              size="sm"
               onClick={() => setShowAssignForm(!showAssignForm)}
-              className={styles.assignTaskButton}
               disabled={isLoading}
               aria-expanded={showAssignForm}
             >
               <Plus size={18} />
               {showAssignForm ? 'Cerrar formulario' : 'Asignar tarea'}
-            </button>
+            </Button>
           </RequirePermission>
         )}
       </div>
@@ -216,8 +216,8 @@ export default function GroupTaskManager({
           </div>
 
           <div className={styles.formActions}>
-            <button
-              type="button"
+            <Button
+              variant="secondary" size="sm"
               onClick={() => {
                 setShowAssignForm(false);
                 setSelectedTaskId('');
@@ -225,18 +225,17 @@ export default function GroupTaskManager({
                 setDeliverDate('');
                 setError(null);
               }}
-              className={styles.cancelButton}
               disabled={isLoading}
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button
+              size="sm" loading={isLoading}
               type="submit"
-              className={styles.submitButton}
               disabled={isLoading || !selectedTaskId}
             >
               {isLoading ? 'Asignando...' : 'Asignar'}
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -262,14 +261,14 @@ export default function GroupTaskManager({
               </div>
               {canManage && (
                 <RequirePermission object="TASKS" action="POST">
-                  <button
+                  <Button
+                    variant="dangerSubtle" size="sm" iconOnly aria-label="Desasignar tarea" className="self-center"
                     onClick={() => handleUnassignTask(task.id)}
-                    className={styles.unassignButton}
                     disabled={isLoading}
                     title="Desasignar tarea"
                   >
                     <Trash2 size={18} />
-                  </button>
+                  </Button>
                 </RequirePermission>
               )}
             </div>

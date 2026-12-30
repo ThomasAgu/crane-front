@@ -6,6 +6,7 @@ import { UserDataDto } from '@/lib/dto/UserDto';
 import { Plus, Trash2 } from 'lucide-react';
 import DeleteModal from '@/components/ui/DeleteModal';
 import styles from './GroupMemberManager.module.css';
+import Button from "@/components/ui/Button";
 import { RequirePermission } from '@/components/layout/RequirePermission';
 
 interface GroupMemberManagerProps {
@@ -109,15 +110,13 @@ export default function GroupMemberManager({
                 </option>
               ))}
             </select>
-            <button
-                type="button"
+            <Button
                 onClick={handleAddMember}
                 disabled={!selectedUserId || isBusy}
-                className={styles.addMemberButton}
             >
               <Plus size={18} />
               Agregar
-            </button>
+            </Button>
           </div>
         </RequirePermission>
       )}
@@ -142,15 +141,15 @@ export default function GroupMemberManager({
                   </div>
                   {canManage && (
                     <RequirePermission object="GROUPS" action="DELETE">
-                      <button
+                      <Button
+                      variant="dangerSubtle" size="sm" iconOnly
                       onClick={() => openDeleteModal(member)}
                       disabled={isBusy}
-                      className={styles.removeMemberButton}
                       title="Eliminar miembro"
                       aria-label={`Eliminar a ${member.full_name || member.email} del grupo`}
                       >
                         <Trash2 size={16} />
-                      </button>
+                      </Button>
                     </RequirePermission>
                   )}
                 </li>

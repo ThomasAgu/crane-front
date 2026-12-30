@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, X, Calendar, LayoutTemplate, AppWindow, ArrowRight, Clock3 } from 'lucide-react';
 import type { onHoldRepositoryDto } from '@/lib/dto/RepositoryDto';
 import styles from './store.module.css';
+import Button from "@/components/ui/Button";
 import RepositoryRejectionForm from './RepositoryRejectionForm';
 
 interface PendingItemProps {
@@ -58,17 +59,17 @@ export const PendingItem: React.FC<PendingItemProps> = ({ item, onApprove, onRej
       </div>
 
       <div className={styles.modernFooterPending}>
-        <button type="button" onClick={() => onViewDetails(item.id)} className={styles.detailsButton}>
+        <Button variant="ghost" size="sm" className={styles.detailsButton} onClick={() => onViewDetails(item.id)}>
           <span>Ver detalle</span>
           <ArrowRight size={15} />
-        </button>
+        </Button>
         <div className={styles.pendingActions}>
-          <button type="button" onClick={() => setShowRejectionForm(true)} className={styles.actionRejectBtn}>
+          <Button variant="dangerSubtle" size="sm" className="flex-1" onClick={() => setShowRejectionForm(true)}>
             <X size={15} /> Rechazar
-          </button>
-          <button type="button" onClick={() => onApprove(item.id)} className={styles.actionApproveBtn}>
+          </Button>
+          <Button size="sm" className="flex-1" onClick={() => onApprove(item.id)}>
             <Check size={15} /> Aprobar
-          </button>
+          </Button>
         </div>
       </div>
       {showRejectionForm && (

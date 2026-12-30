@@ -13,6 +13,7 @@ import ScenarioParameterField from "./ScenarioParameterField";
 import ScenarioPicker from "./ScenarioPicker";
 import ScenarioProgress from "./ScenarioProgress";
 import ScenarioReport from "./ScenarioReport";
+import Button from "@/components/ui/Button";
 import styles from "./ScenarioPanel.module.css";
 
 export default function ScenarioPanel({ app }: { app: AppDto }) {
@@ -113,7 +114,7 @@ export default function ScenarioPanel({ app }: { app: AppDto }) {
       ) : catalogError ? (
         <div className={styles.errorBanner} role="alert">
           <p><strong>No se pudieron cargar los escenarios.</strong> {catalogError}</p>
-          <button type="button" className={styles.secondaryButton} onClick={reload}>Reintentar</button>
+          <Button variant="secondary" onClick={reload}>Reintentar</Button>
         </div>
       ) : scenarios.length === 0 ? (
         <p className={styles.emptyState}>No hay escenarios disponibles.</p>
@@ -183,9 +184,9 @@ export default function ScenarioPanel({ app }: { app: AppDto }) {
 
           <div className={styles.submitBar}>
             <p id="scenario-status" className={ready ? styles.ready : undefined}>{status}</p>
-            <button className={styles.primaryButton} type="submit" disabled={!ready} aria-describedby="scenario-status">
+            <Button type="submit" disabled={!ready} aria-describedby="scenario-status">
               <Play aria-hidden="true" size={17} /> Ejecutar escenario
-            </button>
+            </Button>
           </div>
         </form>
       )}

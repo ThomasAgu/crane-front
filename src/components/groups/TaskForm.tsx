@@ -5,6 +5,7 @@ import { TaskCreateDto } from '@/lib/dto/TaskDto';
 import { X } from 'lucide-react';
 import styles from './groups.module.css';
 import InputText from '@/components/ui/InputText';
+import Button from "@/components/ui/Button";
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 
 export interface TaskFormData {
@@ -106,14 +107,13 @@ export default function TaskForm({ onSubmit, onCancel, isLoading = false }: Task
       <div className={styles.formModal}>
         <div className={styles.formHeader}>
           <h2>Nueva Tarea</h2>
-          <button
-            type="button"
+          <Button
+            variant="ghost" size="sm" iconOnly
             onClick={onCancel}
-            className={styles.closeButton}
             aria-label="Cerrar"
           >
             <X size={24} />
-          </button>
+          </Button>
         </div>
 
         <form onSubmit={handleSubmit} className={styles.form}>
@@ -150,21 +150,19 @@ export default function TaskForm({ onSubmit, onCancel, isLoading = false }: Task
           </div>
 
           <div className={styles.formActions}>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={onCancel}
-              className={styles.cancelButton}
               disabled={isSubmitting}
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button
+              loading={isSubmitting || isLoading}
               type="submit"
-              className={styles.submitButton}
-              disabled={isSubmitting || isLoading}
             >
               {isSubmitting || isLoading ? 'Creando...' : 'Crear Tarea'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

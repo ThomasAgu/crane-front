@@ -13,6 +13,7 @@ import TaskGrid from "@/components/groups/TaskGrid";
 import type { TaskCreateDto } from "@/lib/dto/TaskDto";
 import type { GroupCreateDto } from "@/lib/dto/GroupDto";
 import DeleteModal from "@/components/ui/DeleteModal";
+import Button from "@/components/ui/Button";
 import styles from "@/components/groups/groups.module.css";
 
 export default function GroupsPage() {
@@ -163,14 +164,12 @@ export default function GroupsPage() {
                 : "Coordina el trabajo y da seguimiento a las tareas de tus grupos."}
             </p>
           </header>
-          <button
-            type="button"
-            className={styles.createButton}
+          <Button
             onClick={activeTab === "groups" ? () => setShowCreateForm(true) : () => setShowCreateTask(true)}
           >
             <Plus size={20} />
             {activeTab === "groups" ? "Crear Grupo" : "Crear Tarea"}
-          </button>
+          </Button>
         </div>
 
       <div className={styles.tabsContainer}>

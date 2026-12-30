@@ -40,25 +40,6 @@
     color: var(--darkest)
   }
 
-
-  .btn-primary {
-    margin-top: 10px;
-    background-color: var(--primary-blue);
-    color: var(--white);
-    font-size: 20px;
-    font-weight: bold;
-    width: 100%;
-    border-radius: 4px;
-    height: 40px;
-    transition: all ease 0.1s;
-  }
-
-.btn-primary:hover {
-  cursor: pointer;
-  box-shadow: 0 4px 8px rgba(50, 89, 230, 0.2);
-  transform: translateY(-1px);
-}
-
 .navBar {
   background-color: var(--primary-blue);
   z-index: 999;
@@ -172,18 +153,4 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-}
-
-
-@media screen and (max-width: 768px) {
-  .btn-primary {
-    font-size: 25px;
-    font-weight: bold;
-    width: 100%;
-    border-radius: 4px;
-    height: 60px;
-    transition: all ease 0.1s;
-  }
-
-
 }

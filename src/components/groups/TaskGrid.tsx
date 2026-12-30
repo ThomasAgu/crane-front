@@ -2,6 +2,7 @@
 
 import { TaskDto } from '@/lib/dto/TaskDto';
 import { ListTodo, Trash2 } from 'lucide-react';
+import Button from "@/components/ui/Button";
 import styles from './groups.module.css';
 
 interface TaskGridProps {
@@ -30,18 +31,17 @@ export default function TaskGrid({ tasks, onDelete }: TaskGridProps) {
           </div>
           <p className={styles.cardDescription}>{task.description || 'Sin descripción'}</p>
           {onDelete && (
-            <button
-              type="button"
+            <Button
+              variant="dangerSubtle" size="sm" iconOnly className="absolute right-4 top-4"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(task.id);
               }}
-              className={styles.taskDeleteButton}
               title="Eliminar tarea"
               aria-label={`Eliminar tarea ${task.name}`}
             >
               <Trash2 size={16} />
-            </button>
+            </Button>
           )}
         </article>
       ))}

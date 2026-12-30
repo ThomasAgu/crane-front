@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { AlertCircle, Plus, X } from "lucide-react";
+import Button from "@/components/ui/Button";
 import style from "./EnvironmentVariablesEditor.module.css";
 
 export interface EnvironmentVariable {
@@ -104,16 +105,15 @@ export default function EnvironmentVariablesEditor({
           </p>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary" size="sm"
           onClick={handleAddVariable}
           disabled={hasIncompleteVar}
-          className={style.addButton}
           title={hasIncompleteVar ? "Completa o elimina la variable pendiente para agregar otra" : undefined}
         >
           <Plus size={16} aria-hidden="true" />
           Agregar
-        </button>
+        </Button>
       </div>
 
       {(incompleteCount > 0 || invalidKeyCount > 0) && (
@@ -185,15 +185,14 @@ export default function EnvironmentVariablesEditor({
                     />
                   </label>
 
-                  <button
-                    type="button"
+                  <Button
+                    variant="dangerSubtle" size="sm" iconOnly className={style.removeButton}
                     onClick={() => handleRemoveVariable(index)}
-                    className={style.removeButton}
                     aria-label={`Eliminar variable ${env.key || index + 1}`}
                     title="Eliminar variable"
                   >
                     <X size={18} aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
 
                 {isIncomplete && (

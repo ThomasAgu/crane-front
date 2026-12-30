@@ -24,27 +24,6 @@
   color: #333;
 }
 
-.closeButton {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #666;
-  transition: color 0.2s;
-}
-
-.closeButton:hover:not(:disabled) {
-  color: #333;
-}
-
-.closeButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .formContent {
   display: flex;
   flex-direction: column;
@@ -142,44 +121,4 @@
   justify-content: flex-end;
   border-top: 1px solid #eee;
   padding-top: 12px;
-}
-
-.cancelButton,
-.submitButton {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.cancelButton {
-  background: #f5f5f5;
-  color: #333;
-  border: 1px solid #ddd;
-}
-
-.cancelButton:hover:not(:disabled) {
-  background: #eee;
-}
-
-.cancelButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.submitButton {
-  background: var(--color-blue-600);
-  color: white;
-}
-
-.submitButton:hover:not(:disabled) {
-  background: var(--color-blue-700);
-}
-
-.submitButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

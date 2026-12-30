@@ -1,7 +1,8 @@
 import React, { FC, useState } from "react";
 import type { AppDto } from "@/lib/dto/AppDto";
 import AppHostLinks from "./AppHostLinks";
-import { FlaskConical, Layers2, LoaderCircle, Pause, Play, RefreshCcw, Trash } from "lucide-react";
+import { FlaskConical, Layers2, Pause, Play, RefreshCcw, Trash } from "lucide-react";
+import Button from "@/components/ui/Button";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 
 type AppAction = "start" | "stop" | "restart" | "scaleUp";
@@ -42,25 +43,22 @@ const AppBase: FC<Props> = ({ app, appStatus, onAppAction, onOpenLaboratory, onD
     }
   };
 
-  const renderActionButton = (action: AppAction, label: string, icon: React.ReactNode, className: string) => (
-    <button
-      key={action}
-      type="button"
-      aria-busy={loadingAction === action}
+  const renderActionButton = (action: AppAction, label: string, icon: React.ReactNode, variant: "primary" | "secondary" = "secondary") => (
+    <Button
+      variant={variant}
+      size="sm"
+      loading={loadingAction === action}
       disabled={loadingAction !== null}
-      className={`${className} inline-flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-60`}
       onClick={() => void handleAppAction(action)}
     >
-      {loadingAction === action
-        ? <LoaderCircle aria-hidden="true" size={16} className="animate-spin" />
-        : icon}
+      {icon}
       {loadingAction === action ? `${label}...` : label}
-    </button>
+    </Button>
   );
 
   return (
     <div className="relative mb-6 rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-white to-blue-50 p-6 shadow-sm">
-      <header className="flex items-start justify-between">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">{app?.name ?? "Untitled App"}</h1>
           <div className="mt-2 text-sm text-slate-500">
@@ -70,27 +68,26 @@ const AppBase: FC<Props> = ({ app, appStatus, onAppAction, onOpenLaboratory, onD
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-1 pt-1">
-          <button
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-100 px-3 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-200 cursor-pointer"
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button
+            variant="secondary" size="sm"
             onClick={onOpenLaboratory}
           >
             <FlaskConical size={16} />
             Laboratorio
-          </button>
-          {appStatus === "Inactivo" && !app.is_template && renderActionButton("start", "Iniciar", <Play aria-hidden="true" size={16} />, "rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 cursor-pointer")}
-          {appStatus === "Activo" && !app.is_template && renderActionButton("stop", "Detener", <Pause aria-hidden="true" size={16} />, "rounded-lg bg-orange-100 px-3 py-2 text-sm font-semibold text-orange-700 transition hover:bg-orange-200 cursor-pointer")}
-          {appStatus === "Activo" && !app.is_template && renderActionButton("restart", "Reiniciar", <RefreshCcw aria-hidden="true" size={16} />, "rounded-lg bg-emerald-100 px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-200 cursor-pointer")}
-          {appStatus === "Activo" && !app.is_template && renderActionButton("scaleUp", "Escalar", <Layers2 aria-hidden="true" size={16} />, "rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-200 cursor-pointer")}
-          <button
-            type="button"
+          </Button>
+          {appStatus === "Inactivo" && !app.is_template && renderActionButton("start", "Iniciar", <Play aria-hidden="true" size={16} />, "primary")}
+          {appStatus === "Activo" && !app.is_template && renderActionButton("stop", "Detener", <Pause aria-hidden="true" size={16} />)}
+          {appStatus === "Activo" && !app.is_template && renderActionButton("restart", "Reiniciar", <RefreshCcw aria-hidden="true" size={16} />)}
+          {appStatus === "Activo" && !app.is_template && renderActionButton("scaleUp", "Escalar", <Layers2 aria-hidden="true" size={16} />)}
+          <Button
+            variant="dangerSubtle" size="sm"
             disabled={loadingAction !== null}
             onClick={onDeleteRequest}
-            className="inline-flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-200 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
             <Trash aria-hidden="true" size={16} />
             Borrar
-          </button>
+          </Button>
         </div>
       </header>
       {operationFeedback.map((feedback, index) => {

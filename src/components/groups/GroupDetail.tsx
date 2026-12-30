@@ -11,6 +11,7 @@ import GroupTaskManager from './GroupTaskManager';
 import Loader from '@/components/ui/Loader';
 import styles from './GroupDetail.module.css';
 import { AlertSnackbar } from '@/components/ui/AlertSnackbar';
+import Button from "@/components/ui/Button";
 import { useAlert } from '@/components/ui/AlertSnackbar';
 
 interface GroupDetailProps {
@@ -123,10 +124,10 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
     return (
       <div className={styles.detailError}>
         <p>{error || 'Grupo no encontrado'}</p>
-        <button onClick={() => router.back()} className={styles.backButton}>
+        <Button variant="secondary" size="sm" className="mb-5" onClick={() => router.back()}>
           <ArrowLeft size={20} />
           Volver
-        </button>
+        </Button>
       </div>
     );
   }
@@ -136,15 +137,14 @@ export default function GroupDetail({ groupId }: GroupDetailProps) {
   return (
     <div className={styles.groupDetailContainer}>
       <div className={styles.detailHeader}>
-        <button
-          type="button"
+        <Button
+          variant="secondary" size="sm" className="mb-5"
           onClick={() => router.back()}
-          className={styles.backButton}
           aria-label="Volver a grupos"
         >
           <ArrowLeft size={18} />
           Grupos
-        </button>
+        </Button>
         <div className={styles.groupIdentity}>
           <div className={styles.groupAvatar} aria-hidden="true">
             <Users size={24} />

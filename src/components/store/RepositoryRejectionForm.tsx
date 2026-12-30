@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import Button from "@/components/ui/Button";
 import styles from './RepositoryRejectionForm.module.css';
 
 interface RepositoryRejectionFormProps {
@@ -59,15 +60,14 @@ export default function RepositoryRejectionForm({
             <h2 id="rejection-title">Rechazar repositorio</h2>
             <p id="rejection-description">{repositoryName}</p>
           </div>
-          <button
-            type="button"
-            className={styles.closeButton}
+          <Button
+            variant="ghost" size="sm" iconOnly
             onClick={onCancel}
             disabled={submitting || isLoading}
             aria-label="Cerrar"
           >
             <X size={20} />
-          </button>
+          </Button>
         </header>
         <form onSubmit={handleSubmit} className={styles.form}>
           <label htmlFor="rejection-reason">Motivo del rechazo</label>
@@ -85,21 +85,20 @@ export default function RepositoryRejectionForm({
           />
           {submitError && <p className={styles.error} role="alert">{submitError}</p>}
           <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.cancelButton}
+            <Button
+              variant="secondary"
               onClick={onCancel}
               disabled={submitting || isLoading}
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="danger" loading={submitting || isLoading}
               type="submit"
-              className={styles.submitButton}
-              disabled={!message.trim() || submitting || isLoading}
+              disabled={!message.trim()}
             >
               {submitting || isLoading ? 'Enviando...' : 'Rechazar'}
-            </button>
+            </Button>
           </div>
         </form>
       </section>

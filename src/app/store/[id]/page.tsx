@@ -15,6 +15,7 @@ import NetworkList from "@/components/apps/NetworkList";
 import AlertCard from "@/components/apps/AlertCard";
 import EnvironmentVariables from "@/components/apps/EnvironmentVariables";
 import RepositoryRejectionForm from "@/components/store/RepositoryRejectionForm";
+import Button from "@/components/ui/Button";
 import styles from "@/components/store/store.module.css";
 
 const formatDate = (value?: string | Date | null) =>
@@ -90,9 +91,9 @@ export default function StoreItemDetail() {
   return (
     <NavBar>
       <main className={styles.detailPage}>
-        <button className={styles.backButton} onClick={() => router.push("/store")}>
+        <Button variant="ghost" size="sm" className="mb-6" onClick={() => router.push("/store")}>
           <ArrowLeft size={17} /> Volver al repositorio
-        </button>
+        </Button>
 
         <header className={styles.detailHeader}>
           <div>
@@ -110,8 +111,8 @@ export default function StoreItemDetail() {
             <div className={styles.moderationPanel}>
               <strong>Esta propuesta está pendiente de revisión.</strong>
               <div className={styles.moderationActions}>
-                <button disabled={actionLoading} className={styles.actionRejectBtn} onClick={() => setShowRejectionForm(true)}><X size={16} /> Rechazar</button>
-                <button disabled={actionLoading} className={styles.actionApproveBtn} onClick={() => moderate("approve")}><Check size={16} /> Aprobar</button>
+                <Button variant="dangerSubtle" disabled={actionLoading} onClick={() => setShowRejectionForm(true)}><X size={16} /> Rechazar</Button>
+                <Button disabled={actionLoading} onClick={() => moderate("approve")}><Check size={16} /> Aprobar</Button>
               </div>
             </div>
           </RequirePermission>

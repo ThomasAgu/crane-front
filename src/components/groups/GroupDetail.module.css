@@ -45,34 +45,6 @@
   margin-bottom: 28px;
 }
 
-.backButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 0 22px;
-  padding: 7px 10px;
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #475569;
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.backButton:hover {
-  border-color: var(--color-blue-200);
-  background: var(--color-blue-50);
-  color: var(--color-blue-700);
-}
-
-.backButton:focus-visible {
-  outline: 2px solid var(--color-blue-600);
-  outline-offset: 2px;
-}
-
 .groupIdentity {
   display: flex;
   align-items: center;
@@ -242,19 +214,6 @@
   font-size: 0.78rem;
 }
 
-.assignTaskButton {
-  min-height: 40px;
-  border-radius: 9px;
-  background: var(--color-blue-600);
-  font-weight: 600;
-}
-
-.assignTaskButton:focus-visible,
-.unassignButton:focus-visible {
-  outline: 2px solid var(--color-blue-600);
-  outline-offset: 2px;
-}
-
 .assignTaskForm {
   padding: 18px;
   border-radius: 12px;
@@ -292,14 +251,6 @@
 .taskDates {
   flex-wrap: wrap;
   row-gap: 7px;
-}
-
-.unassignButton {
-  width: 36px;
-  height: 36px;
-  align-self: center;
-  border: 1px solid #fee2e2;
-  border-radius: 9px;
 }
 
 .emptyMessage {
@@ -357,11 +308,6 @@
   .taskManagerHeader {
     flex-direction: row;
     align-items: flex-start;
-  }
-
-  .assignTaskButton {
-    padding: 8px 10px;
-    font-size: 0.78rem;
   }
 }
 
@@ -463,32 +409,6 @@
   color: #0f172a;
 }
 
-.assignTaskButton {
-  background: var(--color-blue-600);
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 16px;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-}
-
-.assignTaskButton:hover {
-  background: var(--color-blue-600);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-}
-
-.assignTaskButton:disabled {
-  background: #cbd5e1;
-  cursor: not-allowed;
-}
-
 .assignTaskForm {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -543,48 +463,9 @@
 
 .formActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   justify-content: flex-end;
-}
-
-.cancelButton,
-.submitButton {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.cancelButton {
-  background: #e2e8f0;
-  color: #334155;
-}
-
-.cancelButton:hover {
-  background: #cbd5e1;
-}
-
-.cancelButton:disabled {
-  background: #cbd5e1;
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.submitButton {
-  background: var(--color-blue-600);
-  color: #ffffff;
-}
-
-.submitButton:hover {
-  background: var(--color-blue-600);
-}
-
-.submitButton:disabled {
-  background: #cbd5e1;
-  cursor: not-allowed;
 }
 
 .errorMessage {
@@ -648,31 +529,6 @@
   color: #64748b;
   line-height: 1.5;
   word-break: break-word;
-}
-
-.unassignButton {
-  background: #fee2e2;
-  color: #991b1b;
-  border: none;
-  border-radius: 6px;
-  padding: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  flex-shrink: 0;
-}
-
-.unassignButton:hover {
-  background: #fca5a5;
-  color: #7f1d1d;
-}
-
-.unassignButton:disabled {
-  background: #f5f5f5;
-  cursor: not-allowed;
-  opacity: 0.5;
 }
 
 .selectInput {

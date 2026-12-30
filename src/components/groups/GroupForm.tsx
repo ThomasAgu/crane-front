@@ -7,6 +7,7 @@ import { X } from 'lucide-react';
 import styles from './groups.module.css';
 import InputText from '@/components/ui/InputText';
 import UserInviteInput from './UserInviteInput';
+import Button from "@/components/ui/Button";
 import { requiredValidator } from '@/lib/validators/RequiredValidator';
 
 export interface GroupFormData {
@@ -125,14 +126,13 @@ export default function GroupForm({ onSubmit, onCancel, isLoading = false }: Gro
             <h2>Crear un grupo</h2>
             <p className={styles.formSubtitle}>Invita personas y organiza el trabajo en un solo lugar.</p>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="ghost" size="sm" iconOnly
             onClick={onCancel}
-            className={styles.closeButton}
             aria-label="Cerrar"
           >
             <X size={24} />
-          </button>
+          </Button>
         </div>
 
         <form onSubmit={handleSubmit} className={styles.form}>
@@ -179,21 +179,19 @@ export default function GroupForm({ onSubmit, onCancel, isLoading = false }: Gro
           </div>
 
           <div className={styles.formActions}>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={onCancel}
-              className={styles.cancelButton}
               disabled={isSubmitting}
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button
+              loading={isSubmitting || isLoading}
               type="submit"
-              className={styles.submitButton}
-              disabled={isSubmitting || isLoading}
             >
               {isSubmitting || isLoading ? 'Creando...' : 'Crear Grupo'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

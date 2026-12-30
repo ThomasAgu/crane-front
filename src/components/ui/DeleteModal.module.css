@@ -86,49 +86,11 @@
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   width: 100%;
   margin-top: 4px;
-}
-
-.buttons button {
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.buttons button:focus-visible {
-  outline: 3px solid rgba(50, 89, 230, 0.3);
-  outline-offset: 2px;
-}
-
-.buttons .deleteButton {
-  border-color: var(--error);
-  background: var(--error);
-  color: var(--white);
-}
-
-.buttons .deleteButton:hover {
-  background: #c92f29;
-  box-shadow: 0 4px 12px rgba(230, 54, 46, 0.22);
-}
-
-.buttons .cancelButton {
-  border-color: #d9dde5;
-  background: var(--surface, var(--white));
-  color: var(--darker);
-}
-
-.buttons .cancelButton:hover {
-  border-color: #b8beca;
-  background: #f6f7f9;
 }
 
 @keyframes fadeIn {

@@ -1,0 +1,126 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-blue-300);
+  outline-offset: 2px;
+}
+
+.button > svg {
+  flex: none;
+}
+
+.sm {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.md {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+}
+
+.lg {
+  min-height: 48px;
+  padding: 10px 20px;
+  font-size: 1.05rem;
+}
+
+.iconOnly {
+  padding: 0;
+}
+
+.iconOnly.sm {
+  min-width: 34px;
+}
+
+.iconOnly.md {
+  min-width: 40px;
+}
+
+.primary {
+  background: var(--primary-blue);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--color-blue-700);
+}
+
+.secondary {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #334155;
+}
+
+.secondary:hover {
+  border-color: var(--primary-blue);
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+}
+
+.ghost {
+  background: transparent;
+  color: #475569;
+}
+
+.ghost:hover {
+  background: #e9eef6;
+  color: #1e293b;
+}
+
+.danger {
+  background: #c5281c;
+  color: #fff;
+}
+
+.danger:hover {
+  background: #a11f15;
+}
+
+.dangerSubtle {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #b42318;
+}
+
+.dangerSubtle:hover {
+  border-color: #f1a9a3;
+  background: #fef2f2;
+}
+
+.button:disabled {
+  border-color: transparent;
+  background: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.button[aria-busy="true"] > svg:not(.spinner) {
+  display: none;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -86,54 +86,6 @@
   color: #374151;
 }
 
-.deleteButton {
-  background: transparent;
-  border: none;
-  color: #9ca3af;
-  padding: 6px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-}
-
-.deleteButton:hover {
-  background-color: #fee2e2;
-  color: #ef4444;
-}
-
-.deleteButton {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: #fee2e2;
-  border: none;
-  border-radius: 6px;
-  padding: 8px;
-  cursor: pointer;
-  color: #dc2626;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-}
-
-.groupCard:hover .deleteButton {
-  opacity: 1;
-}
-
-.deleteButton:hover {
-  background: #dc2626;
-  color: white;
-}
-
-.deleteButton:active {
-  transform: scale(0.95);
-}
-
 .emptyState {
   grid-column: 1 / -1;
   text-align: center;
@@ -177,22 +129,6 @@
 .formHeader h2 {
   margin: 0;
   font-size: 1.5rem;
-  color: #1f2937;
-}
-
-.closeButton {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #6b7280;
-  padding: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s ease;
-}
-
-.closeButton:hover {
   color: #1f2937;
 }
 
@@ -245,48 +181,12 @@
 
 .formActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   justify-content: flex-end;
   padding-top: 20px;
   border-top: 1px solid #e5e7eb;
 }
-
-.cancelButton {
-  padding: 10px 20px;
-  border: 1px solid #d1d5db;
-  background: white;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  color: #374151;
-  transition: all 0.2s ease;
-}
-
-.cancelButton:hover:not(:disabled) {
-  background: #f3f4f6;
-  border-color: #9ca3af;
-}
-
-.submitButton {
-  padding: 10px 20px;
-  background: var(--color-blue-600);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s ease;
-}
-
-.submitButton:hover:not(:disabled) {
-  background: var(--color-blue-700);
-}
-
-.submitButton:disabled {
-  background: #9ca3af;
-  cursor: not-allowed;
-}
-
 
 /* Tabs */
 .tabsContainer {
@@ -321,27 +221,6 @@
 
 .tabContent {
   padding: 0;
-}
-
-.createButton {
-  min-height: 42px;
-  padding: 0 16px;
-  background: var(--color-blue-600);
-  color: white;
-  border: none;
-  border-radius: 9px;
-  cursor: pointer;
-  font-size: 0.84rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.createButton:hover {
-  background: var(--color-blue-700);
-  transform: translateY(-1px);
 }
 
 .headerActions {
@@ -380,8 +259,7 @@
   line-height: 1.6;
 }
 
-.tab:focus-visible,
-.createButton:focus-visible {
+.tab:focus-visible {
   outline: 2px solid var(--color-blue-600);
   outline-offset: 3px;
 }
@@ -412,11 +290,6 @@
     flex-direction: column;
   }
 
-  .addMemberButton {
-    width: 100%;
-    justify-content: center;
-  }
-
   .infoGrid {
     grid-template-columns: 1fr;
   }
@@ -439,10 +312,6 @@
     padding-bottom: 22px;
   }
 
-  .createButton {
-    width: 100%;
-    justify-content: center;
-  }
 }
 
 .mainContent {
@@ -534,25 +403,6 @@
 
 .dateCreated {
   margin-left: auto;
-}
-
-.deleteButton {
-  top: 16px;
-  right: 16px;
-  width: 34px;
-  height: 34px;
-  padding: 8px;
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #64748b;
-  opacity: 1;
-}
-
-.deleteButton:hover {
-  border-color: #fecaca;
-  background: #fef2f2;
-  color: #dc2626;
 }
 
 .emptyState {
@@ -666,35 +516,6 @@
   color: #15803d;
 }
 
-.taskDeleteButton {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: inline-flex;
-  width: 34px;
-  height: 34px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #64748b;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.taskDeleteButton:hover {
-  border-color: #fecaca;
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-.taskDeleteButton:focus-visible,
-.deleteButton:focus-visible {
-  outline: 2px solid var(--color-blue-600);
-  outline-offset: 2px;
-}
-
 .formOverlay {
   padding: 20px;
   background: rgba(15, 23, 42, 0.55);
@@ -744,16 +565,6 @@
   font: inherit;
 }
 
-.cancelButton,
-.submitButton {
-  min-height: 40px;
-  border-radius: 9px;
-}
-
-.createButton {
-  box-shadow: 0 5px 12px rgba(50, 89, 230, 0.18);
-}
-
 @media (max-width: 768px) {
   .tabsContainer {
     width: 100%;
@@ -765,9 +576,5 @@
 
   .dateCreated {
     margin-left: 0;
-  }
-
-  .deleteButton {
-    opacity: 1;
   }
 }
