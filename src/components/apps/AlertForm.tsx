@@ -283,9 +283,9 @@ export default function AlertForm({
 
           <Field label="Acción al resolverse">
             {(control) => (
-              <select {...control} value={state.resolved_action} onChange={(e) => update('resolved_action', e.target.value)}>
+              <select {...control} value={state.resolved_action === 'do_nothing' ? '' : state.resolved_action} onChange={(e) => update('resolved_action', e.target.value)}>
                 <option value="">Ninguna</option>
-                {availableActions.map((action) => <option key={action.name} value={action.name}>{action.description}</option>)}
+                {availableActions.filter((action) => action.name !== 'do_nothing').map((action) => <option key={action.name} value={action.name}>{action.description}</option>)}
               </select>
             )}
           </Field>

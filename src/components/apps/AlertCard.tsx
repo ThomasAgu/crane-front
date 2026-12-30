@@ -1,17 +1,20 @@
 import { Edit2, Trash2 } from "lucide-react";
+import type { ActionDto } from "@/lib/dto/ActionDto";
 import type { AlertDto } from "@/lib/dto/AlertDto";
+import { actionLabel } from "@/lib/alertActions";
 import Button from "@/components/ui/Button";
 import styles from "./AlertCard.module.css";
 import { SeverityBadge } from "@/components/ui/Badge";
 
 interface AlertCardProps {
   alert: AlertDto;
+  actions?: ActionDto[];
   onEdit?: (alert: AlertDto) => void;
   onDelete?: (alert: AlertDto) => void;
   disabled?: boolean;
 }
 
-export default function AlertCard({ alert, onEdit, onDelete, disabled = false }: AlertCardProps) {
+export default function AlertCard({ alert, actions = [], onEdit, onDelete, disabled = false }: AlertCardProps) {
   const hasActions = onEdit || onDelete;
 
   return (
@@ -40,8 +43,8 @@ export default function AlertCard({ alert, onEdit, onDelete, disabled = false }:
         </div>
         <div className={styles.metaGrid}>
           <div><span className={styles.label}>Duración</span><strong>{typeof alert.for_time === "number" ? `${alert.for_time}s` : alert.for_time}</strong></div>
-          {alert.firing_action && <div><span className={styles.label}>Activación</span><strong>{alert.firing_action}</strong></div>}
-          {alert.resolved_action && <div><span className={styles.label}>Resolución</span><strong>{alert.resolved_action}</strong></div>}
+          {alert.firing_action && <div><span className={styles.label}>Activación</span><strong>{actionLabel(actions, alert.firing_action)}</strong></div>}
+          {alert.resolved_action && <div><span className={styles.label}>Resolución</span><strong>{actionLabel(actions, alert.resolved_action)}</strong></div>}
           {alert.overrides_global_alert && <div><span className={styles.label}>Reemplaza alerta global</span><strong>{alert.overrides_global_alert}</strong></div>}
         </div>
       </div>

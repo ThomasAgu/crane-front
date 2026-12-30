@@ -54,3 +54,40 @@ test("ejecuta un escenario y muestra su reporte", async ({ crane }) => {
   await expect(page.getByRole("heading", { name: "Aprobado" })).toBeVisible();
   await expect(page.getByText("Reanudando contenedor")).toBeVisible();
 });
+
+test("mientras Docker trabaja para un usuario, los demás siguen usando CRANE", async ({ crane }) => {
+  const [busy, other] = [await crane.createUser("Ocupado"), await crane.createUser("Otro")];
+  // Ignora el pedido de cerrarse, así que Docker tarda 10 segundos en detenerla.
+  const app = await deployApp(busy, {}, { image: "traefik:latest", command: "sleep 9999" });
+
+  let stopped = false;
+  const stopping = busy.api.call("POST", `/apps/${app.id}/stop`).then(() => { stopped = true; });
+  const page = await crane.open(other);
+  await goTo(page, "Repositorio");
+  await expect(page.getByRole("heading", { name: "Repositorio", exact: true })).toBeVisible();
+  const mine = await deployApp(other);
+  expect(await other.api.call("GET", "/apps/")).toMatchObject([{ id: mine.id, status: "Running" }]);
+  expect(stopped).toBe(false);
+  await stopping;
+});
+
+test("escala una app y explica por qué no puede con un puerto fijo", async ({ crane }) => {
+  const user = await crane.createUser("Autor");
+  const scalable = await deployApp(user, {}, {}, { max_scale: 2 });
+  const fixed = await deployApp(user, {}, { ports: ["8082:80"] }, { max_scale: 2 });
+  const page = await crane.open(user);
+  const scale = () => page.getByRole("button", { name: "Escalar" });
+  await expect(scale()).toHaveCount(2);
+
+  // Las tarjetas salen en el orden en que se crearon.
+  await scale().first().click();
+  await expect(page.getByText("La aplicación se escaló.")).toBeVisible({ timeout: 30_000 });
+  await scale().last().click();
+  await expect(page.getByText(/usa el puerto fijo 8082/)).toBeVisible();
+  expect(await user.api.call("GET", "/apps/")).toMatchObject([
+    { id: scalable.id, current_scale: 2 }, { id: fixed.id, current_scale: 1, status: "Running" },
+  ]);
+  // Detenerla e iniciarla no pierde las réplicas.
+  await user.api.call("POST", `/apps/${scalable.id}/stop`);
+  await user.api.call("POST", `/apps/${scalable.id}/start`);
+});

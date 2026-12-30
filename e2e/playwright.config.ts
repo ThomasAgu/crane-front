@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "tests",
   outputDir: "results/traces",
-  // Aplicar permisos vacía OPA por un instante y crear una app bloquea la API: en paralelo se molestan.
+  // Aplicar permisos vacía OPA por un instante: en paralelo se molestan.
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   timeout: 90_000,
