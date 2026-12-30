@@ -86,49 +86,6 @@
   color: #374151;
 }
 
-.formGroup {
-  margin-bottom: 20px;
-  display: flex;
-  flex-direction: column;
-}
-
-.formGroup label {
-  font-weight: 600;
-  color: #1f2937;
-  margin-bottom: 8px;
-  font-size: 0.95rem;
-}
-
-.formGroup input,
-.formGroup textarea {
-  padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  transition: border-color 0.2s ease;
-}
-
-.formGroup input:focus,
-.formGroup textarea:focus {
-  outline: none;
-  border-color: var(--color-blue-600);
-  box-shadow: 0 0 0 3px rgba(50, 89, 230, 0.1);
-}
-
-.formGroup input:disabled,
-.formGroup textarea:disabled {
-  background: #f9fafb;
-  color: #d1d5db;
-  cursor: not-allowed;
-}
-
-.error {
-  color: #dc2626;
-  font-size: 0.875rem;
-  margin-top: 4px;
-}
-
 /* Tabs */
 .tabsContainer {
   display: flex;
@@ -221,10 +178,6 @@
 
   .detailHeader h1 {
     font-size: 1.5rem;
-  }
-
-  .addMemberForm {
-    flex-direction: column;
   }
 
   .infoGrid {
@@ -416,22 +369,6 @@
 .taskCardIcon {
   background: #f0fdf4;
   color: #15803d;
-}
-
-.formGroup label {
-  font-size: 0.875rem;
-}
-
-.formGroup input,
-.formGroup textarea {
-  border-color: #cbd5e1;
-  border-radius: 9px;
-}
-
-.formGroup textarea {
-  min-height: 104px;
-  padding: 10px 12px;
-  font: inherit;
 }
 
 @media (max-width: 768px) {

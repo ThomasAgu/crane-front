@@ -14,6 +14,7 @@ import TimeRangeSelector from "./TimeRangeSelector";
 import { COLORS, fmt } from "./statsUtils";
 import { useSseStream } from "@/hooks/useSseStream";
 import { ChartNoAxesColumn } from "lucide-react";
+import { controlClass } from "@/components/ui/Field";
 import { EmptyState, ErrorState } from "@/components/ui/ScreenState";
 import type { SseMessage } from "@/lib/sseClient.mjs";
 
@@ -321,7 +322,7 @@ export const StatsPanel: FC<{ appId: string; appStatus: string }> = ({ appId, ap
              id="stats-service"
              value={selectedService || ""} 
              onChange={(e) => setSelectedService(e.target.value)}
-             className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm transition hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+             className={controlClass}
            >
              {uniqueServices.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
            </select>

@@ -1,96 +1,77 @@
 'use client'
 
 import { useState } from 'react';
-import styles from './PrometheusExpressionEditor.module.css';
-import { AlertCircle, Info } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import Field from '@/components/ui/Field';
 import { prometheusExpressionValidator } from '@/lib/validators/PrometheusExpressionValidator';
+import styles from './PrometheusExpressionEditor.module.css';
 
 interface PrometheusExpressionEditorProps {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
+  error?: string | null;
 }
 
-// Common metric examples for reference
 const METRIC_EXAMPLES = [
-  { label: 'Container CPU Usage', expr: 'container_cpu_usage_seconds_total > 0.8' },
-  { label: 'Container Memory Usage', expr: 'container_memory_usage_bytes > 1073741824' },
-  { label: 'Application Down', expr: 'up == 0' },
-  { label: 'HTTP Request Error Rate', expr: 'rate(http_requests_total{status=~"5.."}[5m]) > 0.05' },
-  { label: 'Service Response Time', expr: 'http_request_duration_seconds > 2' },
+  { label: 'Uso de CPU del contenedor', expr: 'container_cpu_usage_seconds_total > 0.8' },
+  { label: 'Uso de memoria del contenedor', expr: 'container_memory_usage_bytes > 1073741824' },
+  { label: 'Aplicación caída', expr: 'up == 0' },
+  { label: 'Tasa de errores HTTP', expr: 'rate(http_requests_total{status=~"5.."}[5m]) > 0.05' },
+  { label: 'Tiempo de respuesta', expr: 'http_request_duration_seconds > 2' },
 ];
 
-export default function PrometheusExpressionEditor({
-  value,
-  onChange,
-  placeholder = 'e.g., up == 0 or rate(requests_total[5m]) > 100'
-}: PrometheusExpressionEditorProps) {
+export default function PrometheusExpressionEditor({ value, onChange, error }: PrometheusExpressionEditorProps) {
   const [showHelp, setShowHelp] = useState(false);
+  const written = Boolean(value?.trim());
+  const valid = prometheusExpressionValidator.isValid(value);
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <label className={styles.label}>Expresión Prometheus (PromQL)</label>
-        <button
-          type="button"
-          onClick={() => setShowHelp(!showHelp)}
-          className={styles.helpButton}
-          title="Toggle help"
-        >
-          <Info size={16} />
-        </button>
-      </div>
-
-      <textarea
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className={styles.editor}
-        rows={4}
-      />
+    <div>
+      <Field
+        label="Expresión Prometheus (PromQL)"
+        required
+        error={error ?? (written && !valid ? prometheusExpressionValidator.message : null)}
+        hint={written ? 'La sintaxis parece correcta. El servidor la vuelve a revisar al guardar.' : undefined}
+        action={(
+          <Button variant="ghost" size="sm" aria-expanded={showHelp} onClick={() => setShowHelp(!showHelp)}>
+            <CircleHelp size={16} aria-hidden="true" />
+            Ejemplos
+          </Button>
+        )}
+      >
+        {({ className, ...control }) => (
+          <textarea
+            {...control}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="ej: up == 0 o rate(requests_total[5m]) > 100"
+            className={`${className} ${styles.editor}`}
+            rows={3}
+            spellCheck={false}
+          />
+        )}
+      </Field>
 
       {showHelp && (
         <div className={styles.helpPanel}>
-          <h4 className={styles.helpTitle}>Ejemplos de Expresiones PromQL</h4>
-          <div className={styles.examplesList}>
-            {METRIC_EXAMPLES.map((example, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => onChange(example.expr)}
-                className={styles.exampleButton}
-                title="Click to use this expression"
-              >
-                <span className={styles.exampleLabel}>{example.label}</span>
-                <code className={styles.exampleCode}>{example.expr}</code>
-              </button>
+          <p>Elige un ejemplo para usarlo como punto de partida:</p>
+          <ul>
+            {METRIC_EXAMPLES.map((example) => (
+              <li key={example.expr}>
+                <button type="button" onClick={() => onChange(example.expr)}>
+                  <span>{example.label}</span>
+                  <code>{example.expr}</code>
+                </button>
+              </li>
             ))}
-          </div>
-          <div className={styles.tips}>
-            <h5 className={styles.tipsTitle}>Consejos:</h5>
-            <ul className={styles.tipsList}>
-              <li>Use operators: <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code></li>
-              <li>Use aggregations: <code>sum()</code>, <code>avg()</code>, <code>max()</code>, <code>min()</code></li>
-              <li>Use functions: <code>rate()</code>, <code>increase()</code>, <code>abs()</code></li>
-              <li>Use ranges: <code>[5m]</code>, <code>[1h]</code> for time-based aggregations</li>
-              <li>Use filters: <code>{`{job="prometheus"}`}</code> to filter metrics</li>
-            </ul>
-          </div>
+          </ul>
+          <p>
+            Puedes combinar comparaciones (<code>==</code>, <code>&gt;</code>), funciones (<code>rate()</code>, <code>sum()</code>),
+            rangos (<code>[5m]</code>) y filtros (<code>{'{job="web"}'}</code>).
+          </p>
         </div>
       )}
-
-      <div className={styles.validation}>
-        {value && value.trim() && (
-          <div className={styles.validationInfo}>
-            <AlertCircle size={16} />
-            <span>
-              {prometheusExpressionValidator.isValid(value)
-                ? 'La expresión se ve válida sintácticamente. Se validará también en el servidor.'
-                : prometheusExpressionValidator.message}
-            </span>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

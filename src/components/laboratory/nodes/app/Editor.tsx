@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { editorService } from "@/lib/editor/EditorService";
 import InstanceControls from "./InstanceControls";
 import InputText from "@/components/ui/InputText";
+import AdvancedSettings from "../AdvancedSettings";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
 import EnvironmentVariablesEditor from "@/components/laboratory/nodes/service/EnvironmentVariablesEditor";
 
@@ -102,33 +103,13 @@ export default function AppEditorForm({
       />
 
       {/* SECCIÓN AJUSTES AVANZADOS CON ANIMACIÓN SLIDE */}
-      <div className="pt-2 border-t border-gray-200">
-        <button
-          type="button"
-          onClick={() => setShowAdvanced(!showAdvanced)}
-          className="flex items-center justify-between w-full text-sm font-semibold text-gray-600 hover:text-darkest py-2 transition-colors"
-        >
-          <span>{showAdvanced ? "▼" : "▶"} Ajustes Avanzados</span>
-        </button>
-        
-        {/* Contenedor del Grid para controlar el alto dinámico nativo */}
-        <div 
-          className={`grid transition-all duration-300 ease-in-out ${
-            showAdvanced ? "grid-rows-[1fr] opacity-100 mt-2" : "grid-rows-[0fr] opacity-0 mt-0"
-          }`}
-        >
-          {/* Contenedor interno con overflow-hidden para ocultar el contenido al colapsar */}
-          <div className="overflow-hidden">
-            <div className="p-4 border border-gray-200 rounded-lg bg-white shadow-sm pl-3 border-l-2 border-l-blue-500"> 
-              <EnvironmentVariablesEditor
-                variables={localState.environment || {}}
-                onChange={(val) => updateField("environment", val)}
-                fieldPrefix="app-environment"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      <AdvancedSettings open={showAdvanced} onToggle={() => setShowAdvanced(!showAdvanced)}>
+        <EnvironmentVariablesEditor
+          variables={localState.environment || {}}
+          onChange={(val) => updateField("environment", val)}
+          fieldPrefix="app-environment"
+        />
+      </AdvancedSettings>
 
       {!isTemplateMode && (
         <div>

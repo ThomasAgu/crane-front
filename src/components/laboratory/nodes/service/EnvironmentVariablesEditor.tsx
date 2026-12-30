@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { AlertCircle, Plus, X } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { controlClass } from "@/components/ui/Field";
 import style from "./EnvironmentVariablesEditor.module.css";
 
 export interface EnvironmentVariable {
@@ -159,11 +160,7 @@ export default function EnvironmentVariablesEditor({
                       }
                       aria-invalid={(isIncomplete && isKeyEmpty) || hasInvalidKey}
                       aria-describedby={isIncomplete || hasInvalidKey ? `${rowId}-message` : undefined}
-                      className={`${style.input} ${
-                        (isIncomplete && isKeyEmpty) || hasInvalidKey
-                          ? style.invalidInput
-                          : ""
-                      }`}
+                      className={controlClass}
                     />
                   </label>
 
@@ -179,9 +176,7 @@ export default function EnvironmentVariablesEditor({
                       }
                       aria-invalid={isIncomplete && isValueEmpty}
                       aria-describedby={isIncomplete ? `${rowId}-message` : undefined}
-                      className={`${style.input} ${
-                        isIncomplete && isValueEmpty ? style.invalidInput : ""
-                      }`}
+                      className={controlClass}
                     />
                   </label>
 

@@ -9,8 +9,8 @@ import { requiredValidator } from '@/lib/validators/RequiredValidator';
 import { prometheusExpressionValidator } from '@/lib/validators/PrometheusExpressionValidator';
 import styles from './AlertForm.module.css';
 import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
 import Modal, { ModalActions } from "@/components/ui/Modal";
-import { Info } from 'lucide-react';
 
 export interface AlertFormData {
   alert: string;
@@ -201,169 +201,94 @@ export default function AlertForm({
     <Modal title={isEditing ? 'Editar alerta' : 'Crear nueva alerta'} size="lg" onClose={onCancel} busy={isSubmitting || isLoading}>
       <form onSubmit={handleSubmit}>
         <div className={styles.formContent}>
-          {/* Alert Name */}
-          <div className={styles.fieldGroup}>
-            <InputText
-              label="Nombre de la Alerta"
-              type="text"
-              placeholder="ej: stop_app, high_cpu_usage"
-              value={state.alert}
-              setValue={(v) => update('alert', v)}
-              submitValidators={[requiredValidator]}
-              setShowError={() => {}}
-            />
-            {errors.alert && <span className={styles.errorText}>{errors.alert}</span>}
-          </div>
+          <InputText
+            label="Nombre de la alerta"
+            type="text"
+            placeholder="ej: stop_app, high_cpu_usage"
+            value={state.alert}
+            setValue={(v) => update('alert', v)}
+            submitValidators={[requiredValidator]}
+            error={errors.alert}
+          />
 
-          {/* Prometheus Expression */}
-          <div className={styles.fieldGroup}>
-            <PrometheusExpressionEditor
-              value={state.expr}
-              onChange={(v) => update('expr', v)}
-              placeholder="ej: up == 0 o rate(requests_total[5m]) > 100"
-            />
-            {errors.expr && <span className={styles.errorText}>{errors.expr}</span>}
-          </div>
+          <PrometheusExpressionEditor value={state.expr} onChange={(v) => update('expr', v)} error={errors.expr} />
 
-          {/* For Time */}
-          <div className={styles.fieldGroup}>
-            <label className={styles.label}>Duración (For Time)</label>
-            <div className={styles.forTimeWrapper}>
-              <select
-                value={isForTimeCustom ? 'custom' : state.for_time}
-                onChange={handleForTimeChange}
-                className={styles.select}
-              >
-                {FOR_TIME_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-                <option value="custom">Personalizado</option>
-              </select>
-
-              {isForTimeCustom && (
-                <input
-                  type="text"
-                  value={customForTime}
-                  onChange={(e) => handleCustomForTimeChange(e.target.value)}
-                  placeholder="ej: 2m, 30s, 1h"
-                  className={styles.customInput}
-                />
+          <div className={styles.row}>
+            <Field label="Duración" hint="Cuánto tiempo debe cumplirse antes de avisar." error={isForTimeCustom ? null : errors.for_time}>
+              {(control) => (
+                <select {...control} value={isForTimeCustom ? 'custom' : state.for_time} onChange={handleForTimeChange}>
+                  {FOR_TIME_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                  <option value="custom">Personalizada</option>
+                </select>
               )}
-            </div>
-            {errors.for_time && <span className={styles.errorText}>{errors.for_time}</span>}
+            </Field>
+            {isForTimeCustom && (
+              <InputText
+                label="Duración personalizada"
+                type="text"
+                placeholder="ej: 2m, 30s, 1h"
+                value={customForTime}
+                setValue={handleCustomForTimeChange}
+                error={errors.for_time}
+              />
+            )}
+            <Field label="Severidad">
+              {(control) => (
+                <select {...control} value={state.severity} onChange={(e) => update('severity', e.target.value)}>
+                  {SEVERITY_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                </select>
+              )}
+            </Field>
           </div>
 
-          {/* Severity */}
-          <div className={styles.fieldGroup}>
-            <label className={styles.label}>Severidad</label>
-            <select
-              value={state.severity}
-              onChange={(e) => update('severity', e.target.value)}
-              className={styles.select}
-            >
-              {SEVERITY_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <InputText
+            label="Resumen"
+            type="text"
+            placeholder="ej: La aplicación no está disponible"
+            value={state.summary}
+            setValue={(v) => update('summary', v)}
+            submitValidators={[requiredValidator]}
+            error={errors.summary}
+          />
 
-          {/* Summary */}
-          <div className={styles.fieldGroup}>
-            <InputText
-              label="Resumen"
-              type="text"
-              placeholder="ej: La aplicación no está disponible"
-              value={state.summary}
-              setValue={(v) => update('summary', v)}
-              submitValidators={[requiredValidator]}
-              setShowError={() => {}}
-            />
-            {errors.summary && <span className={styles.errorText}>{errors.summary}</span>}
-          </div>
+          <Field label="Descripción" hint={`Opcional. ${state.description.length}/500`}>
+            {(control) => (
+              <textarea
+                {...control}
+                value={state.description}
+                onChange={(e) => update('description', e.target.value)}
+                rows={3}
+                maxLength={500}
+              />
+            )}
+          </Field>
 
-          {/* Description */}
-          <div className={styles.fieldGroup}>
-            <label className={styles.label}>Descripción</label>
-            <textarea
-              value={state.description}
-              onChange={(e) => update('description', e.target.value)}
-              placeholder="Descripción detallada de la alerta (opcional)"
-              className={styles.textarea}
-              rows={3}
-              maxLength={500}
-            />
-            <span className={styles.charCount}>
-              {state.description.length}/500
-            </span>
-          </div>
+          <Field label="Reemplazar alerta global" hint="La alerta global que esta regla reemplaza, si corresponde.">
+            {(control) => (
+              <select {...control} value={state.overrides_global_alert} onChange={(e) => update('overrides_global_alert', e.target.value)}>
+                <option value="">Ninguna</option>
+                {GLOBAL_ALERT_OVERRIDES.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+            )}
+          </Field>
 
-          {/* Global Alert Override */}
-          <div className={styles.fieldGroup}>
-            <label className={styles.label} htmlFor="overrides-global-alert">
-              Reemplazar alerta global
-            </label>
-            <select
-              id="overrides-global-alert"
-              value={state.overrides_global_alert}
-              onChange={(e) => update('overrides_global_alert', e.target.value)}
-              className={styles.select}
-            >
-              <option value="">Ninguna</option>
-              {GLOBAL_ALERT_OVERRIDES.map((alertName) => (
-                <option key={alertName} value={alertName}>
-                  {alertName}
-                </option>
-              ))}
-            </select>
-            <small className={styles.fieldHelper}>
-              <Info />
-              Selecciona la alerta global que esta regla debe reemplazar, si corresponde.
-            </small>
-          </div>
+          <Field label="Acción al activarse" error={errors.firing_action}>
+            {(control) => (
+              <select {...control} value={state.firing_action} onChange={(e) => update('firing_action', e.target.value)}>
+                <option value="">Selecciona una acción</option>
+                {availableActions.map((action) => <option key={action.name} value={action.name}>{action.description}</option>)}
+              </select>
+            )}
+          </Field>
 
-          {/* Firing Action */}
-          <div className={styles.fieldGroup}>
-            <label className={styles.label}>Acción al Activarse</label>
-            <select
-              value={state.firing_action}
-              onChange={(e) => update('firing_action', e.target.value)}
-              className={styles.select}
-            >
-              <option value="">Selecciona una acción</option>
-              {availableActions.map((opt) => (
-                <option key={opt.name} value={opt.name}>
-                  {opt.description}
-                </option>
-              ))}
-            </select>
-            {errors.firing_action && <span className={styles.errorText}>{errors.firing_action}</span>}
-            <small className={styles.fieldHelper}><Info />Acción ejecutada cuando la alerta se activa</small>
-          </div>
-
-          {/* Resolved Action */}
-          <div className={styles.fieldGroup}>
-            <label className={styles.label}>Acción al Resolverse</label>
-            <select
-              value={state.resolved_action}
-              onChange={(e) => update('resolved_action', e.target.value)}
-              className={styles.select}
-            >
-              <option value="">Ninguna</option>
-              {availableActions.map((opt) => (
-                <option key={opt.name} value={opt.name}>
-                  {opt.description}
-                </option>
-              ))}
-            </select>
-            <small className={styles.fieldHelper}>
-              <Info />
-              Acción ejecutada cuando la alerta se resuelve
-            </small>
-          </div>
+          <Field label="Acción al resolverse">
+            {(control) => (
+              <select {...control} value={state.resolved_action} onChange={(e) => update('resolved_action', e.target.value)}>
+                <option value="">Ninguna</option>
+                {availableActions.map((action) => <option key={action.name} value={action.name}>{action.description}</option>)}
+              </select>
+            )}
+          </Field>
         </div>
 
         {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

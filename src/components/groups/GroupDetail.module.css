@@ -220,14 +220,6 @@
   background: #f8fafc;
 }
 
-.formGroup select,
-.formGroup input[type="date"],
-.selectInput {
-  min-height: 42px;
-  border-color: #cbd5e1;
-  border-radius: 9px;
-}
-
 .taskList {
   max-height: 460px;
   padding-right: 4px;
@@ -397,43 +389,6 @@
   margin-bottom: 16px;
 }
 
-.formGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.formGroup label {
-  font-weight: 500;
-  color: #334155;
-  font-size: 0.875rem;
-}
-
-.formGroup select,
-.formGroup input[type="date"] {
-  padding: 8px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  color: #334155;
-  background: #ffffff;
-  font-family: inherit;
-}
-
-.formGroup select:focus,
-.formGroup input[type="date"]:focus {
-  outline: none;
-  border-color: var(--color-blue-600);
-  box-shadow: 0 0 0 3px rgba(50, 89, 230, 0.1);
-}
-
-.formGroup select:disabled,
-.formGroup input:disabled {
-  background: #e2e8f0;
-  cursor: not-allowed;
-  color: #94a3b8;
-}
-
 .formActions {
   display: flex;
   flex-wrap: wrap;
@@ -502,15 +457,6 @@
   color: #64748b;
   line-height: 1.5;
   word-break: break-word;
-}
-
-.selectInput {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background-color: #fff;
-  font-size: 14px;
 }
 
 .taskDates {

@@ -494,7 +494,7 @@ describe("laboratorio", () => {
       expect((await screen.findAllByDisplayValue(value)).length).toBeGreaterThan(0);
     }
     await userEvent.click(screen.getByRole("button", { name: "Alertas" }));
-    await userEvent.click(screen.getByRole("button", { name: "Configuracion" }));
+    await userEvent.click(screen.getByRole("button", { name: "Configuración" }));
 
     vi.spyOn(console, "error").mockImplementation(() => {});
     const copy = vi.fn(async () => {}).mockRejectedValueOnce(new Error("sin permiso"));

@@ -230,24 +230,6 @@
   margin-bottom: 18px;
 }
 
-.roleInput {
-  flex: 1;
-  min-width: 0;
-  border: 1px solid rgba(148, 163, 184, 0.5);
-  border-radius: 12px;
-  background: #f8fafc;
-  padding: 10px 12px;
-  color: #0f172a;
-  font-size: 0.95rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.roleInput:focus {
-  outline: none;
-  border-color: var(--color-blue-600);
-  box-shadow: 0 0 0 4px rgba(50, 89, 230, 0.12);
-}
-
 .roleListWrap {
   max-height: 360px;
   overflow: auto;

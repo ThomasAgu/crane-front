@@ -1,25 +1,18 @@
- .GoogleButton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-    margin-bottom: 10px;
-    padding: 5px;
-    border: 1px solid var(--light-grey);
-    color: var(--darkest); 
-    transition: all ease 0.1s;
-    width: 100%;
-  }
-
-.GoogleButton:hover {
+.GoogleButton {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid #b9c5d6;
+  border-radius: 8px;
+  color: var(--darkest);
+  font-weight: 600;
   cursor: pointer;
-  border-color: var(--darker);
-  box-shadow: 1px 1px 2px var(--darker);
+  transition: border-color 0.15s;
 }
 
-@media screen and (max-width: 768px) {
-  .GoogleButton {
-    font-size: 20px;
-    height: 60px;
-  }
+.GoogleButton:hover {
+  border-color: var(--primary-blue);
 }
