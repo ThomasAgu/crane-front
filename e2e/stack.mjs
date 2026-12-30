@@ -131,8 +131,13 @@ async function test(args) {
     "sh", "-c", 'npm ci --no-audit --no-fund --loglevel=error && npx tsc && exec npx playwright test "$@"', "playwright", ...args,
   ], { allowFailure: true });
 
-  rmSync(RESULTS, { recursive: true, force: true });
-  run(["cp", `${CONTAINER}:/src/e2e/results`, RESULTS], { quiet: true, allowFailure: true });
+  try {
+    rmSync(RESULTS, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch (error) {
+    // OneDrive puede bloquear la carpeta: no cambia el resultado de los tests.
+    console.warn(`No se pudo vaciar ${RESULTS}: ${error.message}`);
+  }
+  run(["cp", `${CONTAINER}:/src/e2e/results/.`, RESULTS], { quiet: true, allowFailure: true });
   if (!ok) {
     sh("mkdir -p /src/logs && cd /src/crane-rest-api && for service in api frontend prometheus alertmanager opa; do docker compose logs --no-color $service > /src/logs/$service.log 2>&1; done", { allowFailure: true });
     run(["cp", `${CONTAINER}:/src/logs`, join(RESULTS, "logs")], { quiet: true, allowFailure: true });
