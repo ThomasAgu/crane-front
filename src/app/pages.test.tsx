@@ -54,7 +54,7 @@ const app = {
   services: [
     {
       name: "web", image: "nginx", ports: ["8080:80"], environment: { CLAVE: "1" }, labels: ["a=b"],
-      networks: [{ name: "interna", driver: "bridge" }], volumes: [{ path: "/:/data" }],
+      networks: [{ name: "interna" }], volumes: [{ path: "/:/data" }],
       resources: { limits: { cpus: "0.5", memory: "256M" }, max: { cpus: "1" } },
       startup_scripts: [{ name: "init.sh", content: "echo hola", type: "sh" }],
     },
@@ -641,6 +641,19 @@ describe("menú", () => {
 });
 
 describe("laboratorio", () => {
+  it("no crea una aplicación con una imagen que no existe, y dice cuál es", async () => {
+    navigation.search = "appId=1";
+    const calls = open(<LaboratoryPage />, {
+      "GET /docker-hub/nginx/details": { exists: true }, "GET /docker-hub/mysql/details": { exists: false },
+    });
+    await waitFor(() => expect(document.querySelectorAll(".react-flow__node").length).toBe(5));
+    await userEvent.click(screen.getByRole("button", { name: "Expandir barra lateral" }));
+    await userEvent.click(screen.getByRole("button", { name: "Configuración" }));
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText(/imagen «mysql» del servicio «base» no existe/)).toBeInTheDocument();
+    expect(calls.some(({ request }) => request.startsWith("PATCH"))).toBe(false);
+  });
+
   const openNode = (id: string) => {
     const node = document.querySelector(`.react-flow__node[data-id="${id}"]`);
     expect(node, id).not.toBeNull();
@@ -680,13 +693,23 @@ describe("laboratorio", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const copy = vi.fn(async () => {}).mockRejectedValueOnce(new Error("sin permiso"));
     vi.stubGlobal("navigator", { userAgent: "", clipboard: { writeText: copy } });
-    await userEvent.click(screen.getByRole("button", { name: "Ver Makefile" }));
-    const makefile = screen.getByRole("dialog", { name: "Makefile" });
-    await userEvent.click(within(makefile).getByRole("button", { name: "Copiar" }));
-    expect(within(makefile).getByRole("alert")).toHaveTextContent("No se pudo copiar");
-    await userEvent.click(within(makefile).getByRole("button", { name: "Copiar" }));
-    expect(within(makefile).getByRole("button", { name: "Copiado" })).toBeInTheDocument();
-    await userEvent.click(within(makefile).getAllByRole("button", { name: "Cerrar" })[1]);
+    stubApi({ ...api, "POST /apps/compose": Response.json({ detail: "Falta la imagen" }, { status: 422 }) });
+    await userEvent.click(screen.getByRole("button", { name: "Ver docker-compose.yml" }));
+    expect(await screen.findByText("Falta la imagen")).toBeInTheDocument();
+    const calls = stubApi({ ...api, "POST /apps/compose": { content: "services:\n  web: {}" } });
+    await userEvent.click(screen.getByRole("button", { name: "Ver docker-compose.yml" }));
+    const file = await screen.findByRole("dialog", { name: "docker-compose.yml" });
+    expect(calls[0].body).toMatchObject({ name: "tienda", services: [{ name: "web" }, { name: "base" }] });
+    expect(within(file).getByText(/web: {}/)).toBeInTheDocument();
+    await userEvent.click(within(file).getByRole("button", { name: "Copiar" }));
+    expect(within(file).getByRole("alert")).toHaveTextContent("No se pudo copiar");
+    await userEvent.click(within(file).getByRole("button", { name: "Copiar" }));
+    expect(within(file).getByRole("button", { name: "Copiado" })).toBeInTheDocument();
+    const download = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} });
+    await userEvent.click(within(file).getByRole("button", { name: "Descargar" }));
+    expect(download.mock.contexts[0]).toMatchObject({ download: "docker-compose.yml" });
+    await userEvent.click(within(file).getAllByRole("button", { name: "Cerrar" })[1]);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.contextMenu(document.querySelector('.react-flow__node[data-id="service-0"]')!);
   });

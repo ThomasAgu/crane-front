@@ -18,6 +18,9 @@ test("crea una app en el laboratorio, la detiene y la borra", async ({ crane }) 
   await page.getByLabel("Imagen").fill("whoami");
   await page.getByRole("button", { name: IMAGE }).click();
   await page.getByRole("button", { name: "Configuración" }).click();
+  await page.getByRole("button", { name: "Ver docker-compose.yml" }).click();
+  await expect(page.getByRole("dialog", { name: "docker-compose.yml" })).toContainText(`image: ${IMAGE}`);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Crear aplicación" }).click();
   await expect(page.getByText(/La aplicación se creó/)).toBeVisible({ timeout: 60_000 });
 

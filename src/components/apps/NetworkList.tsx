@@ -20,12 +20,7 @@ export default function NetworkList({ networks, services = [], compact = false }
     <div className={`${styles.list} ${compact ? styles.compact : ""}`}>
       {groups.map((network) => (
         <article className={styles.network} key={network.name}>
-          <header><span className={styles.icon}>◎</span><strong>{network.name}</strong><span className={styles.driver}>{network.driver || "default"}</span></header>
-          {!compact && <dl>
-            <div><dt>Dirección</dt><dd>{network.address ?? "No configurada"}</dd></div>
-            <div><dt>Máscara</dt><dd>{network.mask ?? "No configurada"}</dd></div>
-            <div><dt>Gateway</dt><dd>{network.gateway ?? "No configurado"}</dd></div>
-          </dl>}
+          <header><span className={styles.icon}>◎</span><strong>{network.name}</strong></header>
           {network.services.length > 0 && <footer>Servicios: {network.services.join(", ")}</footer>}
         </article>
       ))}

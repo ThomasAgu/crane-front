@@ -10,9 +10,9 @@ import type { SelectedAppMode } from "@/hooks/useLaboratory";
 import { validateAppConfiguration } from "@/lib/validators/AppConfigurationValidator";
 import { useAlert, AlertSnackbar } from "@/components/ui/AlertSnackbar";
 import styles from "./ConfigurationEditor.module.css";
-import { Check, FileText, Copy, Save } from "lucide-react";
+import { FileText, Save } from "lucide-react";
 import Button from "@/components/ui/Button";
-import Modal, { ModalActions } from "@/components/ui/Modal";
+import ComposePreview from "./ComposePreview";
 import CreationModal from "@/components/laboratory/CreationModal";
 
 const ConfigurationEditor: React.FC<{
@@ -32,9 +32,8 @@ const ConfigurationEditor: React.FC<{
   onTemplateModeChange,
   onFocusEditorIssue,
 }) => {
-  const [showMakefile, setShowMakefile] = useState(false);
-  const [makefileContent, setMakefileContent] = useState("");
-  const [makefileCopy, setMakefileCopy] = useState<"idle" | "copied" | "error">("idle");
+  const [compose, setCompose] = useState<string | null>(null);
+  const [loadingCompose, setLoadingCompose] = useState(false);
   const [saveAsNewTemplate, setSaveAsNewTemplate] = useState(false);
   const [templateConversionLocked, setTemplateConversionLocked] = useState(false);
   const isTemplate =
@@ -114,11 +113,11 @@ const ConfigurationEditor: React.FC<{
         details: await getImageDetails(service.image),
       }))
     );
-    const invalidImage = imageDetails.find(({ details }) => !details);
+    const invalidImage = imageDetails.find(({ details }) => details?.exists === false);
 
     if (invalidImage) {
       showAlert(
-        "Una o más imágenes no existen en Docker Hub. Seleccioná una imagen válida.",
+        `La imagen «${services[invalidImage.index].image}» del servicio «${services[invalidImage.index].name}» no existe en Docker Hub. Revisá el nombre y la versión.`,
         "error",
         "Imagen inválida"
       );
@@ -210,41 +209,14 @@ const ConfigurationEditor: React.FC<{
     }
   };
 
-  const handleSeeMakefile = () => {
-    const payload = editorService.exportAppDto();
-    const mf = editorService.generateMakefileFromApp(payload);
-    setMakefileContent(mf);
-    setMakefileCopy("idle");
-    setShowMakefile(true);
-  };
-
-  const handleCopyOpenMakefile = async () => {
+  const handleSeeCompose = async () => {
+    setLoadingCompose(true);
     try {
-      await navigator.clipboard.writeText(makefileContent);
-      setMakefileCopy("copied");
+      setCompose((await AppService.getCompose(editorService.exportAppDto())).content);
     } catch (error) {
-      console.error(error);
-      setMakefileCopy("error");
-    }
-  };
-
-  const handleCopyMakefile = async () => {
-    try {
-      const payload = editorService.exportAppDto();
-      const mf = editorService.generateMakefileFromApp(payload);
-      await navigator.clipboard.writeText(mf);
-      showAlert(
-        "El Makefile principal se copió al portapapeles.",
-        "success",
-        "Copiado exitoso"
-      );
-    } catch (err) {
-      console.error(err);
-      showAlert(
-        "No se pudo copiar el Makefile. Intentalo de nuevo.",
-        "error",
-        "Error al copiar"
-      );
+      showAlert(error instanceof Error ? error.message : "Intentalo de nuevo.", "error", "No se pudo generar el archivo");
+    } finally {
+      setLoadingCompose(false);
     }
   };
 
@@ -317,25 +289,13 @@ const ConfigurationEditor: React.FC<{
         </div>
 
         <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Makefile</h3>
+          <h3 className={styles.sectionTitle}>docker-compose.yml</h3>
+          <p className={styles.templateNote}>El archivo que describe tu diagrama. Sirve en cualquier computadora con Docker.</p>
 
-          <div className={styles.makeFileButtons}>
-            <Button
-              variant="secondary" size="sm"
-              onClick={handleSeeMakefile}
-            >
-              <FileText size={18} />
-              Ver Makefile
-            </Button>
-
-            <Button
-              variant="secondary" size="sm"
-              onClick={handleCopyMakefile}
-            >
-              <Copy size={18} />
-              Copiar Makefile
-            </Button>
-          </div>
+          <Button variant="secondary" size="sm" loading={loadingCompose} onClick={() => void handleSeeCompose()}>
+            <FileText size={18} />
+            Ver docker-compose.yml
+          </Button>
         </div>
       </div>
       <AlertSnackbar
@@ -343,19 +303,7 @@ const ConfigurationEditor: React.FC<{
         handleCloseAlert={handleCloseAlert}
       />
 
-      {showMakefile && (
-        <Modal title="Makefile" description="Configuración generada para tu aplicación." size="xl" onClose={() => setShowMakefile(false)} closeOnBackdrop>
-          <pre className={styles.makefileCode} tabIndex={0} aria-label="Contenido del Makefile"><code>{makefileContent}</code></pre>
-          {makefileCopy === "error" && <p role="alert" className="mt-2 text-sm text-red-700">No se pudo copiar el Makefile. Intentalo de nuevo.</p>}
-          <ModalActions>
-            <Button variant="secondary" onClick={() => setShowMakefile(false)}>Cerrar</Button>
-            <Button onClick={() => void handleCopyOpenMakefile()}>
-              {makefileCopy === "copied" ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
-              {makefileCopy === "copied" ? "Copiado" : "Copiar"}
-            </Button>
-          </ModalActions>
-        </Modal>
-      )}
+      {compose !== null && <ComposePreview content={compose} onClose={() => setCompose(null)} />}
       <CreationModal open={isCreating} />
     </div>
   );

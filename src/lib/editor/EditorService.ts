@@ -236,10 +236,6 @@ class EditorStateService {
       .filter((node) => node.type === "network")
       .map((networkNode) => ({
         name: this.formatName(String(networkNode.data?.name ?? "")),
-        driver: networkNode.data?.driver,
-        address: networkNode.data?.address,
-        mask: networkNode.data?.mask,
-        gateway: networkNode.data?.gateway,
       }));
 
     const ports = serviceNode.data?.ports;
@@ -294,18 +290,6 @@ class EditorStateService {
 
   isAppNodeCreated(): boolean {
     return this.nodes.some((node) => node.type === "app");
-  }
-
-  generateMakefileFromApp(
-    appDto: CreateAppDto,
-  ): string {
-    const json = JSON.stringify(appDto, null, 2);
-    return [
-      json
-        .split("\n")
-        .map((l) => `\t${l}`)
-        .join("\n"),
-    ].join("\n");
   }
 }
 
