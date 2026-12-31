@@ -7,10 +7,6 @@ import { editorService } from "@/lib/editor/EditorService";
 interface NetworkNodeData {
   name?: string;
   label?: string;
-  driver?: string;
-  address?: string;
-  mask?: number;
-  gateway?: string;
 }
 
 export const Network = ({ data, id, selected, dragging }: NodeProps<NetworkNodeData>) => {
@@ -47,23 +43,7 @@ export const Network = ({ data, id, selected, dragging }: NodeProps<NetworkNodeD
             <h4 className="font-bold text-base truncate tracking-tight">{displayName}</h4>
           </div>
           
-          {/* CIDR Notation (IP/Mask) */}
-          <p className="text-xs font-mono text-sky-400">
-            {data.address || "192.168.5.0"}
-            {data.mask ? `/${data.mask}` : "/24"}
-          </p>
-        </div>
-
-        {/* Driver Tag (ej: bridge) */}
-        <div className="text-right flex flex-col items-end shrink-0">
-          <span className="text-[10px] bg-sky-950 text-sky-300 font-mono px-2 py-0.5 rounded-md border border-sky-800/40 uppercase font-semibold">
-            {data.driver || "bridge"}
-          </span>
-          {data.gateway && (
-            <span className="text-[9px] text-gray-500 font-mono mt-1">
-              gw: {data.gateway}
-            </span>
-          )}
+          <p className="text-xs text-sky-400">Red privada</p>
         </div>
       </div>
     </motion.div>

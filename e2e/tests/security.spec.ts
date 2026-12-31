@@ -53,3 +53,33 @@ test("nadie llega a OPA ni a Alertmanager, que no piden contraseña", async ({ c
   expect(await user.api.status("GET", "/apps/")).toBe(200);
   expect(await user.api.status("GET", "/users/")).toBe(403);
 });
+
+test("las redes separan a los servicios, y las variables de la app les llegan", async ({ crane }) => {
+  const user = await crane.createUser("Autor");
+  // Traefik responde OK en /ping y deja probar las conexiones desde sus logs.
+  const image = "traefik:latest";
+  const check = "sh -c 'sleep 3; for host in api db; do wget -T3 -qO- http://$host:8080/ping > /dev/null 2>&1 && echo ve-$host || echo no-ve-$host; done; echo modo-$MODO; sleep 999'";
+  const server = "--ping=true --entrypoints.traefik.address=:8080";
+  const app = await user.api.call<{ id: number }>("POST", "/apps/", {
+    name: unique("redes"), environment: { MODO: "general" }, services: [
+      { name: "web", image, command: check, networks: [{ name: "publica" }] },
+      { name: "api", image, command: server, networks: [{ name: "publica" }, { name: "datos" }] },
+      { name: "db", image, command: server, networks: [{ name: "datos" }] },
+    ],
+  });
+  await expect.poll(() => user.api.call<string>("POST", `/apps/${app.id}/logs`), { timeout: 20_000 }).toContain("modo-general");
+  const logs = await user.api.call<string>("POST", `/apps/${app.id}/logs`);
+  expect(logs).toContain("ve-api");
+  expect(logs).not.toContain("no-ve-api");
+  expect(logs).toContain("no-ve-db");
+});
+
+test("los errores de Docker dicen qué corregir", async ({ crane }) => {
+  test.setTimeout(150_000);
+  const user = await crane.createUser("Autor");
+  const create = (service: object) => user.api.call("POST", "/apps/", { name: unique("error"), services: [{ name: "web", ...service }] });
+  await expect(create({ image: "traefik/no-existe-esta-imagen" })).rejects.toThrow("no existe en Docker Hub o es privada");
+  await expect(create({ image: "traefik:latest", command: "sh -c 'echo falta-la-clave; exit 1'" })).rejects.toThrow("falta-la-clave");
+  await deployApp(user, {}, { ports: ["8086:80"] });
+  await expect(create({ image: IMAGE, ports: ["8086:80"] })).rejects.toThrow("El puerto 8086 de la computadora ya está en uso");
+});

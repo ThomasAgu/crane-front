@@ -47,7 +47,7 @@ export class ReactFlowService {
               id: "4",
               type: "network",
               position: { x: 600, y: 75 },
-              data: { name: "Red interna", address: "10.0.0.1" },
+              data: { name: "Red interna" },
             },
           ],
           edges: [
@@ -71,7 +71,7 @@ export class ReactFlowService {
               id: "2",
               type: "network",
               position: { x: 300, y: 0 },
-              data: { name: "Red DB", address: "192.168.1.1" },
+              data: { name: "Red DB" },
             },
             {
               id: "3",
@@ -140,7 +140,7 @@ export class ReactFlowService {
           name: service.name,
           image: service.image,
           labels: service.labels || [],
-          ports: service.ports?.join(", ") || "N/A",
+          ports: service.ports?.join(", ") || "",
           command: service?.command || "",
           restartPolicy: service?.restart_policy || "",
           ...fromResources(service.resources),
@@ -181,9 +181,6 @@ export class ReactFlowService {
         position: { x: 600, y: index * 150 }, // Se posicionan verticalmente sin solaparse
         data: {
           name: network.name,
-          address: network.address || "192.168.0.1",
-          driver: network.driver,
-          gateway: network.gateway,
         },
       });
     });

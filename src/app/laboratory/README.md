@@ -1,51 +1,48 @@
-# Laboratorio (Herramienta para trabajar interactivamente con las aplicaciones)
+# Laboratorio
 
-El **Laboratorio** es el entorno de diseño interactivo basado en diagramas de flujo (*FlowCharts*) diseñado para modelar, configurar y desplegar la topología de tus aplicaciones de infraestructura. Su objetivo es abstraer la complejidad de la gestión de archivos de configuración manuales mediante una interfaz visual reactiva de nivel corporativo.
-
----
-
-## 1. Modos de Inicio del Ciclo de Diseño
-
-Al inicializar una sesión en el Laboratorio, el sistema despliega el **Gestor de Inicialización de Plantillas (Template Manager)**, permitiendo dos flujos de trabajo diferenciados:
-
-![Interfaz del lienzo interactivo del Laboratorio con un flujo de microservicios](/docs/templates.png)
-
-### A. Estructuras Preconfiguradas (Templates)
-Permite instanciar topologías pre-validadas de arquitecturas comunes (ej. *MERN stack*, *Microservicios*, *Sistemas balanceados con Nginx*). 
-
-* **Ventajas:** Reduce el *Time-to-Deploy* al incluir variables de entorno por defecto y mapeos de red óptimos.
-
-### B. Lienzo en Blanco (Greenfield Development)
-Provee un viewport limpio sin dependencias inyectadas para arquitectos de software que requieran diseñar infraestructuras personalizadas desde el nivel físico-lógico base.
+En el **Laboratorio** dibujás tu infraestructura y CRANE la pone en marcha con Docker. Cada elemento del diagrama es algo real: lo que conectás se conecta, y lo que separás queda separado.
 
 ---
 
-## 2. Diagrama de estructura
+## 1. Cómo empezar
 
-La infraestructura se modela a través de nodos interconectados. Cada nodo encapsula lógica específica que se traduce directamente en especificaciones de contenedores y orquestación:
+Al entrar elegís una plantilla, un lienzo en blanco o una de tus aplicaciones.
 
-### 📦 Aplicaciones (`App`)
-Solo puede haber uno por proyecto, define sus variables de entorno y la cantidad de instancias máximas y mínimas. Solo se le pueden asignar servicios
+![Selector de plantillas del Laboratorio](/docs/templates.png)
 
-### 🐳 Servicios (`Services`)
-Representa las unidades de cómputo y procesos core de tu aplicación. 
-* **Parámetros Configurables:** Imagen base (Docker Registry compatible), políticas de reinicio (*restart policies*), variables de entorno e inyección de secretos.
-
-### 🌐 Redes Virtuales Aisladas (`Networks`)
-Capas de red lógica que aíslan o comunican componentes.
-* **Seguridad:** Permite estructurar topologías de múltiples capas (ej. redes privadas para bases de datos y redes públicas expuestas vía proxy inverso).
-
-### 💾 Volúmenes de Almacenamiento Persistente (`Volumes`)
-Abstracciones de almacenamiento que garantizan la persistencia del estado de los datos más allá del ciclo de vida de los contenedores individuales.
-* **Casos de uso:** Directorios de datos para bases de datos relacionales, almacenamiento de logs permanentes y carga de archivos estáticos.
+Para agregar elementos hacé **clic derecho** en el lienzo. Si lo hacés sobre un elemento, el nuevo queda conectado a él. Con un clic lo seleccionás y se abren sus opciones a la derecha.
 
 ---
 
-## 3. Gestor de alertas
+## 2. Qué es cada elemento
 
-El editor de alertas permite definir reglas que se evalúan mientras la aplicación está corriendo. Cada alerta es una expresión en PromQL: si el resultado es verdadero, la alerta se dispara. 
+### 📦 Aplicación
+Hay una por diagrama. Le da el nombre a todo, define cuántas réplicas puede tener y sus **variables de entorno**, que reciben todos los servicios. Si un servicio define la misma variable, usa la suya.
 
-Cada alerta puede hacer algo al activarse y otra cosa al resolverse:
+### 🐳 Servicio
+Un programa corriendo en su contenedor: una página web, una API o una base de datos. Necesita una **imagen**, que es el programa ya preparado para usar, como `nginx` o `mysql`.
+
+En los ajustes avanzados podés cambiar:
+
+* **Puertos:** `8080:80` abre el puerto 80 del servicio en `localhost:8080`. Solo hace falta para entrar desde tu computadora: entre servicios no se necesita.
+* **Comando de inicio:** lo que ejecuta al arrancar. Imágenes como `node` o `python` lo necesitan; sin él se cierran enseguida.
+* **Variables de entorno:** su configuración, como la contraseña de una base.
+* **Scripts de arranque:** archivos tuyos, que aparecen en la carpeta `/app` del contenedor.
+* **Recursos:** cuánta CPU y memoria puede usar.
+
+### 🌐 Red
+Los servicios de una misma red se encuentran **por su nombre**: si la base se llama `mysql`, la API se conecta a `mysql:3306`. Los que no comparten ninguna red no se ven. Un servicio puede estar en varias, y los que no tienen ninguna comparten una entre ellos.
+
+> 💡 **Ejemplo:** poné la web y la API en una red, y la API y la base en otra. La web no puede llegar a la base aunque alguien la ataque.
+
+### 💾 Volumen
+Una carpeta que sobrevive al contenedor. Sin él, los datos se pierden cuando el contenedor se vuelve a crear. Las bases de datos siempre deberían tener uno.
+
+---
+
+## 3. Alertas
+
+Una alerta es una condición que se revisa mientras la aplicación corre, escrita en PromQL. Cuando se cumple, puede hacer algo al activarse y otra cosa al resolverse:
 
 * **Recuperar:** iniciar, reiniciar o detener la aplicación.
 * **Volver a la última versión que funcionó:** si editaste la aplicación y empezó a fallar, recupera la configuración anterior.
@@ -56,40 +53,23 @@ Cada alerta puede hacer algo al activarse y otra cosa al resolverse:
 
 Las plantillas no se ejecutan, así que no guardan alertas.
 
-## 4. Ciclo de Vida: Del Canvas al Despliegue
+---
 
-Una vez que la arquitectura visual es consistente y las conexiones entre puertos y redes han pasado la validación de tipado del canvas, el flujo de ejecución sigue estos pasos:
+## 4. Crear la aplicación
 
-1.  **Validación Estática:** El motor del Laboratorio comprueba que no existan bucles infinitos en las redes o puertos duplicados.
-2.  **Compilación de Manifiestos:** El diagrama visual se traduce automáticamente a un archivo de configuración unificado (infraestructura como código).
-3.  **Provisionamiento:** Se notifican a los daemons correspondientes para levantar los servicios en tiempo real.
+En **Configuración**, al apretar «Crear aplicación»:
 
-> 💡 **Recomendación Profesional:** Podés importar aplicaciones que ya hayas creado o reutilizar e integrar componentes validados disponibles en el **Repositorio Comunitario** para acelerar el desarrollo distribuido.
+1. CRANE revisa que no falte nada y que las imágenes existan en Docker Hub.
+2. Convierte el diagrama en un archivo `docker-compose.yml`, el formato estándar para describir varios contenedores.
+3. Docker descarga las imágenes y pone en marcha los servicios. La primera vez puede tardar varios minutos.
+4. CRANE comprueba que sigan funcionando. Si alguno se cierra, te muestra sus últimos mensajes.
 
-## 4. Anatomía y Configuración de un Servicio (`Nodes`)
-
-El Laboratorio permite modelar la interacción entre múltiples contenedores (por ejemplo, una arquitectura clásica de un servicio de **Node.js** conectado a una base de datos **MySQL**). Cada nodo de servicio cuenta con un ciclo de configuración dinámico basado en la procedencia de su imagen.
-
-### A. Inyección de Configuración por Defecto (`dockerDefaults`)
-Para optimizar el tiempo de configuración, el sistema integra un motor de emparejamiento basado en `dockerDefaults`. 
-* **Imágenes Oficiales/Conocidas:** Si el usuario selecciona una imagen estándar (ej. `mysql`, `postgres`, `redis`), el sistema inyecta automáticamente las variables de entorno mandatorias, comandos de inicialización (`CMD`) y **volúmenes predefinidos** necesarios para su persistencia correcta.
-* **Imágenes Personalizadas:** En caso de utilizar una imagen propia o no registrada, el sistema deshabilita las plantillas automáticas y expone un formulario de configuración manual avanzada.
-
-### B. Parámetros de Control del Contenedor
-El usuario tiene gobernanza absoluta sobre los siguientes descriptores del ciclo de vida del servicio:
-
-* **Puertos (`Ports`):** Mapeo de puertos entre el host y el contenedor (`HOST:CONTAINER`) para la exposición de servicios.
-* **Imagen (`Image`):** Especificación del tag del contenedor apuntando a registros públicos o privados.
-* **Variables de Entorno (`ENV`):** Key-values esenciales para la configuración en runtime.
-* **Comando de Inicio (`CMD`):** Sobrescritura del *entrypoint* o comando por defecto del contenedor.
-* **Archivos de Inicialización Automática (`Init Files`):** Capacidad de montar archivos de código o scripts de inicialización de manera automatizada. 
-
-> 💡 **Caso de Uso:** Esta funcionalidad permite inyectar una estructura base (ej. rutas de una API en Node.js o scripts `.sql` de migración en MySQL) para que el servicio inicie con lógica de negocio pre-cargada sin intervención manual posterior.
+Con **«Ver docker-compose.yml»** podés leer ese archivo, copiarlo o descargarlo para usarlo sin CRANE.
 
 ---
 
-## 5. Topología de Ejemplo: Stack Node.js + MySQL
+## 5. Ejemplo: Node.js y MySQL
 
-Para comprender la interacción de todos estos componentes (Servicios, Redes, Volúmenes y Defaults), observá el siguiente esquema de arquitectura visual modelado directamente en la plataforma:
+Un servicio de Node.js conectado a una base MySQL, con su volumen y una red en común:
 
-![Esquema de arquitectura visual que muestra la interconexión entre un servicio Node.js, una base de datos MySQL, volúmenes de datos y la red interna del sistema.](/docs/appcreada.png)
+![Diagrama con un servicio Node.js, una base de datos MySQL, un volumen y una red](/docs/appcreada.png)
