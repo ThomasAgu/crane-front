@@ -10,7 +10,7 @@ interface CreationModalProps {
 
 const steps = [
   "Validando configuración...",
-  "Generando Makefile...",
+  "Generando el docker-compose.yml...",
   "Preparando entorno Docker...",
   "Descargando imágenes desde Docker Hub...",
   "Creando contenedores...",

@@ -40,7 +40,12 @@ const deleteApp = (id: string) =>
 const updateApp = (data: Partial<CreateAppDto> & Pick<AppDto, "id">) =>
   apiRequest<AppDto>(`/apps/${data.id}`, "PATCH", data);
 
+/** El docker-compose.yml de una app que todavía no se creó. */
+const getCompose = (data: CreateAppDto) =>
+  apiRequest<{ content: string }>("/apps/compose", "POST", data);
+
 export const AppService = {
+  getCompose,
   getAll: getApps,
   get: getApp,
   create: createApp,

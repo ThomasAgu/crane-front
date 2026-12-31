@@ -20,7 +20,7 @@ describe("editor del laboratorio", () => {
     name: "Mi Api", image: "node", ports: "8080:80, 90", labels: [" a=b "], restartPolicy: "always",
   });
   const db = node("db", "service", { name: "db", ports: ["3306"] });
-  const network = node("net", "network", { name: "Red Interna", driver: "bridge" });
+  const network = node("net", "network", { name: "Red Interna" });
   const volume = node("vol", "volume", { containerPath: "/data" });
   const logs = node("logs", "volume", { containerPath: "/logs" });
 
@@ -46,7 +46,7 @@ describe("editor del laboratorio", () => {
         {
           name: "miapi", image: "node", command: null, ports: ["8080:80", "90"], labels: ["a=b"],
           volumes: [{ path: "/data" }, { path: "/logs" }],
-          networks: [expect.objectContaining({ name: "redinterna", driver: "bridge" })],
+          networks: [{ name: "redinterna" }],
           environment: {}, restart_policy: "always", startup_scripts: [],
         },
         expect.objectContaining({
@@ -109,13 +109,6 @@ describe("editor del laboratorio", () => {
     editorService.applyImageDefaultsToNode("api", "desconocida");
     expect(editorService.getNodes()).toBe(before);
   });
-
-  it("muestra la configuración como JSON indentado", () => {
-    const dto = editorService.exportAppDto();
-    const text = editorService.generateMakefileFromApp(dto);
-    expect(JSON.parse(text)).toEqual(dto);
-    expect(text.split("\n").every((line) => line.startsWith("\t"))).toBe(true);
-  });
 });
 
 describe("diagrama de una aplicación", () => {
@@ -133,7 +126,7 @@ describe("diagrama de una aplicación", () => {
       id: 1, name: "demo", current_scale: 2,
       services: [
         { name: "api", image: "node", ports: ["80", "90"], networks: ["red"], volumes: ["/a", { path: "/:/b" }] },
-        { name: "db", image: "mysql", networks: [{ name: "red", address: "10.0.0.1" }] },
+        { name: "db", image: "mysql", networks: [{ name: "red" }] },
       ],
     } as AppDto);
     expect(nodes.map(({ id }) => id)).toEqual([

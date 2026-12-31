@@ -4,7 +4,6 @@ import type { CreateAppDto } from "@/lib/dto/AppDto";
 import type { ServiceDto } from "@/lib/dto/ServiceDto";
 import { validateAppConfiguration } from "./AppConfigurationValidator";
 import { emailValidator } from "./EmailValidator";
-import { ipv4Validator, maskValidator } from "./Ipv4Validator";
 import { matchPasswordValidator } from "./MatchPasswordValidator";
 import { PathValidator } from "./PathValidator";
 import { isValidPortList, portsValidator } from "./PortsValidator";
@@ -17,12 +16,6 @@ const cases = [
     valid: ["ana@example.com", " ana@example.com "],
     invalid: ["", "ana", "ana@example", "a na@example.com", "@example.com"],
   },
-  {
-    name: "IPv4", validator: ipv4Validator,
-    valid: ["0.0.0.0", "192.168.1.1", " 255.255.255.255 "],
-    invalid: ["", "256.0.0.1", "1.2.3", "1.2.3.4.5", "01.2.3.4", "a.b.c.d"],
-  },
-  { name: "máscara", validator: maskValidator, valid: ["1", "24", "32"], invalid: ["0", "33", "", "x"] },
   { name: "obligatorio", validator: requiredValidator, valid: ["a", " "], invalid: [""] },
   {
     name: "contraseña repetida", validator: matchPasswordValidator("clave"),

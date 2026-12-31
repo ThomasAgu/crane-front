@@ -30,10 +30,6 @@ export interface VolumeDto {
 
 export interface NetworkDto {
   name: string
-  driver?: string | null
-  address?: string | null
-  mask?: number | string | null
-  gateway?: string | null
 }
 
 export interface StartupScript {
