@@ -10,6 +10,7 @@ import DocsPage from "./docs/page";
 import GroupPage from "./groups/[id]/page";
 import GroupsPage from "./groups/page";
 import AppPage from "./home/[id]/page";
+import { editorService } from "@/lib/editor/EditorService";
 import { connectSse } from "@/lib/sseClient.mjs";
 import HomePage from "./home/page";
 import LaboratoryPage from "./laboratory/page";
@@ -54,6 +55,7 @@ const app = {
     {
       name: "web", image: "nginx", ports: ["8080:80"], environment: { CLAVE: "1" }, labels: ["a=b"],
       networks: [{ name: "interna", driver: "bridge" }], volumes: [{ path: "/:/data" }],
+      resources: { limits: { cpus: "0.5", memory: "256M" }, max: { cpus: "1" } },
       startup_scripts: [{ name: "init.sh", content: "echo hola", type: "sh" }],
     },
     { name: "base", image: "mysql", networks: [{ name: "interna" }] },
@@ -212,6 +214,16 @@ describe("páginas", () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.queryByText(/subida al repositorio/)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "tienda" })).toBeInTheDocument();
+  });
+
+  it("inicio: una aplicación aislada se puede reconectar", async () => {
+    const calls = open(<HomePage />, { "GET /apps": [{ ...app, status: "Isolated" }], "POST /apps/1/start": {} });
+    expect(await screen.findByText("Aislada")).toBeInTheDocument();
+    for (const name of ["Detener", "Reiniciar", "Escalar", "Iniciar"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reconectar" }));
+    expect(await screen.findByText("La aplicación volvió a la red.")).toBeInTheDocument();
+    expect(calls.some(({ request }) => request === "POST /apps/1/start")).toBe(true);
+    expect(screen.getByText("Activo")).toBeInTheDocument();
   });
 
   it("inicio sin aplicaciones", async () => {
@@ -556,6 +568,24 @@ describe("detalle de una aplicación", () => {
     expect(screen.queryByText("App not found")).not.toBeInTheDocument();
   });
 
+  it("aislada: ofrece reconectarla, y sus logs siguen en vivo", async () => {
+    navigation.search = "status=Isolated";
+    open(<AppPage />, { "POST /apps/1/start": {} });
+    expect(await screen.findAllByText("Aislada")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Escalar" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Logs" }));
+    expect(screen.getByText(/en vivo cada 2 segundos/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reconectar" }));
+    expect(await screen.findByText("La aplicación volvió a la red.")).toBeInTheDocument();
+    expect(screen.queryByText("Aislada")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Escalar" })).toBeInTheDocument();
+  });
+
+  it("muestra los recursos de cada servicio", async () => {
+    open(<AppPage />);
+    expect(await screen.findByText("0.5 CPU (máximo 1) · 256 MB de memoria")).toBeInTheDocument();
+  });
+
   it("muestra los logs", async () => {
     open(<AppPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Logs" }));
@@ -637,6 +667,12 @@ describe("laboratorio", () => {
       openNode(id);
       expect((await screen.findAllByDisplayValue(value)).length).toBeGreaterThan(0);
     }
+    openNode("service-0");
+    const memory = await screen.findByLabelText("Memoria máxima");
+    expect(screen.getByLabelText("CPU máxima")).toHaveValue("1");
+    fireEvent.change(memory, { target: { value: "512" } });
+    expect(editorService.exportAppDto().services?.[0].resources).toEqual({ limits: { cpus: "0.5", memory: "256M" }, max: { cpus: "1", memory: "512M" } });
+
     await userEvent.click(screen.getByRole("button", { name: "Alertas" }));
     expect(await screen.findAllByText("Solo registrar la alerta")).toHaveLength(2);
     await userEvent.click(screen.getByRole("button", { name: "Configuración" }));

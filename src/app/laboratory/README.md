@@ -48,6 +48,9 @@ El editor de alertas permite definir reglas que se evalúan mientras la aplicaci
 Cada alerta puede hacer algo al activarse y otra cosa al resolverse:
 
 * **Recuperar:** iniciar, reiniciar o detener la aplicación.
+* **Volver a la última versión que funcionó:** si editaste la aplicación y empezó a fallar, recupera la configuración anterior.
+* **Subir CPU y memoria:** le da un 50% más sin reiniciarla, hasta el máximo que definas en los ajustes avanzados de cada servicio.
+* **Aislar:** la deja en marcha pero sin red, para que puedas mirar sus logs. Se reconecta desde el inicio.
 * **Escalar:** sumar una réplica, hasta el máximo que definiste, o volver al mínimo. Para tener réplicas, los servicios no pueden usar un puerto fijo de la computadora: escribí `80` en lugar de `8080:80`.
 * **Avisar:** mandarte una notificación a vos o a los administradores. También llega por email si CRANE tiene una cuenta configurada.
 

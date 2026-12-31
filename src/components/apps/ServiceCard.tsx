@@ -1,6 +1,7 @@
 import type { ServiceDto } from "@/lib/dto/ServiceDto";
 import NetworkList from "./NetworkList";
 import EnvironmentVariables from "./EnvironmentVariables";
+import { describeResources } from "@/lib/editor/resources";
 import styles from "./ServiceCard.module.css";
 
 interface ServiceCardProps {
@@ -27,6 +28,8 @@ export default function ServiceCard({ service, index }: ServiceCardProps) {
         {service.command && <InfoBlock label="Comando" value={`$ ${service.command}`} code />}
         {service.restart_policy && <InfoBlock label="Política de reinicio" value={service.restart_policy} />}
         {service.ports?.length ? <InfoBlock label="Puertos" value={service.ports.join(", ")} /> : null}
+
+        {describeResources(service.resources) && <InfoBlock label="Recursos" value={describeResources(service.resources)} />}
 
         <div className={styles.subsection}>
           <h4>Volúmenes ({volumes.length})</h4>

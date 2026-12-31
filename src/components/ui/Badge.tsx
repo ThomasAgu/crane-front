@@ -22,8 +22,10 @@ export default function Badge({ tone = "neutral", dot = false, className = "", t
   );
 }
 
-export const ActiveBadge = ({ active }: { active: boolean }) => (
-  <Badge tone={active ? "success" : "neutral"} dot>{active ? "Activo" : "Inactivo"}</Badge>
+export const ActiveBadge = ({ active, isolated = false }: { active: boolean; isolated?: boolean }) => (
+  isolated
+    ? <Badge tone="warning" dot title="Sigue en marcha, pero sin red. Reconectala para que vuelva a responder.">Aislada</Badge>
+    : <Badge tone={active ? "success" : "neutral"} dot>{active ? "Activo" : "Inactivo"}</Badge>
 );
 
 const PUBLICATION: Record<string, { label: string; tone: BadgeTone }> = {

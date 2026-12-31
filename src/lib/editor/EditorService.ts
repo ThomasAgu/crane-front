@@ -1,3 +1,4 @@
+import { toResources } from "./resources";
 import { Node, Edge } from "reactflow";
 import { rules } from "./EditorRules";
 import { dockerDefaults } from "./DockerDefaults";
@@ -260,6 +261,7 @@ class EditorStateService {
       environment: serviceNode.data?.environment || {},
       command: serviceNode.data?.command || null,
       restart_policy: serviceNode.data?.restartPolicy || "unless-stopped",
+      resources: toResources(serviceNode.data ?? {}),
       startup_scripts: serviceNode.data?.startupScripts || [],
     };
   }
