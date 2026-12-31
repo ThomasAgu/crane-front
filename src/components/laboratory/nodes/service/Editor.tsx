@@ -11,6 +11,7 @@ import EnvironmentVariablesEditor from "./EnvironmentVariablesEditor";
 import { requiredValidator } from "@/lib/validators/RequiredValidator";
 import { portsValidator } from "@/lib/validators/PortsValidator";
 import Badge from "@/components/ui/Badge";
+import type { ResourceFields } from "@/lib/editor/resources";
 
 export type StartupScript = {
   name: string;
@@ -18,7 +19,7 @@ export type StartupScript = {
   type: string;
 };
 
-export type ServiceData = {
+export type ServiceData = ResourceFields & {
   name?: string;
   labels?: string[];
   image?: string;
@@ -29,8 +30,6 @@ export type ServiceData = {
   startupScripts?: StartupScript[];
   command?: string;
   restartPolicy?: string;
-  nanoCpus?: string;
-  memoryLimit?: string;
 };
 
 interface ServiceEditorProps {
@@ -47,6 +46,13 @@ const restartPolicyInfo = {
   "on-failure": "Se reinicia automáticamente solo si el contenedor falla debido a un error (código de salida distinto de 0).",
   "no": "El contenedor nunca se reiniciará automáticamente si se cae o se detiene.",
 };
+
+const RESOURCE_FIELDS = [
+  { key: "cpus", label: "CPU (núcleos)", placeholder: "ej: 0.5" },
+  { key: "maxCpus", label: "CPU máxima", placeholder: "ej: 1" },
+  { key: "memory", label: "Memoria (MB)", placeholder: "ej: 256" },
+  { key: "maxMemory", label: "Memoria máxima", placeholder: "ej: 512" },
+] as const;
 
 export default function ServiceEditor({
   data,
@@ -71,7 +77,7 @@ export default function ServiceEditor({
   useEffect(() => {
     const handleFocusField = (event: Event) => {
       const field = (event as CustomEvent<{ field?: string }>).detail?.field;
-      if (field === "service-ports" || field?.startsWith("service-environment-")) {
+      if (field === "service-ports" || field === "service-resources" || field?.startsWith("service-environment-")) {
         setShowAdvanced(true);
       }
     };
@@ -231,6 +237,27 @@ export default function ServiceEditor({
             setShowError={setTriggerErrors}
           />
         </div>
+
+        {/* RECURSOS */}
+        <fieldset className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+          <legend className="px-1 text-sm font-semibold text-gray-800">Recursos</legend>
+          <p className="mb-3 text-xs text-gray-500">
+            Opcional. El máximo es hasta dónde puede subirlos una alerta con la acción «Subir CPU y memoria».
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {RESOURCE_FIELDS.map(({ key, label, placeholder }) => (
+              <InputText
+                key={key}
+                inputId={key === "cpus" ? "service-resources" : undefined}
+                label={label}
+                type="text"
+                placeholder={placeholder}
+                value={form[key] || ""}
+                setValue={(val: string) => updateField(key, val)}
+              />
+            ))}
+          </div>
+        </fieldset>
 
         {/* RESTART POLICY */}
         <Field label="Política de reinicio" hint={restartPolicyInfo[(form.restartPolicy as keyof typeof restartPolicyInfo) || "unless-stopped"]}>

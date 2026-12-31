@@ -8,7 +8,7 @@ import { ActiveBadge } from "@/components/ui/Badge";
 import { formatDateTime } from "@/lib/dates";
 
 // Helper to format dates cleanly
-export const GeneralPanel: FC<{ app: AppDto; appStatus: string }> = ({ app, appStatus }) => {
+export const GeneralPanel: FC<{ app: AppDto; appStatus: string; isolated?: boolean }> = ({ app, appStatus, isolated }) => {
   return (
     <div className="rounded-2xl border border-slate-200 bg-[var(--surface)] p-6 text-slate-800 shadow-sm">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -28,7 +28,7 @@ export const GeneralPanel: FC<{ app: AppDto; appStatus: string }> = ({ app, appS
               <div>
               <label className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Estado</label>
               <div className="flex items-center mt-1">
-                <ActiveBadge active={appStatus === "Activo"} />
+                <ActiveBadge active={appStatus === "Activo"} isolated={isolated} />
               </div>
             </div>
 

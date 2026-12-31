@@ -42,9 +42,11 @@ test("una app no puede leer los secretos de CRANE ni las carpetas de la computad
   expect(await user.api.call("GET", "/apps/")).toHaveLength(1);
 });
 
-test("nadie llega a OPA, que decide los permisos y no pide contraseña", async ({ crane, request }) => {
+test("nadie llega a OPA ni a Alertmanager, que no piden contraseña", async ({ crane, request }) => {
   // Con Docker Desktop, las apps llegan a todo lo que se publica en localhost.
-  await expect(request.get("http://localhost:8181/health")).rejects.toThrow("ECONNREFUSED");
+  for (const port of [8181, 9093]) {
+    await expect(request.get(`http://localhost:${port}`), String(port)).rejects.toThrow("ECONNREFUSED");
+  }
 
   // La API sí llega: responde según los permisos de cada uno.
   const user = await crane.createUser("Alumno");

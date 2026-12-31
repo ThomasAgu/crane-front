@@ -1,3 +1,4 @@
+import { fromResources } from "./resources";
 import type { NetworkDto } from "@/lib/dto/ServiceDto";
 import { Node, Edge } from "reactflow";
 import { AppDto } from "@/lib/dto/AppDto";
@@ -142,6 +143,7 @@ export class ReactFlowService {
           ports: service.ports?.join(", ") || "N/A",
           command: service?.command || "",
           restartPolicy: service?.restart_policy || "",
+          ...fromResources(service.resources),
           environment: service.environment ?? {},
           startupScripts: service.startupScripts ?? service.startup_scripts ?? [],
         },

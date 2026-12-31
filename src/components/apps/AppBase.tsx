@@ -1,7 +1,7 @@
 import React, { FC, useState } from "react";
 import type { AppDto } from "@/lib/dto/AppDto";
 import AppHostLinks from "./AppHostLinks";
-import { FlaskConical, Layers2, Pause, Play, RefreshCcw, Trash } from "lucide-react";
+import { FlaskConical, Layers2, Pause, Play, PlugZap, RefreshCcw, Trash } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { AlertSnackbar, useAlert } from "@/components/ui/AlertSnackbar";
 import Badge, { ActiveBadge } from "@/components/ui/Badge";
@@ -11,12 +11,13 @@ type AppAction = "start" | "stop" | "restart" | "scaleUp";
 type Props = {
   app: AppDto;
   appStatus: string;
+  isolated?: boolean;
   onAppAction: (action: AppAction) => Promise<void>;
   onOpenLaboratory: () => void;
   onDeleteRequest: () => void;
 };
 
-const AppBase: FC<Props> = ({ app, appStatus, onAppAction, onOpenLaboratory, onDeleteRequest }) => {
+const AppBase: FC<Props> = ({ app, appStatus, isolated = false, onAppAction, onOpenLaboratory, onDeleteRequest }) => {
   const [loadingAction, setLoadingAction] = useState<AppAction | null>(null);
   const { alertState, showAlert, handleCloseAlert } = useAlert();
   const operationFeedback = app.operation_feedback ?? [];
@@ -27,7 +28,9 @@ const AppBase: FC<Props> = ({ app, appStatus, onAppAction, onOpenLaboratory, onD
     try {
       await onAppAction(action);
       const actionMessages: Record<AppAction, { message: string; title: string }> = {
-        start: { message: "La aplicación se inició.", title: "Aplicación iniciada" },
+        start: isolated
+          ? { message: "La aplicación volvió a la red.", title: "Aplicación reconectada" }
+          : { message: "La aplicación se inició.", title: "Aplicación iniciada" },
         stop: { message: "La aplicación se detuvo.", title: "Aplicación detenida" },
         restart: { message: "La aplicación se reinició.", title: "Aplicación reiniciada" },
         scaleUp: { message: "La aplicación se escaló.", title: "Aplicación escalada" },
@@ -63,7 +66,7 @@ const AppBase: FC<Props> = ({ app, appStatus, onAppAction, onOpenLaboratory, onD
         <div>
           <h1 className="text-2xl font-bold text-slate-900">{app?.name ?? "Aplicación sin nombre"}</h1>
           <div className="mt-2 text-sm text-slate-500">
-            {app.is_template ? <Badge tone="accent">Plantilla</Badge> : <ActiveBadge active={appStatus === "Activo"} />}
+            {app.is_template ? <Badge tone="accent">Plantilla</Badge> : <ActiveBadge active={appStatus === "Activo"} isolated={isolated} />}
           </div>
         </div>
 
@@ -76,9 +79,10 @@ const AppBase: FC<Props> = ({ app, appStatus, onAppAction, onOpenLaboratory, onD
             Laboratorio
           </Button>
           {appStatus === "Inactivo" && !app.is_template && renderActionButton("start", "Iniciar", <Play aria-hidden="true" size={16} />, "primary")}
+          {isolated && renderActionButton("start", "Reconectar", <PlugZap aria-hidden="true" size={16} />, "primary")}
           {appStatus === "Activo" && !app.is_template && renderActionButton("stop", "Detener", <Pause aria-hidden="true" size={16} />)}
-          {appStatus === "Activo" && !app.is_template && renderActionButton("restart", "Reiniciar", <RefreshCcw aria-hidden="true" size={16} />)}
-          {appStatus === "Activo" && !app.is_template && renderActionButton("scaleUp", "Escalar", <Layers2 aria-hidden="true" size={16} />)}
+          {appStatus === "Activo" && !isolated && !app.is_template && renderActionButton("restart", "Reiniciar", <RefreshCcw aria-hidden="true" size={16} />)}
+          {appStatus === "Activo" && !isolated && !app.is_template && renderActionButton("scaleUp", "Escalar", <Layers2 aria-hidden="true" size={16} />)}
           <Button
             variant="dangerSubtle" size="sm"
             disabled={loadingAction !== null}
